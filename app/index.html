@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Recipe Flow</title>
-<meta name="claude:search" content="Recipe Flow is a cooking app that reads a recipe from text, a photo, a PDF or a link and turns it into a time-optimized cooking plan with parallel steps. You see the time saved, check off steps, view the flow as a swimlane chart and ask a cooking assistant. Light look with neon lime and orange, a recipe collection with cost and calories per serving, plus recipe ideas from veggie-einhorn.de with links to the originals.">
+<meta name="claude:search" content="Recipe Flow is a cooking app that reads a recipe from text, a photo or a link and turns it into a time-optimized cooking plan with parallel steps. You see the time saved, check off steps, view the flow as a swimlane chart and ask a cooking assistant. Light look with neon lime and orange, a recipe collection with cost and calories per serving, plus recipe ideas from veggie-einhorn.de with links to the originals.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
 <style>
@@ -131,7 +131,8 @@ main{max-width:1240px;margin:0 auto;padding:28px clamp(16px,4vw,40px) 120px}
 .box{width:100%;border:2px solid var(--ink);border-radius:18px;background:var(--card);padding:14px 16px;font-size:16px;outline:0}
 textarea.box{min-height:220px;resize:vertical;line-height:1.5}
 .drop{border:2px dashed var(--ink);border-radius:20px;background:var(--card);padding:28px;display:grid;justify-items:center;gap:6px;text-align:center;cursor:pointer}
-.drop.over{background:var(--soft)}
+.drop.over{background:var(--soft)}.drop.cam{padding:36px 24px}.drop.cam svg{width:52px;height:52px;padding:12px;border-radius:50%;background:var(--lime);color:#16241C;box-sizing:content-box}
+.shot{display:grid;gap:12px;justify-items:center}.shot img{max-width:100%;max-height:360px;border-radius:18px;border:1px solid var(--line);object-fit:contain;background:var(--card)}
 .go{height:58px;border-radius:999px;border:0;background:var(--lime);color:#16241C;font-weight:700;font-size:17px;display:flex;align-items:center;justify-content:center;gap:10px;transition:transform .12s}
 .go svg{transition:transform .2s}.go:hover svg{transform:translateX(5px)}.go:disabled{opacity:.5;cursor:wait}
 .how{background:var(--dark);color:#fff;border-radius:24px;padding:18px 20px;display:grid;gap:12px;font-size:14px}
@@ -668,15 +669,17 @@ function libSection(){
 
 /* ---------- add ---------- */
 function viewAdd(){
-  const tabs=[['link','Link'],['text','Text'],['file','File']].map(([k,l])=>`<button role="tab" aria-selected="${S.mode===k}" data-mode="${k}">${l}</button>`).join('');
+  const tabs=[['link','Link'],['text','Text'],['photo','Photo']].map(([k,l])=>`<button role="tab" aria-selected="${S.mode===k}" data-mode="${k}">${l}</button>`).join('');
   let body='';
   if(S.mode==='link')body=`<div class="fld up"><label for="url">Link to the recipe page</label><input class="box" id="url" type="url" inputmode="url" placeholder="https://…" value="${esc(S.url||'')}">
     <span class="note">${limits.webSearch?(S.ai||'Claude')+(S.ai?' opens the link and reads the recipe.':' looks up the recipe for this link on the web.')+' The result may differ slightly from the page, so give it a quick check.':FB.ready?'Sign in with Google to read recipes from a link.':"Opening links isn't possible here right now. Paste the recipe text into the Text tab."}</span></div>`;
   if(S.mode==='text')body=`<div class="fld up"><label for="txt">Recipe text</label><textarea class="box" id="txt" placeholder="Paste ingredients and method here …">${esc(S.text||'')}</textarea>
     <span class="note">No recipe at hand? <button class="linkbtn" id="ex">Insert example</button></span></div>`;
-  if(S.mode==='file')body=`<label class="drop up" id="drop" for="file"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
-    <strong>${S.file?esc(S.file.name):'Choose a file or drop it here'}</strong><span class="note">${limits.images?'Photo (JPG, PNG, WebP), PDF or text file':'PDF or text file'}</span>
-    <input id="file" type="file" class="sr" accept="${limits.images?'image/jpeg,image/png,image/webp,':''}application/pdf,.txt,.md,text/plain"></label>`;
+  if(S.mode==='photo')body=!limits.images&&sample?`<div class="note up">Photos can't be read here right now. Paste the recipe text into the Text tab.</div>`:
+    S.file?`<div class="shot up"><img src="${S.fileUrl}" alt="Your photo of the recipe"><button class="pill" data-retake="1">Take another photo</button></div>`:
+    `<label class="drop cam up" id="drop" for="cam"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></svg><strong>Take a photo of the recipe</strong><span class="note">Hold the camera straight over the page, in good light, with the whole recipe in the picture.</span>
+    <input id="cam" type="file" class="sr" accept="image/*" capture="environment"></label>
+    <p class="note" style="text-align:center;margin:10px 0 0">or <label for="pick" class="linkbtn" style="cursor:pointer">choose a photo you already have</label><input id="pick" type="file" class="sr" accept="image/*"></p>`;
   const off=!sample;
   return `<section class="add"><h1 class="up">Drop in your recipe.</h1><p class="note up" style="font-size:16px;margin:0;animation-delay:60ms">The app reads it and builds a cooking plan where you do steps in parallel.</p>
   <div class="seg up" role="tablist" aria-label="Input type" style="animation-delay:100ms">${tabs}</div>${body}
@@ -702,8 +705,8 @@ async function analyze(){
     else if(S.mode==='link'){const u=(S.url||'').trim();if(!/^https?:\/\/\S+\.\S+/.test(u))throw new Error('Please enter a full link starting with https://.');
       if(!limits.webSearch)throw new Error("Opening links isn't possible here right now. Paste the recipe text into the Text tab.");
       input=PROMPT+'\n\nSearch the web for the recipe published at this address and parse it: '+u+'\nIf you cannot find exactly this recipe, answer {"error":"Recipe not found at that link"}.';opts.webSearch=true}
-    else{const f=S.file;if(!f)throw new Error('Please choose a file first.');
-      if(f.type.startsWith('image/')){if(!limits.images)throw new Error("Photos can't be read here right now. Use a PDF or text file.");input=PROMPT+'\n\nThe recipe is in the image.';opts.images=[f]}
+    else{const f=S.file;if(!f)throw new Error('Please take a photo of the recipe first.');
+      if(f.type.startsWith('image/')){if(!limits.images)throw new Error("Photos can't be read here right now. Paste the text instead.");input=PROMPT+'\n\nThe recipe is in the photo. Read all of its text carefully.';opts.images=[await shrink(f)]}
       else if(f.type==='application/pdf'||/\.pdf$/i.test(f.name)){input=PROMPT+'\n\nRECIPE:\n'+(await pdfText(f)).slice(0,20000)}
       else{input=PROMPT+'\n\nRECIPE:\n'+(await f.text()).slice(0,20000)}}
   }catch(e){S.err=e.message;render();return}
@@ -712,10 +715,14 @@ async function analyze(){
   try{
     const j=await sample.json(input,opts);const c=clean(j);
     const rec={...c,id:'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),createdAt:Date.now(),done:[],source:S.mode==='link'?S.url:''};
-    await store.save(rec);play('save');S.text='';S.url='';S.file=null;location.hash='r-'+rec.id;
+    await store.save(rec);play('save');S.text='';S.url='';S.file=null;S.fileUrl='';location.hash='r-'+rec.id;
   }catch(e){S.err=e&&e.code==='rate_limited'?'Too many requests right now. Try again in a minute.':e&&e.code==='not_granted'?'Recipe analysis was not allowed.':(e&&e.message)||"That didn't work. Please try again."}
   finally{clearInterval(tick);S.busy=false;render()}
 }
+async function shrink(f){/* phone photos are large: scale to max 2000 px, JPEG */
+  try{const bmp=await createImageBitmap(f);const k=Math.min(1,2000/Math.max(bmp.width,bmp.height));if(k===1&&f.size<3e6)return f;
+    const c=document.createElement('canvas');c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);
+    const b=await new Promise(ok=>c.toBlob(ok,'image/jpeg',.86));return b?new File([b],'recipe.jpg',{type:'image/jpeg'}):f}catch(e){return f}}
 let pdfLib=null;
 async function pdfText(f){
   if(!pdfLib){await new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';s.onload=ok;s.onerror=()=>no(new Error("The PDF reader couldn't be loaded."));document.head.appendChild(s)});
@@ -829,6 +836,7 @@ document.addEventListener('click',async e=>{
   if(t.id==='uav'){if(!t.classList.contains('warn')){t.classList.add('warn');t.textContent='Sign out?';setTimeout(()=>{if(t.classList.contains('warn'))authUI()},4000)}else{FB.signOut()}return}
   if(t.id==='snd'){SFX.on=!SFX.on;try{localStorage.setItem(SND_KEY,SFX.on?'1':'0')}catch(err){}sndBtn();if(SFX.on)play('tick');return}
   if(t.dataset.sort){S.sort=t.dataset.sort;play('tick');render()}
+  else if(t.dataset.retake){if(S.fileUrl)URL.revokeObjectURL(S.fileUrl);S.file=null;S.fileUrl='';play('tick');render()}
   else if(t.dataset.mode){S.mode=t.dataset.mode;S.err='';play('tick');render()}
   else if(t.dataset.view){S.view=t.dataset.view;play('tick');render()}
   else if(t.id==='ex'){S.text=EXAMPLE;render();$('#txt').focus()}
@@ -854,10 +862,10 @@ document.addEventListener('input',e=>{
   else if(e.target.id==='txt')S.text=e.target.value;
   else if(e.target.id==='url')S.url=e.target.value;
 });
-document.addEventListener('change',e=>{if(e.target.id==='file'&&e.target.files[0]){S.file=e.target.files[0];S.err='';render()}});
+document.addEventListener('change',e=>{if((e.target.id==='cam'||e.target.id==='pick')&&e.target.files[0]){const f=e.target.files[0];if(!f.type.startsWith('image/')){S.err='Please use a photo (JPG, PNG or WebP).';render();return}if(S.fileUrl)URL.revokeObjectURL(S.fileUrl);S.file=f;S.fileUrl=URL.createObjectURL(f);S.err='';play('save');render()}});
 document.addEventListener('dragover',e=>{const d=e.target.closest&&e.target.closest('#drop');if(d){e.preventDefault();d.classList.add('over')}});
 document.addEventListener('dragleave',e=>{const d=e.target.closest&&e.target.closest('#drop');if(d)d.classList.remove('over')});
-document.addEventListener('drop',e=>{const d=e.target.closest&&e.target.closest('#drop');if(d){e.preventDefault();const f=e.dataTransfer.files[0];if(f){S.file=f;S.err='';render()}}});
+document.addEventListener('drop',e=>{const d=e.target.closest&&e.target.closest('#drop');if(d){e.preventDefault();const f=e.dataTransfer.files[0];if(f&&f.type.startsWith('image/')){if(S.fileUrl)URL.revokeObjectURL(S.fileUrl);S.file=f;S.fileUrl=URL.createObjectURL(f);S.err='';render()}}});
 
 sndBtn();render();initStore();initAI();
 }
