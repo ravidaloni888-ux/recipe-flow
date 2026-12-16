@@ -63,18 +63,18 @@ main{max-width:1240px;margin:0 auto;padding:28px clamp(16px,4vw,40px) 120px}
 .demo{margin:0;background:var(--dark);color:#fff;border-radius:24px;padding:18px 20px;display:grid;gap:14px}
 .dh{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14px;color:#B9CDBF}
 .rp{height:34px;padding:0 14px;border-radius:999px;border:1.5px solid #4B7360;background:transparent;color:#fff;font-size:13px;font-weight:600}
-.hrow{display:grid;gap:8px}
-.hh{display:flex;align-items:baseline;gap:10px;font-size:14px;color:#B9CDBF}.hh strong{color:#fff;font-size:15px}.hh .lime{color:var(--lime);font-weight:700}.hh>span:last-child{margin-left:auto}
-.kk{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600}.kk .dot+.dot,.kk i:nth-of-type(2){margin-left:8px}
-.dot{width:10px;height:10px;border-radius:3px;display:inline-block}.dot.a{background:var(--lime)}.dot.p{background:#FFB59A}
-.ht{position:relative;height:44px;border-radius:10px;background:rgba(255,255,255,.05)}
-.ht.two{height:auto;display:grid;gap:4px}.hln{position:relative;height:38px}
-.hb{position:absolute;top:0;bottom:0;margin:0 2px;border-radius:8px;font-style:normal;font-size:13px;font-weight:700;color:#16241C;display:flex;align-items:center;padding:0 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:inset 0 0 0 1.5px rgba(0,0,0,.15);animation:up .5s cubic-bezier(.2,.8,.2,1) both}
-.ht>.hb{top:3px;bottom:3px}
-.hb.a{background:var(--lime)}.hb.p{background:#FFB59A}
-.gap3{position:absolute;top:0;bottom:0;right:0;margin-left:4px;border-radius:9px;border:1.5px dashed var(--org);background:repeating-linear-gradient(45deg,rgba(242,92,46,.28) 0 6px,transparent 6px 12px);display:grid;place-items:center;font-size:15px;font-weight:700;color:#FFD9CC;white-space:nowrap;animation:fade .5s 1.9s both}
-.still .demo .hb,.still .demo .gap3{animation:none}
-@media(max-width:520px){.hb{font-size:11.5px;padding:0 6px}.hh{flex-wrap:wrap;row-gap:2px}.kk{order:3;width:100%}}
+.sch{gap:12px;padding:20px 20px 18px}
+.sch .rp{width:30px;height:30px;padding:0;display:grid;place-items:center;flex:none}
+.srow{display:grid;grid-template-columns:86px minmax(0,1fr) 58px;align-items:center;gap:10px}
+.sl{font-size:13px;font-weight:600;color:#B9CDBF;line-height:1.2}.sm{font:700 15px var(--hd);text-align:right;color:#fff}.sm.lime{color:var(--lime)}
+.st{position:relative;height:42px}.st.two{height:auto;display:grid;gap:6px}.sln{position:relative;height:42px}
+.sb{position:absolute;top:0;bottom:0;margin:0 3px;border-radius:10px;border:2px solid;display:grid;place-items:center;font-style:normal;animation:up .5s cubic-bezier(.2,.8,.2,1) both}
+.sb.a{border-color:var(--lime);color:var(--lime);background:rgba(200,241,105,.12)}.sb.p{border-color:#FFB59A;color:#FFB59A;background:rgba(255,181,154,.12)}
+.sgap{position:absolute;top:0;bottom:0;right:0;margin-left:3px;border-radius:10px;border:2px dashed var(--org);display:grid;place-items:center;font:700 16px var(--hd);color:#FFD9CC;animation:fade .5s 1.9s both}
+.skey{display:flex;gap:16px;flex-wrap:wrap;align-items:center;font-size:12px;color:#B9CDBF;padding-left:96px}.skey span{display:flex;align-items:center;gap:6px}.skey .ex{margin-left:auto}
+.sw{width:14px;height:10px;border-radius:3px;border:2px solid;display:inline-block}.sw.a{border-color:var(--lime)}.sw.p{border-color:#FFB59A}
+.still .demo .sb,.still .demo .sgap{animation:none}
+@media(max-width:520px){.srow{grid-template-columns:64px minmax(0,1fr) 48px;gap:8px}.skey{padding-left:0}.skey .ex{margin-left:0;width:100%}.sb svg{width:18px;height:18px}}
 .demo figcaption{font-size:14px;line-height:1.45;color:#fff}
 .still .demo .b,.still .demo .gap{animation:none}
 .steps3{list-style:none;padding:0;margin:-12px 0 44px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px}
@@ -521,16 +521,19 @@ const DEMO=[{"id":"s1","title":"Make crumble","minutes":8,"category":"Prep","han
 const IHOW={add:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4M12.5 11v6M9.5 14h6"/></svg>',plan:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M4 12h5M11 12h9M4 17h12"/></svg>',cook:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/></svg>'};
 const CHK='<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>';
 const DEMO2=[{id:'w',title:'Boil water',minutes:10,category:'Wait',handsFree:true,after:[]},{id:'v',title:'Chop veggies',minutes:10,category:'Prep',handsFree:false,after:[]},{id:'p',title:'Cook pasta',minutes:10,category:'Cook',handsFree:true,after:['w']},{id:'s',title:'Make sauce',minutes:10,category:'Cook',handsFree:false,after:['v']}];
+const DICO={w:'<path d="M5 11h14v6a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3z"/><path d="M3 11h18"/><path d="M9 7c0-1.2 1-1.2 1-2.4M14 7c0-1.2 1-1.2 1-2.4"/>',
+ v:'<path d="M4 20L14.5 9.5"/><path d="M13 8l3-3a2.1 2.1 0 0 1 3 3l-3 3z"/><path d="M8 20h12"/>',
+ p:'<path d="M4 9c2-2 4 2 6 0s4 2 6 0 3 1 4 0"/><path d="M4 13c2-2 4 2 6 0s4 2 6 0 3 1 4 0"/><path d="M4 17c2-2 4 2 6 0s4 2 6 0 3 1 4 0"/>',
+ s:'<path d="M3 12h12a6 6 0 0 1-12 0z"/><path d="M15 12h6"/><circle cx="7.5" cy="14" r=".8"/><circle cx="10.5" cy="15.5" r=".8"/>'};
 function heroDemo(){
   const p=plan(DEMO2),O=p.original,T=p.total,pc=v=>(v/O*100).toFixed(2)+'%';
-  const blk=(x,l,d)=>`<i class="hb ${x.handsFree?'p':'a'}" style="left:${pc(l)};width:${pc(x.minutes)};animation-delay:${d}ms">${esc(x.title)}</i>`;
+  const blk=(x,l,d)=>`<i class="sb ${x.handsFree?'p':'a'}" title="${esc(x.title)}, ${fm(x.minutes)}" style="left:${pc(l)};width:${pc(x.minutes)};animation-delay:${d}ms"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${DICO[x.id]}</svg></i>`;
   let c=0;const row1=DEMO2.map((x,i)=>{const b=blk(x,c,250+i*90);c+=x.minutes;return b}).join('');
   const lane=hf=>p.items.filter(x=>!!x.handsFree===hf).map(x=>blk(x,x.start,900+x.start*45+(hf?100:0))).join('');
-  return `<figure class="demo up" style="animation-delay:120ms" aria-label="Example: pasta with tomato sauce takes ${fm(O)} step by step and ${fm(T)} with Recipe Flow">
-  <div class="dh"><span>Example: pasta with tomato sauce</span><button class="rp" data-replay="1" aria-label="Play the example again">Replay</button></div>
-  <div class="hrow"><div class="hh"><strong>The recipe</strong><span>${fm(O)}</span></div><div class="ht">${row1}</div></div>
-  <div class="hrow"><div class="hh"><strong>With Recipe Flow</strong><span class="kk"><i class="dot a"></i>You<i class="dot p"></i>Stove</span><span class="lime">${fm(T)}</span></div>
-   <div class="ht two"><div class="hln">${lane(false)}</div><div class="hln">${lane(true)}</div><span class="gap3" style="left:${pc(T)}">${fm(p.saved)} saved</span></div></div>
+  return `<figure class="demo sch up" style="animation-delay:120ms" aria-label="Example: pasta with tomato sauce takes ${fm(O)} step by step and ${fm(T)} with Recipe Flow">
+  <div class="srow"><span class="sl">Recipe</span><div class="st">${row1}</div><span class="sm">${fm(O)}</span></div>
+  <div class="srow"><span class="sl">Recipe Flow</span><div class="st two"><div class="sln">${lane(false)}</div><div class="sln">${lane(true)}</div><span class="sgap" style="left:${pc(T)}">−${fm(p.saved)}</span></div><span class="sm lime">${fm(T)}</span></div>
+  <div class="skey"><span><i class="sw a"></i>You</span><span><i class="sw p"></i>Stove</span><span class="ex">Example: pasta with tomato sauce</span><button class="rp" data-replay="1" aria-label="Play the example again" title="Replay"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4h4"/></svg></button></div>
   <figcaption>Chop while the water boils. Make the sauce while the pasta cooks.</figcaption></figure>`;
 }
 function viewHome(){
