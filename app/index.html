@@ -24,20 +24,24 @@ a{color:inherit}:focus-visible{outline:3px solid var(--org);outline-offset:2px}
 <body>
 <style>
 .top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--soft)}
-.top>div{max-width:1240px;margin:0 auto;padding:10px clamp(16px,4vw,40px);display:flex;align-items:center;gap:10px 18px;flex-wrap:wrap}
-.logo{display:flex;align-items:center;gap:10px;text-decoration:none;font:700 20px var(--hd);letter-spacing:-.02em}
-.logo span{width:36px;height:36px;border-radius:11px;background:var(--lime);display:grid;place-items:center}
+.top>div{max-width:1240px;margin:0 auto;padding:6px clamp(12px,4vw,40px);display:flex;align-items:center;gap:8px 14px}
+.logo{display:flex;align-items:center;gap:8px;text-decoration:none;font:700 17px var(--hd);letter-spacing:-.02em;white-space:nowrap}
+.logo span{width:30px;height:30px;border-radius:9px;background:var(--lime);display:grid;place-items:center}.logo svg{width:17px;height:17px}
 .nav{display:flex;gap:6px;margin-left:auto;align-items:center}
+.top .pill{height:38px;padding:0 14px;font-size:14px}
 .pill{height:44px;padding:0 18px;border-radius:999px;border:1.5px solid var(--line);background:transparent;display:inline-flex;align-items:center;gap:8px;font-size:15px;font-weight:600;text-decoration:none;transition:transform .12s,background .2s}
 .pill:active{transform:scale(.97)}.pill.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .pill.lime{background:var(--lime);color:#16241C;border-color:var(--lime)}
-claude-share{--claude-height:44px;--claude-radius:999px}
+claude-share{--claude-height:38px;--claude-radius:999px}
+.top .snd{width:38px;padding:0;justify-content:center}
+@media(max-width:480px){#navHome{display:none}#navAdd .lbl{display:none}.top #navAdd{width:38px;padding:0;justify-content:center}}.snd[aria-pressed=false]{opacity:.6}
 </style>
 <header class="top"><div>
 <a class="logo" href="#" aria-label="Recipe Flow, back to collection"><span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#16241C" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h7a4 4 0 0 1 4 4 4 4 0 0 0 4 4h1"/><path d="M4 18h7a4 4 0 0 0 4-4"/></svg></span>recipe flow</a>
 <nav class="nav" aria-label="Main navigation">
 <a class="pill" id="navHome" href="#">Recipes</a>
-<a class="pill lime" id="navAdd" href="#new"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add recipe</a>
+<a class="pill lime" id="navAdd" href="#new" aria-label="Add recipe"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span class="lbl">Add recipe</span></a>
+<button class="pill snd" id="snd" aria-pressed="true" aria-label="Sound on" title="Sound on"></button>
 <claude-share></claude-share>
 </nav>
 </div></header>
@@ -378,6 +382,30 @@ async function initAI(){
   render();
 }
 
+
+/* ---------- sound theme ---------- */
+const SND_KEY='recipeflow-sound';
+const SFX={ctx:null,out:null,on:(()=>{try{return localStorage.getItem(SND_KEY)!=='0'}catch(e){return true}})()};
+function sctx(){if(!SFX.on)return null;try{if(!SFX.ctx){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;SFX.ctx=new C();SFX.out=SFX.ctx.createGain();SFX.out.gain.value=.7;SFX.out.connect(SFX.ctx.destination)}if(SFX.ctx.state==='suspended')SFX.ctx.resume();return SFX.ctx}catch(e){return null}}
+function tone(c,f,{type='sine',at=0,a=.005,d=.18,peak=.15,to=null}={}){const t=c.currentTime+at,o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+a+d);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(peak,t+a);g.gain.exponentialRampToValueAtTime(.0001,t+a+d);o.connect(g);g.connect(SFX.out);o.start(t);o.stop(t+a+d+.05)}
+function bell(c,f,at=0,peak=.12){tone(c,f,{at,d:.9,peak});tone(c,f*2.01,{at,d:.5,peak:peak*.35});tone(c,f*3.02,{at,d:.25,peak:peak*.12})}
+function whoosh(c){const n=c.sampleRate*.7,b=c.createBuffer(1,n,c.sampleRate),ch=b.getChannelData(0);for(let i=0;i<n;i++)ch[i]=Math.random()*2-1;const src=c.createBufferSource(),fl=c.createBiquadFilter(),g=c.createGain(),t=c.currentTime;src.buffer=b;fl.type='bandpass';fl.Q.value=1.2;fl.frequency.setValueAtTime(300,t);fl.frequency.exponentialRampToValueAtTime(2600,t+.55);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.07,t+.2);g.gain.exponentialRampToValueAtTime(.0001,t+.65);src.connect(fl);fl.connect(g);g.connect(SFX.out);src.start(t);src.stop(t+.7)}
+function play(name){const c=sctx();if(!c)return;try{({
+  check:()=>{tone(c,1320,{type:'triangle',d:.05,peak:.12});tone(c,1760,{at:.045,d:.16,peak:.1})},
+  uncheck:()=>tone(c,700,{type:'triangle',to:420,d:.14,peak:.09}),
+  tick:()=>tone(c,2200,{type:'square',d:.018,peak:.025}),
+  save:()=>{bell(c,784);bell(c,1175,.11)},
+  finish:()=>{[523,659,784,1047].forEach((f,i)=>bell(c,f,i*.1,.1));bell(c,1568,.45,.09)},
+  remove:()=>tone(c,220,{to:90,d:.22,peak:.16}),
+  whoosh:()=>whoosh(c),
+  ding:()=>bell(c,1047,0,.1),
+  blip:()=>{tone(c,988,{d:.08,peak:.07});tone(c,1319,{at:.07,d:.12,peak:.06})},
+  open:()=>{tone(c,660,{d:.06,peak:.07});tone(c,990,{at:.05,d:.1,peak:.06})}
+})[name]?.()}catch(e){}}
+const SPK_ON='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>';
+const SPK_OFF='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg>';
+function sndBtn(){const b=$('#snd');if(!b)return;b.innerHTML=SFX.on?SPK_ON:SPK_OFF;b.setAttribute('aria-pressed',String(SFX.on));b.setAttribute('aria-label',SFX.on?'Sound on':'Sound off');b.title=SFX.on?'Sound on':'Sound off'}
+
 /* ---------- routing ---------- */
 const findAny=id=>recipes.find(x=>x.id===id)||library.find(x=>x.id===id);
 const getCur=()=>{const r=route();return r.v==='r'?recipes.find(x=>x.id===r.id):r.v==='l'?library.find(x=>x.id===r.id):null};
@@ -590,7 +618,7 @@ async function analyze(){
   try{
     const j=await sample.json(input,opts);const c=clean(j);
     const rec={...c,id:'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),createdAt:Date.now(),done:[],source:S.mode==='link'?S.url:''};
-    await store.save(rec);S.text='';S.url='';S.file=null;location.hash='r-'+rec.id;
+    await store.save(rec);play('save');S.text='';S.url='';S.file=null;location.hash='r-'+rec.id;
   }catch(e){S.err=e&&e.code==='rate_limited'?'Too many requests right now. Try again in a minute.':e&&e.code==='not_granted'?'Recipe analysis was not allowed.':(e&&e.message)||"That didn't work. Please try again."}
   finally{clearInterval(tick);S.busy=false;render()}
 }
@@ -692,7 +720,7 @@ async function send(q){
   const hist=chat.msgs.slice(0,-1).map((x,i,arr)=>i===arr.length-1?{role:'user',content:ctxText(r)+'\n\nQuestion: '+x.content}:x).filter(x=>x.content);
   chat.ctl=new AbortController();
   try{const res=await sample(hist,{cache:false,signal:chat.ctl.signal,modelTier:'quick',onText:({text})=>{if(text&&text!=='Thinking...'){a.content=text;const last=$('#msgs').lastElementChild;if(last){last.classList.remove('typing');last.textContent=text;$('#msgs').scrollTop=1e9}}}});
-    a.content=res.text||a.content||"I don't have an answer for that right now."}
+    a.content=res.text||a.content||"I don't have an answer for that right now.";play('blip')}
   catch(e){a.content=e&&e.code==='rate_limited'?'Too many requests right now. Try again shortly.':e&&e.name==='AbortError'?(a.content||'Stopped.'):(e&&e.text)||"That didn't work. Please try again."}
   finally{chat.busy=false;chat.ctl=null;drawChat(r)}
 }
@@ -700,21 +728,22 @@ async function send(q){
 /* ---------- events ---------- */
 document.addEventListener('click',async e=>{
   const t=e.target.closest('button,[data-chat]');if(!t)return;
-  if(t.dataset.sort){S.sort=t.dataset.sort;render()}
-  else if(t.dataset.mode){S.mode=t.dataset.mode;S.err='';render()}
-  else if(t.dataset.view){S.view=t.dataset.view;render()}
+  if(t.id==='snd'){SFX.on=!SFX.on;try{localStorage.setItem(SND_KEY,SFX.on?'1':'0')}catch(err){}sndBtn();if(SFX.on)play('tick');return}
+  if(t.dataset.sort){S.sort=t.dataset.sort;play('tick');render()}
+  else if(t.dataset.mode){S.mode=t.dataset.mode;S.err='';play('tick');render()}
+  else if(t.dataset.view){S.view=t.dataset.view;play('tick');render()}
   else if(t.id==='ex'){S.text=EXAMPLE;render();$('#txt').focus()}
-  else if(t.id==='go')analyze();
-  else if(t.dataset.replay){const d=document.querySelector('.demo');if(d){$('#app').classList.remove('still');d.outerHTML=heroDemo()}}
+  else if(t.id==='go'){sctx();analyze()}
+  else if(t.dataset.replay){const d=document.querySelector('.demo');if(d){$('#app').classList.remove('still');d.outerHTML=heroDemo();play('whoosh');setTimeout(()=>play('ding'),2150)}}
   else if(t.dataset.del){const id=t.dataset.del;if(S.confirm!==id){S.confirm=id;render();setTimeout(()=>{if(S.confirm===id){S.confirm=null;render()}},4000);return}
-    S.confirm=null;try{await store.del(id);if(t.dataset.back)location.hash=''}catch(err){banner("Couldn't delete.");render()}}
-  else if(t.dataset.done&&route().v==='l'){const id=route().id,d=new Set(S.libDone[id]||[]);d.has(t.dataset.done)?d.delete(t.dataset.done):d.add(t.dataset.done);S.libDone[id]=[...d];S.just=t.dataset.done;setTimeout(()=>{S.just=null},600);render()}
+    S.confirm=null;play('remove');try{await store.del(id);if(t.dataset.back)location.hash=''}catch(err){banner("Couldn't delete.");render()}}
+  else if(t.dataset.done&&route().v==='l'){const id=route().id,d=new Set(S.libDone[id]||[]);const lr=library.find(x=>x.id===id),was=d.has(t.dataset.done);was?d.delete(t.dataset.done):d.add(t.dataset.done);play(was?'uncheck':lr&&d.size===lr.steps.length?'finish':'check');S.libDone[id]=[...d];S.just=t.dataset.done;setTimeout(()=>{S.just=null},600);render()}
   else if(t.dataset.savelib){const r=library.find(x=>x.id===t.dataset.savelib);if(!r||!store)return;t.disabled=true;
     const copy={...r,id:'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),createdAt:Date.now(),done:[],libId:r.id,tags:[r.category].concat(r.tags||[]).filter((x,i,a)=>x&&a.indexOf(x)===i).slice(0,3)};delete copy.order;
-    try{await store.save(copy);location.hash='r-'+copy.id}catch(err){t.disabled=false;banner(err&&err.code==='quota_exceeded'?'Your recipe storage is full.':"Couldn't save the recipe.");render()}}
-  else if(t.dataset.done){const r=recipes.find(x=>x.id===route().id);if(!r)return;const d=new Set(r.done||[]);d.has(t.dataset.done)?d.delete(t.dataset.done):d.add(t.dataset.done);
+    try{await store.save(copy);play('save');location.hash='r-'+copy.id}catch(err){t.disabled=false;banner(err&&err.code==='quota_exceeded'?'Your recipe storage is full.':"Couldn't save the recipe.");render()}}
+  else if(t.dataset.done){const r=recipes.find(x=>x.id===route().id);if(!r)return;const d=new Set(r.done||[]),was=d.has(t.dataset.done);was?d.delete(t.dataset.done):d.add(t.dataset.done);play(was?'uncheck':d.size===r.steps.length?'finish':'check');
     const nd=[...d];S.just=t.dataset.done;setTimeout(()=>{S.just=null},600);if(store.kind==='db'){r.done=nd;render()}try{await store.upd(r.id,{done:nd})}catch(err){banner("Couldn't save the check-off.")}}
-  else if(t.dataset.chat)openChat();
+  else if(t.dataset.chat){play('open');openChat()}
   else if(t.dataset.ask){if($('#sheet').classList.contains('open'))send(t.dataset.ask);else openChat(t.dataset.ask)}
   else if(t.id==='chatClose')closeChat();
 });
@@ -731,7 +760,7 @@ document.addEventListener('dragover',e=>{const d=e.target.closest&&e.target.clos
 document.addEventListener('dragleave',e=>{const d=e.target.closest&&e.target.closest('#drop');if(d)d.classList.remove('over')});
 document.addEventListener('drop',e=>{const d=e.target.closest&&e.target.closest('#drop');if(d){e.preventDefault();const f=e.dataTransfer.files[0];if(f){S.file=f;S.err='';render()}}});
 
-render();initStore();initAI();
+sndBtn();render();initStore();initAI();
 }
 </script>
 </body>
