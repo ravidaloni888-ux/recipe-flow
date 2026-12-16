@@ -66,7 +66,7 @@ main{max-width:1240px;margin:0 auto;padding:28px clamp(16px,4vw,40px) 120px}
 .sch{gap:12px;padding:20px 20px 18px}
 .sch .rp{width:30px;height:30px;padding:0;display:grid;place-items:center;flex:none}
 .srow{display:grid;grid-template-columns:86px minmax(0,1fr) 58px;align-items:center;gap:10px}
-.sl{font-size:13px;font-weight:600;color:#B9CDBF;line-height:1.2}.sm{font:700 15px var(--hd);text-align:right;color:#fff}.sm.lime{color:var(--lime)}
+.sl{font-size:13px;font-weight:600;color:#B9CDBF;line-height:1.2}.sm{font:700 15px var(--hd);text-align:right;color:#fff;white-space:nowrap}.sm.lime{color:var(--lime)}
 .st{position:relative;height:42px}.st.two{height:auto;display:grid;gap:6px}.sln{position:relative;height:42px}
 .sb{position:absolute;top:0;bottom:0;margin:0 3px;border-radius:10px;border:2px solid;display:grid;place-items:center;font-style:normal;animation:up .5s cubic-bezier(.2,.8,.2,1) both}
 .sb.a{border-color:var(--lime);color:var(--lime);background:rgba(200,241,105,.12)}.sb.p{border-color:#FFB59A;color:#FFB59A;background:rgba(255,181,154,.12)}
@@ -74,7 +74,7 @@ main{max-width:1240px;margin:0 auto;padding:28px clamp(16px,4vw,40px) 120px}
 .skey{display:flex;gap:16px;flex-wrap:wrap;align-items:center;font-size:12px;color:#B9CDBF;padding-left:96px}.skey span{display:flex;align-items:center;gap:6px}.skey .ex{margin-left:auto}
 .sw{width:14px;height:10px;border-radius:3px;border:2px solid;display:inline-block}.sw.a{border-color:var(--lime)}.sw.p{border-color:#FFB59A}
 .still .demo .sb,.still .demo .sgap{animation:none}
-@media(max-width:520px){.srow{grid-template-columns:64px minmax(0,1fr) 48px;gap:8px}.skey{padding-left:0}.skey .ex{margin-left:0;width:100%}.sb svg{width:18px;height:18px}}
+@media(max-width:520px){.srow{grid-template-columns:58px minmax(0,1fr) auto;gap:8px}.sm{white-space:nowrap;font-size:14px}.sl{font-size:12px}.skey{padding-left:0}.skey .rp{margin-left:auto}.skey .ex{margin-left:0;width:100%;order:5}.sb svg{width:18px;height:18px}}
 .demo figcaption{font-size:14px;line-height:1.45;color:#fff}
 .still .demo .b,.still .demo .gap{animation:none}
 .steps3{list-style:none;padding:0;margin:-12px 0 44px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px}
