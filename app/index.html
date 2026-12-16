@@ -63,7 +63,7 @@ main{max-width:1240px;margin:0 auto;padding:28px clamp(16px,4vw,40px) 120px}
 /* home */
 .hero{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:18px;align-items:end;margin-bottom:22px}
 .hero h1{font-size:clamp(36px,6vw,56px)}
-.hero2{align-items:stretch!important}.hcol{display:flex;flex-direction:column;align-items:flex-start}.hcol .ctas{margin-bottom:0}.hvid{align-self:end}
+.hero2{align-items:stretch!important}.hcol{display:flex;flex-direction:column;align-items:flex-start;container-type:inline-size}.hcol h1{white-space:nowrap;font-size:min(76px,10.4cqi)!important}.hcol .ctas{margin-bottom:0}.hvid{align-self:end}
 .feat{list-style:none;padding:28px 0 0;margin:auto 0 0;display:flex;flex-wrap:wrap;gap:6px}@media(min-width:900px){.feat{flex-wrap:nowrap}}.feat li{display:inline-flex;align-items:center;gap:7px;padding:5px 12px 5px 5px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-size:13px;white-space:nowrap;font-weight:600;color:var(--ink)}.feat i{width:24px;height:24px;border-radius:50%;background:var(--lime);color:#16241C;display:grid;place-items:center;flex:none}
 .hvid{margin:0;position:relative}.hvid video{cursor:pointer}.vplay{position:absolute;left:50%;top:50%;width:84px;height:84px;margin:-42px 0 0 -42px;border-radius:50%;border:0;background:var(--lime);color:#16241C;display:grid;place-items:center;box-shadow:0 10px 30px rgba(22,36,28,.25);cursor:pointer;transition:transform .2s}.vplay:hover{transform:scale(1.07)}.vplay svg{margin-left:4px}.hvid.playing .vplay{opacity:0;pointer-events:none;transform:scale(.8)}.hvid video{display:block;width:100%;aspect-ratio:16/9;border-radius:28px;background:#F4F1E6;border:1px solid var(--line)}
 .hero2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:clamp(24px,4vw,48px);align-items:center;margin:8px 0 36px}
@@ -871,7 +871,7 @@ document.addEventListener('dragover',e=>{const d=e.target.closest&&e.target.clos
 document.addEventListener('dragleave',e=>{const d=e.target.closest&&e.target.closest('#drop');if(d)d.classList.remove('over')});
 document.addEventListener('drop',e=>{const d=e.target.closest&&e.target.closest('#drop');if(d){e.preventDefault();const f=e.dataTransfer.files[0];if(f&&f.type.startsWith('image/')){if(S.fileUrl)URL.revokeObjectURL(S.fileUrl);S.file=f;S.fileUrl=URL.createObjectURL(f);S.err='';render()}}});
 
-const BUILD='20261216203441';
+const BUILD='20261216205037';
 /* live version: reload once when a newer build is online (GitHub Pages lets browsers cache pages for 10 minutes) */
 if(typeof window.claude==='undefined'&&BUILD!=='dev'){fetch(location.pathname,{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/BUILD\x3d'(\w+)'/);
   if(m&&m[1]!==BUILD){let seen='';try{seen=sessionStorage.getItem('rf-build')}catch(e){}if(seen!==m[1]){try{sessionStorage.setItem('rf-build',m[1])}catch(e){}location.reload()}}}).catch(()=>{})}
