@@ -59,7 +59,7 @@ main{max-width:1240px;margin:0 auto;padding:28px clamp(16px,4vw,40px) 120px}
 /* home */
 .hero{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:18px;align-items:end;margin-bottom:22px}
 .hero h1{font-size:clamp(36px,6vw,56px)}
-.vid{margin:-8px 0 44px}.vid h2{font:700 clamp(22px,2.6vw,28px)/1.2 var(--hd);margin:0 0 14px}.vid video{display:block;width:100%;aspect-ratio:16/9;border-radius:28px;background:#F4F1E6;border:1px solid var(--line)}
+.hvid{margin:0}.hvid video{display:block;width:100%;aspect-ratio:16/9;border-radius:28px;background:#F4F1E6;border:1px solid var(--line)}
 .hero2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:clamp(24px,4vw,48px);align-items:center;margin:8px 0 36px}
 .hero2 h1{font-size:clamp(38px,5vw,60px);line-height:1.03}
 .lead{font-size:clamp(17px,1.5vw,19px);line-height:1.55;color:var(--mut);margin:18px 0 26px;max-width:34em}
@@ -543,9 +543,9 @@ function render(){
   else html+=viewHome();
   const keep=document.activeElement&&document.activeElement.id;const pos=keep&&document.activeElement.selectionStart;
   const key=location.hash+'|'+S.view+'|'+loaded;app.classList.toggle('still',key===lastKey);lastKey=key;
-  const ov=$('.vid video'),vt=ov?ov.currentTime:0;
+  const ov=$('.hvid video'),vt=ov?ov.currentTime:0;
   app.innerHTML=html;
-  if(ov){const nv=$('.vid video');if(nv){try{nv.currentTime=vt}catch(e){}}}
+  if(ov){const nv=$('.hvid video');if(nv){try{nv.currentTime=vt}catch(e){}}}
   if(keep){const el=document.getElementById(keep);if(el&&el!==document.body){el.focus();try{if(pos!=null)el.setSelectionRange(pos,pos)}catch(e){}}}
   if(r.v==='add'&&S.mode==='text'){const t=$('#txt');if(t&&S.text!==undefined&&t.value!==S.text)t.value=S.text}
 }
@@ -637,9 +637,7 @@ function viewHome(){
   <p class="lead">Every recipe has waiting time: the water boils, the pasta cooks, the oven heats up. Recipe Flow fills those gaps with your next steps, so you finish sooner.</p>
   <div class="ctas">${addBtn}</div>
   ${sample?'':FB.ready?'<p class="note" style="margin:10px 0 0">Sign in with Google to add your own recipes.</p>':'<p class="note" style="margin:10px 0 0">Adding your own recipes needs Claude; the examples work everywhere.</p>'}
-  </div>${heroDemo()}</section>
-  <section class="vid up" style="animation-delay:200ms" aria-labelledby="vidh"><h2 id="vidh">How it works</h2>
-  <video src="media/how-it-works.mp4" poster="media/how-it-works.jpg" muted loop playsinline preload="metadata" ${matchMedia('(prefers-reduced-motion: reduce)').matches?'controls':'autoplay'} aria-label="Animation: a pasta recipe takes 40 minutes step by step. Recipe Flow moves chopping and the sauce next to boiling water and cooking pasta, so it takes 20 minutes."></video></section>`;
+  </div><figure class="hvid up" style="animation-delay:120ms"><video src="media/how-it-works.mp4" poster="media/how-it-works.jpg" muted loop playsinline preload="metadata" ${matchMedia('(prefers-reduced-motion: reduce)').matches?'controls':'autoplay'} aria-label="Animation: a pasta recipe takes 40 minutes step by step. Recipe Flow moves chopping and the sauce next to boiling water and cooking pasta, so it takes 20 minutes."></video></figure></section>`;
   const ideas=libSection();
   if(!loaded)return hero+'<p class="note">Loading recipes …</p>'+ideas;
   if(!recipes.length)return hero+ideas;
