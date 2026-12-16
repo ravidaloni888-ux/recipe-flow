@@ -76,7 +76,7 @@ main{max-width:1240px;margin:0 auto;padding:28px clamp(16px,4vw,40px) 120px}
 .still .demo .b,.still .demo .gap{animation:none}
 .steps3{list-style:none;padding:0;margin:-12px 0 44px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px}
 .steps3 li{display:flex;gap:14px;align-items:flex-start;background:var(--card);border-radius:22px;padding:18px}
-.steps3 i{width:44px;height:44px;flex:none;border-radius:14px;background:var(--lime);color:#16241C;display:grid;place-items:center}
+.steps3 i{font:700 22px/1 var(--hd);font-style:normal;width:44px;height:44px;flex:none;border-radius:14px;background:var(--lime);color:#16241C;display:grid;place-items:center}
 .steps3 strong{display:block;font:700 17px/1.2 var(--hd);margin-bottom:4px}.steps3 span{font-size:14px;color:var(--mut);line-height:1.45}
 
 .mine{margin-bottom:8px}.mine .ih{display:grid;gap:4px;margin-bottom:14px}.mine h2{font-size:clamp(26px,4vw,34px)}.mine .note{margin:0;font-size:15px}
@@ -517,9 +517,9 @@ function viewHome(){
   ${sample?'':'<p class="note" style="margin:10px 0 0">Adding your own recipes needs Claude; the examples work everywhere.</p>'}
   </div>${heroDemo()}</section>
   <ol class="steps3 up" style="animation-delay:200ms" aria-label="How it works">
-  <li><i>${IHOW.add}</i><span><strong>Add a recipe</strong>Paste the text, or add a photo, PDF or link.</span></li>
-  <li><i>${IHOW.plan}</i><span><strong>Get your plan</strong>The app finds the waiting time and fills it with the next jobs.</span></li>
-  <li><i>${IHOW.cook}</i><span><strong>Cook along</strong>Check off each step and finish sooner.</span></li></ol>`;
+  <li><i aria-hidden="true">1</i><span><strong>Add a recipe</strong>Paste the text, or add a photo, PDF or link.</span></li>
+  <li><i aria-hidden="true">2</i><span><strong>Get your plan</strong>The app finds the waiting time and fills it with the next jobs.</span></li>
+  <li><i aria-hidden="true">3</i><span><strong>Cook along</strong>Check off each step and finish sooner.</span></li></ol>`;
   const ideas=libSection();
   if(!loaded)return hero+'<p class="note">Loading recipes …</p>'+ideas;
   if(!recipes.length)return hero+ideas;
