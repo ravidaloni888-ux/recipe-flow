@@ -50,6 +50,20 @@ main{max-width:1240px;margin:0 auto;padding:28px clamp(16px,4vw,40px) 120px}
 /* home */
 .hero{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:18px;align-items:end;margin-bottom:22px}
 .hero h1{font-size:clamp(36px,6vw,56px)}
+.hero2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:clamp(24px,4vw,48px);align-items:center;margin:12px 0 44px}
+.hero2 h1{font-size:clamp(38px,5vw,60px);line-height:1.03}
+.lead{font-size:clamp(17px,1.5vw,19px);line-height:1.55;color:var(--mut);margin:18px 0 26px;max-width:34em}
+.ctas{display:flex;gap:10px;flex-wrap:wrap}.pill.big{height:56px;padding:0 24px;font-size:16px}
+.proof{list-style:none;padding:0;margin:22px 0 0;display:flex;gap:10px 20px;flex-wrap:wrap;font-size:14px;font-weight:500}
+.proof li{display:flex;align-items:center;gap:8px}.proof i{width:20px;height:20px;border-radius:50%;background:var(--lime);color:#16241C;display:grid;place-items:center}
+.demo{background:var(--dark);color:#fff;border-radius:28px;padding:22px;display:grid;gap:14px}
+.dh{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14px;color:#B9CDBF;flex-wrap:wrap}
+.dlanes{display:grid;gap:6px;margin-bottom:4px}.dl{display:grid;grid-template-columns:96px 1fr;gap:10px;align-items:center;font-size:12px;color:#B9CDBF}
+.dt{position:relative;height:36px;border-radius:10px;background:rgba(255,255,255,.07)}
+.dt i{position:absolute;top:4px;bottom:4px;border-radius:7px;font-style:normal;font-size:11px;font-weight:600;color:#16241C;padding:0 6px;display:flex;align-items:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:inset 0 0 0 1.5px rgba(0,0,0,.12);animation:wipe .7s cubic-bezier(.65,0,.35,1) both}
+.still .dt i,.still .demo .track i{animation:none}
+@media(max-width:520px){.dl{grid-template-columns:64px 1fr}}
+.mine{margin-bottom:8px}.mine .ih{display:grid;gap:4px;margin-bottom:14px}.mine h2{font-size:clamp(26px,4vw,34px)}.mine .note{margin:0;font-size:15px}
 .stat{background:var(--dark);color:#fff;border-radius:28px;padding:22px;position:relative;overflow:hidden}
 .stat .ring{position:absolute;right:-50px;top:-60px;width:130px;height:130px;border-radius:50%;border:18px solid var(--lime);border-right-color:transparent;opacity:.22;animation:spin 12s linear infinite}
 .stat b{display:block;font:700 clamp(36px,5vw,46px)/1 var(--hd);color:var(--lime);letter-spacing:-.03em;margin:4px 0 14px}
@@ -383,7 +397,8 @@ window.addEventListener('hashchange',()=>{S.confirm=null;S.err='';closeChat();re
 function render(){
   const r=route(),app=$('#app');
   $('#navHome').classList.toggle('on',r.v==='home');
-  let html=`<div class="banner${S.bannerText?' show':''}" id="banner">${esc(S.bannerText||'')}</div>`;
+  const showBanner=S.bannerText&&!(r.v==='home'&&!recipes.length);
+  let html=`<div class="banner${showBanner?' show':''}" id="banner">${esc(S.bannerText||'')}</div>`;
   if(r.v==='add')html+=viewAdd();
   else if(r.v==='r'){const rec=recipes.find(x=>x.id===r.id);html+=rec?viewRecipe(rec):(loaded?`<div class="empty up"><h2>Recipe not found</h2><a class="pill" href="#">Back to collection</a></div>`:'<p class="note">Loading …</p>')}
   else if(r.v==='l'){const rec=library.find(x=>x.id===r.id);html+=rec?viewRecipe(rec,true):'<p class="note">Loading …</p>'}
@@ -450,26 +465,45 @@ function dishSVG(r){const k=r.id+'|'+dishType(r);if(SVGS.has(k))return SVGS.get(
 const thumb=r=>`<span class="thumb" style="background:${DBG[dishType(r)]}" aria-hidden="true">${dishSVG(r)}</span>`;
 
 /* ---------- home ---------- */
+const DEMO=[{"id":"s1","title":"Crumble","minutes":8,"category":"Prep","handsFree":false,"after":[]},{"id":"s2","title":"Chill","minutes":15,"category":"Wait","handsFree":true,"after":["s1"]},{"id":"s3","title":"Tin","minutes":3,"category":"Prep","handsFree":false,"after":[]},{"id":"s4","title":"Base dough","minutes":10,"category":"Prep","handsFree":false,"after":[]},{"id":"s5","title":"Press base","minutes":5,"category":"Assemble","handsFree":false,"after":["s3","s4"]},{"id":"s6","title":"Preheat","minutes":15,"category":"Wait","handsFree":true,"after":[]},{"id":"s7","title":"Apples","minutes":15,"category":"Prep","handsFree":false,"after":[]},{"id":"s8","title":"Layer","minutes":5,"category":"Assemble","handsFree":false,"after":["s5","s7","s2"]},{"id":"s9","title":"Bake 45 min","minutes":45,"category":"Cook","handsFree":true,"after":["s8","s6"]}];
+const CHK='<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>';
+function heroDemo(){
+  const p=plan(DEMO),T=p.total;
+  const rows=[...Array(p.lanes)].map((_,l)=>`<div class="dl"><span>${l===0?'Your hands':l===1?'Runs by itself':''}</span><div class="dt">${p.items.filter(x=>x.lane===l).map(x=>`<i title="${esc(x.title)}, ${fm(x.minutes)}" style="left:${(x.start/T*100).toFixed(2)}%;width:${(x.minutes/T*100).toFixed(2)}%;background:${CATS[x.category]};animation-delay:${Math.round(300+x.start*12)}ms">${x.minutes/T>.13?esc(x.title):''}</i>`).join('')}</div></div>`).join('');
+  return `<div class="demo up" style="animation-delay:120ms" aria-label="Example: apple cake takes ${fm(T)} instead of ${fm(p.original)} with Recipe Flow">
+  <div class="dh"><span>Example: apple cake</span><span class="gain">${fm(p.saved)} saved</span></div>
+  <div class="dlanes">${rows}</div>
+  <div class="bar"><div><span style="color:#B9CDBF">Step by step</span><span style="color:#B9CDBF">${fm(p.original)}</span></div><div class="track"><i style="width:100%;background:#4B7360;animation-delay:.2s"></i></div></div>
+  <div class="bar"><div><strong>With Recipe Flow</strong><strong style="color:var(--lime)">${fm(T)}</strong></div><div class="track"><i style="width:${Math.round(T/p.original*100)}%;background:var(--lime);animation-delay:.6s"></i></div></div></div>`;
+}
 function viewHome(){
   const plans=recipes.map(r=>({r,p:plan(r.steps)}));
-  const saved=plans.reduce((a,x)=>a+x.p.saved,0),avg=plans.length?Math.round(saved/plans.length):0;
+  const saved=plans.reduce((a,x)=>a+x.p.saved,0);
   const q=S.q.trim().toLowerCase();
   let list=plans.filter(x=>!q||x.r.title.toLowerCase().includes(q)||(x.r.ingredients||[]).some(i=>i.name.toLowerCase().includes(q)));
   list.sort(S.sort==='new'?(a,b)=>(b.r.createdAt||0)-(a.r.createdAt||0):S.sort==='fast'?(a,b)=>a.p.total-b.p.total:(a,b)=>b.p.saved-a.p.saved);
-  const hero=`<section class="hero"><div class="up"><h1>Your recipes</h1><p class="note" style="font-size:16px;margin:8px 0 0">Saved, optimized, ready to cook.</p></div>
-  <div class="stat up" style="animation-delay:80ms"><div class="ring" aria-hidden="true"></div><span style="font-size:13px;color:#B9CDBF;position:relative">Total time saved</span><b style="position:relative">${fm(saved)}</b>
-  <div class="row" style="position:relative"><div><strong>${plans.length}</strong>recipes</div><div><strong>${fm(avg)}</strong>avg. per recipe</div></div></div></section>`;
-  if(!loaded)return hero+'<p class="note">Loading recipes …</p>';
+  const ex=library.find(x=>x.id==='applecake')||library[0];
+  const addBtn=`<a class="pill ${sample?'lime':''} big" href="#new">Add your recipe ${ICON.arrow}</a>`;
+  const exBtn=ex?`<a class="pill ${sample?'':'lime'} big" href="#l-${esc(ex.id)}">See an example</a>`:'';
+  const hero=`<section class="hero2"><div class="up">
+  <h1>Same recipe, less time in the kitchen.</h1>
+  <p class="lead">Recipe Flow reads your recipe and shows which steps can run at the same time, like cooking the custard while the dough chills. You get one clear plan and see how many minutes you save.</p>
+  <div class="ctas">${sample?addBtn+exBtn:exBtn+addBtn}</div>
+  ${sample?'':'<p class="note" style="margin:10px 0 0">Adding your own recipes needs Claude; the examples work everywhere.</p>'}
+  <ul class="proof"><li><i>${CHK}</i>Text, photo, PDF or link</li><li><i>${CHK}</i>Planned for one cook</li><li><i>${CHK}</i>Check off as you go</li></ul>
+  </div>${heroDemo()}</section>`;
   const ideas=libSection();
-  if(!recipes.length)return hero+`<div class="empty up" style="animation-delay:150ms"><h2>No recipes yet.</h2><p class="note" style="font-size:16px;margin:0">Add a recipe as text, a photo, a PDF or a link. The app turns it into a plan where you do steps in parallel.</p><a class="pill lime" href="#new">Add your first recipe ${ICON.arrow}</a></div>`+ideas;
+  if(!loaded)return hero+'<p class="note">Loading recipes …</p>'+ideas;
+  if(!recipes.length)return hero+ideas;
   const sorts=[['saved','Most saved'],['new','Newest'],['fast','Fastest']].map(([k,l])=>`<button class="pill${S.sort===k?' on':''}" data-sort="${k}" aria-pressed="${S.sort===k}">${l}</button>`).join('');
-  const cards=list.map((x,i)=>{const [bg,fg]=THUMBS[hash(x.r.id)%THUMBS.length];const del=S.confirm===x.r.id;
+  const cards=list.map((x,i)=>{const del=S.confirm===x.r.id;
     return `<article class="card up" style="animation-delay:${150+i*60}ms"><a href="#r-${esc(x.r.id)}">${thumb(x.r)}
     <span style="flex:1"><span class="t">${esc(x.r.title)}</span><span class="m">${fm(x.p.total)} · ${esc(x.r.difficulty)} · ${x.r.servings} ${esc(x.r.unit)}</span></span>
     ${x.p.saved?`<span class="badge">−${fm(x.p.saved)}</span>`:''}</a>
     <button class="ib${del?' warn':''}" data-del="${esc(x.r.id)}" aria-label="${del?'Confirm delete':'Delete recipe'}">${del?'Delete?':ICON.trash}</button></article>`}).join('');
-  return hero+`<div class="tools up" style="animation-delay:120ms"><label class="search"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span class="sr">Search recipes</span><input id="q" type="search" placeholder="Search recipe or ingredient" value="${esc(S.q)}"></label><div class="sorts">${sorts}</div></div>
-  <div class="grid">${cards||'<p class="note">Nothing found.</p>'}</div>`+ideas;
+  return hero+`<section class="mine"><div class="ih"><h2>Your recipes</h2><p class="note">${plans.length} ${plans.length===1?'recipe':'recipes'} · <strong style="color:var(--ink)">${fm(saved)}</strong> saved in total</p></div>
+  <div class="tools up" style="animation-delay:120ms"><label class="search"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span class="sr">Search recipes</span><input id="q" type="search" placeholder="Search recipe or ingredient" value="${esc(S.q)}"></label><div class="sorts">${sorts}</div></div>
+  <div class="grid">${cards||'<p class="note">Nothing found.</p>'}</div></section>`+ideas;
 }
 
 function libSection(){
