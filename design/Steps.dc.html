@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Recipe step list</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#111;text-decoration:none}a:hover{color:#000}
+@keyframes rfUp{from{opacity:0;transform:translateY(14px)}}
+@keyframes rfFade{from{opacity:0}}
+@keyframes rfPop{0%{transform:scale(.3);opacity:0}70%{transform:scale(1.18)}100%{transform:scale(1)}}
+@keyframes rfWipe{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+@keyframes rfSpin{to{transform:rotate(360deg)}}
+@keyframes rfPulse{0%,100%{box-shadow:0 0 0 0 rgba(255,106,61,.55)}50%{box-shadow:0 0 0 7px rgba(255,106,61,0)}}
+@keyframes rfDot{0%,80%,100%{transform:translateY(0);opacity:.4}40%{transform:translateY(-5px);opacity:1}}
+.rf-up{animation:rfUp .6s cubic-bezier(.2,.8,.2,1) both}
+.rf-fade{animation:rfFade .45s ease-out both}
+.rf-pop{animation:rfPop .4s cubic-bezier(.2,.8,.2,1) both}
+.rf-wipe{animation:rfWipe 1s cubic-bezier(.65,0,.35,1) both}
+button,a{transition:transform .12s ease}button:active,a:active{transform:scale(.97)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+<div style="width:390px;height:1960px;box-sizing:border-box;position:relative;overflow:hidden;background:#F3F2EC;font-family:Inter,system-ui,sans-serif;color:#111;padding:20px 20px 110px;display:flex;flex-direction:column;gap:18px">
+
+<div style="display:flex;align-items:center;justify-content:space-between;height:44px">
+<a href="Main.dc.html" aria-label="Back to collection" style="width:44px;height:44px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+</a>
+<div style="display:flex;gap:8px">
+<button aria-label="Share recipe" style="width:44px;height:44px;border-radius:50%;border:0;background:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12M7 9l5-5 5 5"/><path d="M5 14v5h14v-5"/></svg>
+</button>
+<button aria-label="Delete recipe" style="width:44px;height:44px;border-radius:50%;border:0;background:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>
+</button>
+</div>
+</div>
+
+<div style="display:flex;flex-direction:column;gap:10px">
+<div style="display:flex;gap:6px;flex-wrap:wrap">
+<span style="background:#fff;border-radius:999px;padding:5px 10px;font-size:12px;font-weight:600">Dessert</span>
+<span style="background:#fff;border-radius:999px;padding:5px 10px;font-size:12px;font-weight:600">Baking</span>
+</div>
+<h1 style="margin:0;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:30px;line-height:1.1;letter-spacing:-0.03em">Chocolate tart with vanilla custard</h1>
+</div>
+
+<div class="rf-up" style="background:#111;color:#fff;border-radius:26px;padding:20px;display:flex;flex-direction:column;gap:14px">
+<div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
+<span style="font-size:13px;color:#BDBDB5;font-weight:500">Time you save</span>
+<span style="background:#FF6A3D;color:#111;border-radius:999px;padding:6px 12px;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:15px">33 min saved</span>
+</div>
+<div style="display:flex;flex-direction:column;gap:6px">
+<div style="display:flex;justify-content:space-between;font-size:13px"><span style="color:#BDBDB5">Original</span><span style="color:#BDBDB5">97 min</span></div>
+<div class="rf-wipe" style="animation-delay:200ms;height:12px;border-radius:999px;background:#3A3A3A"></div>
+</div>
+<div style="display:flex;flex-direction:column;gap:6px">
+<div style="display:flex;justify-content:space-between;font-size:13px"><span style="font-weight:600">With Recipe Flow</span><span style="font-weight:600;color:#D7FF3B">64 min</span></div>
+<div style="height:12px;border-radius:999px;background:#2A2A2A;position:relative"><div class="rf-wipe" style="animation-delay:500ms;position:absolute;left:0;top:0;bottom:0;width:66%;border-radius:999px;background:#D7FF3B"></div></div>
+</div>
+</div>
+
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">
+<div class="rf-up" style="animation-delay:150ms;background:#fff;border-radius:20px;padding:14px 16px;display:flex;flex-direction:column;gap:2px">
+<span style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:22px">410 kcal</span>
+<span style="font-size:12px;color:#5A5A55">per piece</span>
+</div>
+<div class="rf-up" style="animation-delay:210ms;background:#fff;border-radius:20px;padding:14px 16px;display:flex;flex-direction:column;gap:2px">
+<span style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:22px">€1.01</span>
+<span style="font-size:12px;color:#5A5A55">per piece</span>
+</div>
+<div class="rf-up" style="animation-delay:270ms;background:#fff;border-radius:20px;padding:14px 16px;display:flex;flex-direction:column;gap:2px">
+<span style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:22px">8 pieces</span>
+<span style="font-size:12px;color:#5A5A55">Yield</span>
+</div>
+<div class="rf-up" style="animation-delay:330ms;background:#fff;border-radius:20px;padding:14px 16px;display:flex;flex-direction:column;gap:2px">
+<span style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:22px">Medium</span>
+<span style="font-size:12px;color:#5A5A55">Difficulty</span>
+</div>
+</div>
+
+<div role="tablist" aria-label="View" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;background:#E4E2DA;border-radius:18px;padding:4px">
+<span role="tab" aria-selected="true" style="height:44px;border-radius:14px;background:#111;color:#fff;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:600">Step list</span>
+<a role="tab" aria-selected="false" href="Flow.dc.html" style="height:44px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:600;color:#111">Flow chart</a>
+</div>
+
+<div style="display:flex;flex-direction:column;gap:8px">
+<div style="display:flex;justify-content:space-between;font-size:13px"><span style="font-weight:600">{{doneCount}} of 8 done</span><span style="color:#5A5A55">{{minutesLeft}} min left</span></div>
+<div style="height:8px;border-radius:999px;background:#E4E2DA;position:relative;overflow:hidden"><div style="{{barStyle}}"></div></div>
+</div>
+
+<div style="display:flex;flex-direction:column;gap:10px">
+<sc-for list="{{steps}}" as="s" hint-placeholder-count="8">
+<div class="rf-up" style="{{s.cardStyle}}">
+<button aria-label="{{s.checkLabel}}" aria-pressed="{{s.pressed}}" onClick="{{s.toggle}}" style="{{s.checkStyle}}">
+<sc-if value="{{s.done}}" hint-placeholder-val="{{false}}">
+<svg class="rf-pop" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>
+</sc-if>
+<sc-if value="{{s.open}}" hint-placeholder-val="{{true}}">
+<span style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:15px">{{s.n}}</span>
+</sc-if>
+</button>
+<div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:8px">
+<div style="display:flex;flex-direction:column;gap:2px">
+<sc-if value="{{s.current}}" hint-placeholder-val="{{false}}">
+<span style="display:flex;align-items:center;gap:6px;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#111"><span style="width:8px;height:8px;border-radius:50%;background:#FF6A3D;animation:rfPulse 1.8s ease-in-out infinite" aria-hidden="true"></span>Up now</span>
+</sc-if>
+<span style="{{s.titleStyle}}">{{s.t}}</span>
+</div>
+<div style="display:flex;gap:6px;flex-wrap:wrap">
+<span style="background:#F3F2EC;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:600">{{s.d}} min</span>
+<span style="{{s.chipStyle}}">{{s.cat}}</span>
+</div>
+<sc-if value="{{s.hasHint}}" hint-placeholder-val="{{true}}">
+<div style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:500">
+<span style="width:20px;height:20px;flex:none;border-radius:6px;background:#FF6A3D;display:flex;align-items:center;justify-content:center">
+<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M8 4v16M16 4v16"/></svg>
+</span>
+<span>{{s.hint}}</span>
+</div>
+</sc-if>
+</div>
+</div>
+</sc-for>
+</div>
+
+<div style="background:#fff;border-radius:22px;padding:16px;display:flex;align-items:center;justify-content:space-between;gap:12px">
+<div style="display:flex;flex-direction:column;gap:2px">
+<span style="font-weight:600;font-size:15px">Ingredients &amp; equipment</span>
+<span style="font-size:13px;color:#5A5A55">9 ingredients · approx. €8.05 · 5 tools</span>
+</div>
+<a href="Desktop.dc.html" aria-label="Show ingredients and equipment" style="width:44px;height:44px;border-radius:50%;background:#F3F2EC;display:flex;align-items:center;justify-content:center">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+</a>
+</div>
+
+<a class="rf-up" href="Chat.dc.html" style="animation-delay:700ms;position:absolute;left:20px;right:20px;bottom:28px;height:60px;border-radius:999px;background:#111;color:#fff;display:flex;align-items:center;justify-content:center;gap:12px;font-weight:600;font-size:16px;box-shadow:0 12px 30px rgba(17,17,17,.25)">
+<span style="width:30px;height:30px;border-radius:50%;background:#D7FF3B;display:flex;align-items:center;justify-content:center">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 18l-1 3 4-2h9a3 3 0 0 0 3-3V7a3 3 0 0 0-3-3H7a3 3 0 0 0-3 3v9"/></svg>
+</span>
+Ask the cooking assistant
+</a>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1960}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { done: { 1: true, 2: true, 3: true } };
+  }
+  renderVals() {
+    const chip = { Prep: '#E6E3FF', Cook: '#FFD9CC', Wait: '#E4E4DE', Assemble: '#D4F0FF', Garnish: '#F1FFB8' };
+    const raw = [
+      { n: 1, t: 'Knead the dough', d: 10, cat: 'Prep', hint: '' },
+      { n: 2, t: 'Chill the dough', d: 30, cat: 'Wait', hint: 'Meanwhile: steps 3 and 4' },
+      { n: 3, t: 'Cook the custard', d: 12, cat: 'Cook', hint: 'Runs alongside step 2' },
+      { n: 4, t: 'Melt the chocolate', d: 6, cat: 'Cook', hint: 'Runs alongside step 2' },
+      { n: 5, t: 'Blind bake the base', d: 15, cat: 'Cook', hint: 'Meanwhile: step 6' },
+      { n: 6, t: 'Cool the custard', d: 15, cat: 'Wait', hint: 'Runs alongside step 5' },
+      { n: 7, t: 'Fill the tart', d: 5, cat: 'Assemble', hint: '' },
+      { n: 8, t: 'Garnish with shavings', d: 4, cat: 'Garnish', hint: '' }
+    ];
+    const done = this.state.done;
+    const firstOpen = raw.find((s) => !done[s.n]);
+    const curN = firstOpen ? firstOpen.n : 0;
+    // remaining time on the optimized plan: strand A steps only
+    const strandA = { 1: 10, 2: 30, 5: 15, 7: 5, 8: 4 };
+    let left = 0;
+    Object.keys(strandA).forEach((k) => { if (!done[k]) left += strandA[k]; });
+    const steps = raw.map((s) => {
+      const isDone = !!done[s.n];
+      const cur = s.n === curN;
+      return {
+        ...s,
+        done: isDone,
+        open: !isDone,
+        current: cur,
+        hasHint: !!s.hint,
+        pressed: isDone ? 'true' : 'false',
+        checkLabel: (isDone ? 'Mark step ' + s.n + ' as open' : 'Check off step ' + s.n),
+        toggle: () => this.setState({ done: { ...this.state.done, [s.n]: !isDone } }),
+        cardStyle: 'animation-delay:' + (350 + s.n * 70) + 'ms;transition:opacity .3s ease,border-color .3s ease;display:flex;gap:12px;align-items:flex-start;border-radius:22px;padding:14px 12px;box-sizing:border-box;' + (cur ? 'background:#fff;border:2px solid #111' : 'background:#fff;border:2px solid #fff') + (isDone ? ';opacity:.6' : ''),
+        checkStyle: 'transition:background .25s ease;width:44px;height:44px;flex:none;border-radius:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#111;' + (isDone ? 'background:#D7FF3B;border:0' : 'background:#F3F2EC;border:1.5px solid #D6D4CB'),
+        titleStyle: 'font-weight:600;font-size:16px;line-height:1.25;' + (isDone ? 'text-decoration:line-through' : ''),
+        chipStyle: 'background:' + chip[s.cat] + ';border-radius:999px;padding:4px 10px;font-size:12px;font-weight:600;color:#111'
+      };
+    });
+    const doneCount = raw.filter((s) => done[s.n]).length;
+    return {
+      steps,
+      doneCount,
+      minutesLeft: left,
+      barStyle: 'transition:width .45s cubic-bezier(.2,.8,.2,1);position:absolute;left:0;top:0;bottom:0;border-radius:999px;background:#111;width:' + Math.round(doneCount / 8 * 100) + '%'
+    };
+  }
+}
+</script>
+</body>
+</html>

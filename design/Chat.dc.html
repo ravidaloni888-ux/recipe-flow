@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Cooking assistant</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#111;text-decoration:none}a:hover{color:#000}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@keyframes rfUp{from{opacity:0;transform:translateY(14px)}}
+@keyframes rfFade{from{opacity:0}}
+@keyframes rfPop{0%{transform:scale(.3);opacity:0}70%{transform:scale(1.18)}100%{transform:scale(1)}}
+@keyframes rfWipe{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+@keyframes rfSpin{to{transform:rotate(360deg)}}
+@keyframes rfPulse{0%,100%{box-shadow:0 0 0 0 rgba(255,106,61,.55)}50%{box-shadow:0 0 0 7px rgba(255,106,61,0)}}
+@keyframes rfDot{0%,80%,100%{transform:translateY(0);opacity:.4}40%{transform:translateY(-5px);opacity:1}}
+.rf-up{animation:rfUp .6s cubic-bezier(.2,.8,.2,1) both}
+.rf-fade{animation:rfFade .45s ease-out both}
+.rf-pop{animation:rfPop .4s cubic-bezier(.2,.8,.2,1) both}
+.rf-wipe{animation:rfWipe 1s cubic-bezier(.65,0,.35,1) both}
+button,a{transition:transform .12s ease}button:active,a:active{transform:scale(.97)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+<div style="width:390px;height:844px;box-sizing:border-box;position:relative;overflow:hidden;background:#F3F2EC;font-family:Inter,system-ui,sans-serif;color:#111;display:flex;flex-direction:column">
+
+<div style="padding:20px 20px 14px;display:flex;flex-direction:column;gap:14px;background:#F3F2EC">
+<div style="display:flex;align-items:center;gap:12px;height:44px">
+<a href="Steps.dc.html" aria-label="Back to recipe" style="width:44px;height:44px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+</a>
+<div style="display:flex;flex-direction:column">
+<span style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:20px;letter-spacing:-0.02em">Cooking assistant</span>
+<span style="font-size:12px;color:#5A5A55">knows your recipe and your step</span>
+</div>
+</div>
+<div class="rf-up" style="display:flex;align-items:center;gap:10px;background:#111;color:#fff;border-radius:16px;padding:10px 14px">
+<span style="width:32px;height:32px;flex:none;border-radius:10px;background:#D7FF3B;color:#111;display:flex;align-items:center;justify-content:center;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:15px">3</span>
+<div style="display:flex;flex-direction:column;min-width:0">
+<span style="font-size:13px;font-weight:600">Cook the custard · 12 min</span>
+<span style="font-size:12px;color:#BDBDB5">Chocolate tart · Step 3 of 8</span>
+</div>
+</div>
+</div>
+
+<div style="flex:1;min-height:0;overflow-y:auto;padding:6px 20px 14px;display:flex;flex-direction:column;gap:12px">
+<sc-for list="{{messages}}" as="m" hint-placeholder-count="2">
+<div class="rf-up" style="{{m.rowStyle}}">
+<div style="{{m.bubbleStyle}}">{{m.text}}</div>
+</div>
+</sc-for>
+<sc-if value="{{typing}}" hint-placeholder-val="{{false}}">
+<div class="rf-up" style="display:flex">
+<div role="status" aria-label="Assistant is typing" style="background:#fff;border-radius:20px 20px 20px 6px;padding:16px 18px;display:flex;gap:6px">
+<span style="width:8px;height:8px;border-radius:50%;background:#111;animation:rfDot 1s ease-in-out infinite"></span>
+<span style="width:8px;height:8px;border-radius:50%;background:#111;animation:rfDot 1s ease-in-out .15s infinite"></span>
+<span style="width:8px;height:8px;border-radius:50%;background:#111;animation:rfDot 1s ease-in-out .3s infinite"></span>
+</div>
+</div>
+</sc-if>
+</div>
+
+<div style="padding:0 20px 6px;display:flex;gap:8px;flex-wrap:wrap">
+<sc-for list="{{chips}}" as="c" hint-placeholder-count="2">
+<button onClick="{{c.ask}}" style="flex:none;height:40px;padding:0 14px;border-radius:999px;border:1.5px solid #111;background:transparent;color:#111;font:inherit;font-size:13px;font-weight:600;white-space:nowrap;cursor:pointer">{{c.q}}</button>
+</sc-for>
+</div>
+
+<div style="padding:10px 20px 28px;display:flex;gap:10px;align-items:center">
+<label style="flex:1;display:flex;align-items:center;background:#fff;border-radius:999px;padding:0 18px;height:54px">
+<span class="sr">Question for the cooking assistant</span>
+<input type="text" placeholder="Ask anything…" style="border:0;outline:0;background:transparent;font:inherit;font-size:15px;flex:1;min-width:0;color:#111">
+</label>
+<button aria-label="Send question" style="width:54px;height:54px;flex:none;border-radius:50%;border:0;background:#D7FF3B;display:flex;align-items:center;justify-content:center;cursor:pointer">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+</button>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = {
+      log: [
+        { who: 'me', text: 'My custard is too runny.' },
+        { who: 'bot', text: 'Keep cooking it for 1 to 2 more minutes while stirring, until it visibly bubbles. Cornstarch only thickens properly once it comes to a short boil. If that is not enough, whisk 1 tsp cornstarch into 2 tbsp cold milk and stir it in.' }
+      ],
+      asked: {},
+      typing: false
+    };
+  }
+  componentWillUnmount() { clearTimeout(this.timer); }
+  renderVals() {
+    const faq = [
+      { q: 'What if I have no eggs?', a: 'In the shortcrust you can replace the egg with 2 to 3 tbsp cold milk. The dough gets a little more crumbly but holds together. The custard also sets without egg thanks to the cornstarch.' },
+      { q: 'How do I know the dough is ready?', a: 'It is kneaded enough once it is smooth and no longer sticky. After chilling it should be firm but still workable. When blind baking: golden edge, matt and dry base.' }
+    ];
+    const messages = this.state.log.map((m) => {
+      const me = m.who === 'me';
+      return {
+        text: m.text,
+        rowStyle: 'display:flex;' + (me ? 'justify-content:flex-end' : 'justify-content:flex-start'),
+        bubbleStyle: 'max-width:290px;padding:12px 16px;font-size:15px;line-height:1.45;' + (me ? 'background:#111;color:#fff;border-radius:20px 20px 6px 20px' : 'background:#fff;color:#111;border-radius:20px 20px 20px 6px')
+      };
+    });
+    const chips = faq.filter((f) => !this.state.asked[f.q]).map((f) => ({
+      q: f.q,
+      ask: () => {
+        if (this.state.typing) return;
+        this.setState({ log: [...this.state.log, { who: 'me', text: f.q }], asked: { ...this.state.asked, [f.q]: true }, typing: true });
+        this.timer = setTimeout(() => this.setState({ log: [...this.state.log, { who: 'bot', text: f.a }], typing: false }), 1100);
+      }
+    }));
+    return { messages, chips, typing: this.state.typing };
+  }
+}
+</script>
+</body>
+</html>

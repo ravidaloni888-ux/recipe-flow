@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recipe Flow</title>
+<meta name="claude:search" content="Recipe Flow is a cooking app that reads a recipe from text, a photo, a PDF or a link and turns it into a time-optimized cooking plan with parallel steps. You see the time saved, check off steps, view the flow as a swimlane chart and ask a cooking assistant. Light look with neon lime and orange, a recipe collection with cost and calories per serving, plus recipe ideas from veggie-einhorn.de with links to the originals.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#F4F1E6,#0F1612);--ink:light-dark(#16241C,#F4F1E6);--mut:light-dark(#56605A,#AEB8B0);--card:light-dark(#fff,#18211C);--soft:light-dark(#E6E2D3,#223029);--line:light-dark(#D3CEBD,#33433A);--dark:light-dark(#1E4632,#183528);--lime:#C8F169;--org:#F25C2E;--hd:'Space Grotesk',system-ui,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:var(--hd);letter-spacing:-.03em;line-height:1.05;margin:0}
+button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}
+a{color:inherit}:focus-visible{outline:3px solid var(--org);outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@keyframes up{from{opacity:0;transform:translateY(14px)}}@keyframes pop{0%{transform:scale(.3);opacity:0}70%{transform:scale(1.18)}}@keyframes wipe{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}@keyframes spin{to{transform:rotate(360deg)}}@keyframes pulse{50%{box-shadow:0 0 0 7px rgba(242,92,46,0)}0%,100%{box-shadow:0 0 0 0 rgba(242,92,46,.55)}}@keyframes dot{40%{transform:translateY(-5px);opacity:1}}
+.up{animation:up .55s cubic-bezier(.2,.8,.2,1) both}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--soft)}
+.top>div{max-width:1240px;margin:0 auto;padding:10px clamp(16px,4vw,40px);display:flex;align-items:center;gap:10px 18px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;font:700 20px var(--hd);letter-spacing:-.02em}
+.logo span{width:36px;height:36px;border-radius:11px;background:var(--lime);display:grid;place-items:center}
+.nav{display:flex;gap:6px;margin-left:auto;align-items:center}
+.pill{height:44px;padding:0 18px;border-radius:999px;border:1.5px solid var(--line);background:transparent;display:inline-flex;align-items:center;gap:8px;font-size:15px;font-weight:600;text-decoration:none;transition:transform .12s,background .2s}
+.pill:active{transform:scale(.97)}.pill.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.pill.lime{background:var(--lime);color:#16241C;border-color:var(--lime)}
+claude-share{--claude-height:44px;--claude-radius:999px}
+</style>
+<header class="top"><div>
+<a class="logo" href="#" aria-label="Recipe Flow, back to collection"><span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#16241C" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h7a4 4 0 0 1 4 4 4 4 0 0 0 4 4h1"/><path d="M4 18h7a4 4 0 0 0 4-4"/></svg></span>recipe flow</a>
+<nav class="nav" aria-label="Main navigation">
+<a class="pill" id="navHome" href="#">Recipes</a>
+<a class="pill lime" id="navAdd" href="#new"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add recipe</a>
+<claude-share></claude-share>
+</nav>
+</div></header>
+
+<style>
+main{max-width:1240px;margin:0 auto;padding:28px clamp(16px,4vw,40px) 120px}
+.note{font-size:13px;color:var(--mut)}
+.banner{background:var(--card);border-radius:16px;padding:12px 16px;font-size:14px;margin-bottom:18px;display:none}
+.banner.show{display:block}
+/* home */
+.hero{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:18px;align-items:end;margin-bottom:22px}
+.hero h1{font-size:clamp(36px,6vw,56px)}
+.stat{background:var(--dark);color:#fff;border-radius:28px;padding:22px;position:relative;overflow:hidden}
+.stat .ring{position:absolute;right:-50px;top:-60px;width:130px;height:130px;border-radius:50%;border:18px solid var(--lime);border-right-color:transparent;opacity:.22;animation:spin 12s linear infinite}
+.stat b{display:block;font:700 clamp(36px,5vw,46px)/1 var(--hd);color:var(--lime);letter-spacing:-.03em;margin:4px 0 14px}
+.stat .row{display:flex;gap:10px}.stat .row div{flex:1;background:#285A41;border-radius:16px;padding:10px 12px;font-size:12px;color:#B9CDBF}
+.stat .row strong{display:block;font:700 20px var(--hd);color:#fff}
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:16px}
+.search{flex:1 1 260px;display:flex;align-items:center;gap:10px;background:var(--card);border-radius:16px;padding:0 16px;height:52px}
+.search input{border:0;outline:0;background:transparent;flex:1;font-size:16px}
+.sorts{display:flex;gap:6px;flex-wrap:wrap}.sorts .pill{height:44px;font-size:14px;padding:0 14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:12px}
+.card{background:var(--card);border-radius:22px;display:flex;align-items:center;gap:6px;padding:6px 6px 6px 0;transition:transform .15s}
+.card:hover{transform:translateY(-2px)}
+.card>a:not(.ib){flex:1;display:flex;align-items:center;gap:14px;padding:6px 6px 6px 12px;text-decoration:none}
+.thumb{width:64px;height:64px;flex:none;border-radius:16px;display:grid;place-items:center;overflow:hidden}.thumb svg{width:56px;height:56px}
+.dish{position:relative;border-radius:28px;height:clamp(200px,32vw,320px);display:grid;place-items:center;overflow:hidden;background-image:radial-gradient(rgba(17,17,17,.09) 1.5px,transparent 1.6px)!important;background-size:18px 18px}
+.dish svg{height:86%;width:auto;animation:bob 6s ease-in-out infinite;filter:drop-shadow(0 2px 0 rgba(0,0,0,.04))}
+@keyframes bob{50%{transform:translateY(-6px) rotate(2deg)}}
+.dish .dot{position:absolute;border-radius:50%;border:3px solid #16241C}
+.dish .d1{width:26px;height:26px;background:var(--lime);left:9%;top:18%}.dish .d2{width:16px;height:16px;background:var(--org);right:12%;top:22%}.dish .d3{width:20px;height:20px;background:#fff;right:18%;bottom:16%}
+.dish .ill{position:absolute;left:14px;bottom:12px;font-size:12px;font-weight:600;color:#16241C;background:rgba(255,255,255,.7);border-radius:999px;padding:3px 10px}
+.card .t{font-weight:600;line-height:1.25;display:block}.card .m{font-size:13px;color:var(--mut)}
+.badge{flex:none;background:var(--lime);color:#16241C;border-radius:999px;padding:6px 10px;font-size:13px;font-weight:700;white-space:nowrap}
+.ib{width:44px;height:44px;flex:none;border-radius:50%;border:0;background:transparent;display:grid;place-items:center;color:var(--mut)}
+.ib:hover{background:var(--soft);color:var(--ink)}
+.ib.warn{background:var(--org);color:#16241C;width:auto;padding:0 12px;border-radius:999px;font-size:13px;font-weight:700}
+.cat{display:block;font-size:12px;font-weight:600;color:var(--mut)}
+.ideas{margin-top:36px}.ideas .ih{margin-bottom:14px;display:grid;gap:6px}.ideas h2{font-size:clamp(26px,4vw,34px)}.ideas .note{margin:0;font-size:15px}
+.src{display:inline-flex;align-items:center;gap:8px;margin-top:12px;font-size:15px;font-weight:600;color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+.empty{background:var(--card);border-radius:28px;padding:clamp(24px,5vw,48px);display:grid;gap:14px;justify-items:start}
+.empty h2{font-size:clamp(26px,4vw,36px)}
+</style>
+<main id="app" aria-live="polite"><p class="note">Loading recipes …</p></main>
+
+<style>
+/* add */
+.add{max-width:720px;margin:0 auto;display:grid;gap:18px}
+.add h1{font-size:clamp(34px,6vw,52px)}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;background:var(--soft);border-radius:18px;padding:4px}
+.seg button{height:46px;border:0;border-radius:14px;background:transparent;font-weight:600;font-size:15px;transition:background .25s,color .25s}
+.seg button[aria-selected=true]{background:var(--ink);color:var(--bg)}
+.fld{display:grid;gap:8px}.fld label{font-size:14px;font-weight:600}
+.box{width:100%;border:2px solid var(--ink);border-radius:18px;background:var(--card);padding:14px 16px;font-size:16px;outline:0}
+textarea.box{min-height:220px;resize:vertical;line-height:1.5}
+.drop{border:2px dashed var(--ink);border-radius:20px;background:var(--card);padding:28px;display:grid;justify-items:center;gap:6px;text-align:center;cursor:pointer}
+.drop.over{background:var(--soft)}
+.go{height:58px;border-radius:999px;border:0;background:var(--lime);color:#16241C;font-weight:700;font-size:17px;display:flex;align-items:center;justify-content:center;gap:10px;transition:transform .12s}
+.go svg{transition:transform .2s}.go:hover svg{transform:translateX(5px)}.go:disabled{opacity:.5;cursor:wait}
+.how{background:var(--dark);color:#fff;border-radius:24px;padding:18px 20px;display:grid;gap:12px;font-size:14px}
+.how div{display:flex;gap:12px;align-items:center}.how i{font-style:normal;width:28px;height:28px;flex:none;border-radius:50%;background:var(--lime);color:#16241C;display:grid;place-items:center;font:700 14px var(--hd)}
+.busy{display:flex;gap:12px;align-items:center;background:var(--card);border-radius:18px;padding:14px 16px;font-size:15px}
+.spin{width:22px;height:22px;flex:none;border-radius:50%;border:3px solid var(--soft);border-top-color:var(--org);animation:spin .8s linear infinite}
+.err{background:color-mix(in srgb,var(--org) 18%,var(--card));border-radius:16px;padding:12px 16px;font-size:14px}
+.linkbtn{background:none;border:0;padding:0;text-decoration:underline;font-weight:600}
+</style>
+
+<style>
+/* recipe */
+.back{display:inline-flex;align-items:center;gap:8px;text-decoration:none;font-size:14px;font-weight:600;margin-bottom:14px}
+.rhead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:22px}
+.rhead h1{font-size:clamp(32px,5.2vw,56px)}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}.tags span{background:var(--card);border-radius:999px;padding:5px 12px;font-size:12px;font-weight:600}
+.lay{display:flex;flex-wrap:wrap;gap:22px;align-items:flex-start}
+.mainc{flex:999 1 560px;display:grid;gap:20px}.side{flex:1 1 320px;display:grid;gap:16px}
+.save{background:var(--dark);color:#fff;border-radius:28px;padding:22px;display:grid;gap:14px}
+.save .hd{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.save .hd span:first-child{font-size:14px;color:#B9CDBF}
+.gain{background:var(--org);color:#16241C;border-radius:999px;padding:6px 14px;font:700 16px var(--hd)}
+.bar{display:grid;gap:6px;font-size:13px}.bar div:first-child{display:flex;justify-content:space-between}
+.track{height:12px;border-radius:999px;background:#2C5A43;position:relative;overflow:hidden}
+.track i{position:absolute;inset:0 auto 0 0;border-radius:999px;animation:wipe 1s cubic-bezier(.65,0,.35,1) both}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.kpis div{background:var(--card);border-radius:20px;padding:14px 16px;font-size:13px;color:var(--mut)}
+.kpis b{display:block;font:700 24px var(--hd);color:var(--ink);letter-spacing:-.02em}
+.views{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;background:var(--soft);border-radius:18px;padding:4px}
+.views button{height:44px;border:0;border-radius:14px;background:transparent;font-weight:600;font-size:15px;transition:background .25s,color .25s}
+.views button[aria-selected=true]{background:var(--ink);color:var(--bg)}
+.prog{display:grid;gap:8px;font-size:14px}.prog div:first-child{display:flex;justify-content:space-between}
+.prog .tr{height:8px;border-radius:999px;background:var(--soft);overflow:hidden}.prog .tr i{display:block;height:100%;background:var(--ink);border-radius:999px;transition:width .45s cubic-bezier(.2,.8,.2,1)}
+.steps{display:grid;gap:10px;list-style:none;margin:0;padding:0}
+.step{background:var(--card);border:2px solid var(--card);border-radius:22px;padding:14px;display:flex;gap:12px;align-items:flex-start;transition:opacity .3s,border-color .3s}
+.step.done{opacity:.55}.step.cur{border-color:var(--ink)}
+.still .up,.still .fb,.still .track i{animation:none}
+.chk{width:44px;height:44px;flex:none;border-radius:14px;border:1.5px solid var(--line);background:var(--bg);display:grid;place-items:center;font:700 15px var(--hd);transition:background .25s}
+.done .chk{background:var(--lime);border-color:var(--lime);color:#16241C}.chk svg.pop{animation:pop .4s cubic-bezier(.2,.8,.2,1) both}
+.step h3{font:600 16px/1.3 Inter,sans-serif;letter-spacing:0}.done h3{text-decoration:line-through}
+.step p{margin:4px 0 0;font-size:14px;color:var(--mut)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.chips span{border-radius:999px;padding:4px 10px;font-size:12px;font-weight:600;background:var(--bg)}
+.chips .c{color:#16241C}
+.now{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;margin-bottom:2px}
+.now i{width:8px;height:8px;border-radius:50%;background:var(--org);animation:pulse 1.8s ease-in-out infinite}
+.par{display:flex;gap:8px;align-items:center;margin-top:8px;font-size:13px;font-weight:500}
+.par i{width:20px;height:20px;flex:none;border-radius:6px;background:var(--org);display:grid;place-items:center}
+/* flow */
+.flow{background:var(--card);border-radius:24px;padding:18px 14px 18px 8px;overflow-x:auto}
+.fl{display:flex;gap:8px;min-width:min(100%,520px)}
+.axis{width:44px;flex:none;position:relative;font-size:12px;color:var(--mut)}
+.axis span{position:absolute;right:4px;transform:translateY(-50%)}
+.lanes{flex:1;display:grid;gap:8px}
+.lh{font-size:12px;font-weight:700;text-align:center;padding-bottom:8px}
+.lane{position:relative;border-radius:14px;background:var(--bg)}
+.lane.b{outline:1.5px dashed var(--org);outline-offset:-1.5px}
+.fb{position:absolute;left:6px;right:6px;border-radius:12px;padding:6px 10px;color:#16241C;font-size:13px;line-height:1.25;overflow:hidden;animation:up .5s cubic-bezier(.2,.8,.2,1) both}
+.fb b{display:block;font-weight:700}.fb.par2{box-shadow:inset 0 0 0 2px var(--org)}
+.grid-l{position:absolute;left:0;right:0;border-top:1px dashed var(--line)}
+.legend{display:flex;gap:6px;flex-wrap:wrap;margin-top:14px;padding-left:52px}
+.legend span{border-radius:999px;padding:4px 10px;font-size:12px;font-weight:600;color:#16241C}
+/* side */
+.panel{background:var(--card);border-radius:24px;padding:20px 22px;display:grid;gap:12px}
+.panel h2{font-size:21px}.panel .ph{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.zt{width:100%;border-collapse:separate;border-spacing:0;font-size:14px}
+.zt th,.zt td{padding:10px 0;border-bottom:1px solid var(--soft);text-align:left;font-weight:500;vertical-align:top}
+.zt td{text-align:right;white-space:nowrap;padding-left:10px}
+.zt thead th{font-size:12px;color:var(--mut);font-weight:600}.zt thead th+th{text-align:right}
+.zt tbody tr:last-child>*{border-bottom:2px solid var(--ink)}
+.zt tfoot>tr>*{border:0;font-weight:700}
+.hl{background:var(--lime);color:#16241C;border-radius:999px;padding:3px 9px}
+.gear{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;list-style:none;margin:0;padding:0}
+.gear li{display:flex;align-items:center;gap:10px;background:var(--bg);border-radius:16px;padding:8px 10px 8px 8px;font-size:13px;font-weight:500;line-height:1.25;animation:up .45s cubic-bezier(.2,.8,.2,1) both}
+.gear i{width:44px;height:44px;flex:none;border-radius:12px;display:grid;place-items:center;color:#16241C;transition:transform .2s}
+.gear li:hover i{transform:rotate(-8deg) scale(1.06)}
+.still .gear li{animation:none}
+.asst{background:var(--lime);color:#16241C;border-radius:24px;padding:20px 22px;display:grid;gap:12px}
+.asst .q{display:flex;gap:8px;flex-wrap:wrap}
+.asst .q button{border:1.5px solid #16241C;border-radius:999px;background:transparent;color:#16241C;padding:8px 12px;font-size:13px;font-weight:600;min-height:40px}
+.asst .open{height:48px;border-radius:999px;border:0;background:#16241C;color:#fff;font-weight:600}
+.fab{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:15;height:58px;padding:0 24px 0 14px;border-radius:999px;border:0;background:var(--dark);color:#fff;display:flex;align-items:center;gap:12px;font-weight:600;font-size:16px;box-shadow:0 12px 30px rgba(0,0,0,.25)}
+.fab span{width:32px;height:32px;border-radius:50%;background:var(--lime);display:grid;place-items:center}
+@media(min-width:1000px){.fab{display:none}}
+</style>
+
+<style>
+/* chat */
+.sheet{position:fixed;inset:0;z-index:40;display:none}
+.sheet.open{display:block}
+.scrim{position:absolute;inset:0;background:rgba(0,0,0,.35);animation:fade .25s both}
+@keyframes fade{from{opacity:0}}
+.chat{position:absolute;right:0;top:0;bottom:0;width:min(100%,440px);background:var(--bg);display:flex;flex-direction:column;box-shadow:-10px 0 40px rgba(0,0,0,.2);animation:slide .35s cubic-bezier(.2,.8,.2,1) both}
+@keyframes slide{from{transform:translateX(100%)}}
+.chat header{padding:16px 18px 12px;display:grid;gap:12px}
+.chat .h1{display:flex;align-items:center;gap:10px}
+.chat .h1 div{flex:1}.chat .h1 strong{font:700 20px var(--hd);display:block}
+.ctx{display:flex;gap:10px;align-items:center;background:var(--dark);color:#fff;border-radius:16px;padding:10px 14px;font-size:13px}
+.ctx i{font-style:normal;width:32px;height:32px;flex:none;border-radius:10px;background:var(--lime);color:#16241C;display:grid;place-items:center;font:700 15px var(--hd)}
+.msgs{flex:1;overflow-y:auto;padding:6px 18px 12px;display:flex;flex-direction:column;gap:12px}
+.msg{max-width:86%;padding:12px 16px;font-size:15px;line-height:1.5;white-space:pre-wrap;animation:up .4s both}
+.msg.me{align-self:flex-end;background:var(--ink);color:var(--bg);border-radius:20px 20px 6px 20px}
+.msg.ai{align-self:flex-start;background:var(--card);border-radius:20px 20px 20px 6px}
+.typing{display:flex;gap:6px;padding:16px 18px}.typing span{width:8px;height:8px;border-radius:50%;background:currentColor;opacity:.4;animation:dot 1s ease-in-out infinite}
+.typing span:nth-child(2){animation-delay:.15s}.typing span:nth-child(3){animation-delay:.3s}
+.sugg{display:flex;gap:8px;flex-wrap:wrap;padding:0 18px 8px}
+.sugg button{border:1.5px solid var(--ink);border-radius:999px;background:transparent;padding:8px 14px;font-size:13px;font-weight:600;min-height:40px}
+.ask{display:flex;gap:10px;padding:8px 18px 20px}
+.ask input{flex:1;height:54px;border-radius:999px;border:0;background:var(--card);padding:0 18px;font-size:16px}
+.ask button{width:54px;height:54px;flex:none;border-radius:50%;border:0;background:var(--lime);display:grid;place-items:center}
+</style>
+<div class="sheet" id="sheet" aria-hidden="true">
+<div class="scrim" id="scrim"></div>
+<section class="chat" role="dialog" aria-modal="true" aria-labelledby="chatTitle">
+<header>
+<div class="h1"><div><strong id="chatTitle">Cooking assistant</strong><span class="note">knows your recipe and your current step</span></div>
+<button class="ib" id="chatClose" aria-label="Close assistant"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+<div class="ctx" id="ctx"></div>
+</header>
+<div class="msgs" id="msgs"></div>
+<div class="sugg" id="sugg"></div>
+<form class="ask" id="askForm"><label class="sr" for="askIn">Question for the cooking assistant</label><input id="askIn" autocomplete="off" placeholder="Ask anything …"><button aria-label="Send question"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#16241C" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></form>
+</section>
+</div>
+
+<script>
+{
+const CATS={Prep:'#E6E3FF',Cook:'#FFD9CC',Wait:'#E4E4DE',Assemble:'#D4F0FF',Garnish:'#F1FFB8'};
+const DE={Vorbereiten:'Prep',Kochen:'Cook',Warten:'Wait',Zusammenbauen:'Assemble',Verzieren:'Garnish'};
+const legacy=r=>({...r,unit:r.unit==='Stück'?'pieces':r.unit==='Portionen'?'servings':r.unit,difficulty:{einfach:'easy',mittel:'medium',schwer:'hard'}[r.difficulty]||r.difficulty,steps:(r.steps||[]).map(x=>({...x,category:DE[x.category]||x.category}))});
+const per=r=>r.unit==='pieces'?'piece':'serving';
+const THUMBS=[['#2B1A12','#FFD9CC'],['#F25C2E','#16241C'],['#E6E3FF','#2A2366'],['#D4F0FF','#0C3B52'],['#C8F169','#16241C']];
+const EXAMPLE=`Chocolate tart with vanilla custard (8 pieces)
+
+Ingredients: 200 g flour, 125 g cold butter, 100 g sugar, 3 eggs, 200 g dark chocolate, 200 ml cream, 250 ml milk, 1 vanilla pod, 30 g cornstarch.
+
+1. Knead flour, butter, 50 g sugar and 1 egg into a shortcrust dough.
+2. Wrap the dough and chill for 30 minutes.
+3. Bring milk, vanilla seeds, the remaining sugar, 2 egg yolks and the cornstarch to a boil, stirring, until the custard is thick.
+4. Melt the chocolate with the cream.
+5. Roll out the dough, line the tin and blind bake for 15 minutes.
+6. Let the custard cool.
+7. Fill the base with chocolate and custard.
+8. Garnish with chocolate shavings.`;
+
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fm=m=>{m=Math.round(m);if(m<60)return m+' min';const h=Math.floor(m/60),r=m%60;return r?h+' h '+r+' min':h+' h'};
+const eur=n=>(Number(n)||0).toLocaleString('en-IE',{style:'currency',currency:'EUR'});
+const ini=t=>String(t||'?').split(/[\s-]+/).filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase();
+const hash=s=>[...String(s)].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7);
+const ICON={check:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#16241C" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>',
+trash:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>',
+arrow:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
+backA:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>',
+par:'<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#16241C" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M8 4v16M16 4v16"/></svg>',
+chat:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#16241C" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 18l-1 3 4-2h9a3 3 0 0 0 3-3V7a3 3 0 0 0-3-3H7a3 3 0 0 0-3 3v9"/></svg>'};
+
+let lastKey='',library=[],recipes=[],loaded=false,store=null,sample=null,limits={},S={libDone:{},q:'',sort:'saved',mode:'text',view:'list',busy:false,err:'',confirm:null,file:null};
+
+/* ---------- planning: one cook, hands-free steps run alongside ---------- */
+const PLANS=new Map();
+function plan(steps){
+  const key=JSON.stringify(steps);if(PLANS.has(key))return PLANS.get(key);
+  const res=plan0(steps);PLANS.set(key,res);return res;
+}
+function plan0(steps){
+  const by={};steps.forEach(s=>by[s.id]=s);
+  const succ={};steps.forEach(s=>s.after.forEach(a=>(succ[a]=succ[a]||[]).push(s.id)));
+  const tailM={};const tail=id=>tailM[id]??(tailM[id]=by[id].minutes+Math.max(0,...(succ[id]||[]).map(tail)));
+  const run=(w,rank)=>{
+    const done={},busyIv=[],out=[];
+    const free=(t,d)=>{let moved=true;while(moved){moved=false;for(const iv of busyIv){if(t<iv[1]&&t+d>iv[0]){t=iv[1];moved=true}}}return t};
+    while(out.length<steps.length){
+      let best=null;
+      for(const s of steps){if(done[s.id]||!s.after.every(a=>done[a]))continue;
+        let t=Math.max(0,...s.after.map(a=>done[a].end));if(!s.handsFree)t=free(t,s.minutes);
+        const k=rank?rank[s.id]:t-w*tail(s.id),bk=best&&best.k;
+        if(!best||k<bk-1e-9||(Math.abs(k-bk)<1e-9&&(t<best.t||(t===best.t&&tail(s.id)>tail(best.s.id)))))best={s,t,k}}
+      if(!best)break;
+      const it={...best.s,start:best.t,end:best.t+best.s.minutes};done[it.id]=it;out.push(it);
+      if(!it.handsFree)busyIv.push([it.start,it.end]);
+    }
+    return out;
+  };
+  let out=null,total=Infinity;
+  const tryRun=o=>{const t=Math.max(0,...o.map(x=>x.end));if(o.length===steps.length&&t<total){total=t;out=o}};
+  for(const w of [0,.05,.1,.2,.35,.5,.75,1,2])tryRun(run(w));
+  let seed=42;const rnd=()=>{seed=(seed+0x6D2B79F5)|0;let x=Math.imul(seed^seed>>>15,1|seed);x=x+Math.imul(x^x>>>7,61|x)^x;return((x^x>>>14)>>>0)/4294967296};
+  for(let i=0;i<120;i++){const rank={};steps.forEach(st=>rank[st.id]=rnd());tryRun(run(0,rank))}
+  if(!out){out=run(0);total=Math.max(0,...out.map(x=>x.end))}
+  out.sort((a,b)=>a.start-b.start||tail(b.id)-tail(a.id));
+  const lanes=[0];out.forEach(it=>{if(!it.handsFree){it.lane=0;lanes[0]=it.end;return}let l=lanes.findIndex((e,i)=>i>0&&e<=it.start);if(l<0){l=lanes.length;lanes.push(0)}lanes[l]=it.end;it.lane=l});
+  out.forEach(it=>{const o=out.filter(x=>x!==it&&x.start<it.end&&it.start<x.end);
+    it.hint=!o.length?'':it.handsFree?'Meanwhile: '+o.map(x=>x.title).join(', '):'Runs while: '+o.map(x=>x.title).join(', ')});
+  const original=steps.reduce((a,s)=>a+s.minutes,0);
+  return {items:out,total,original,saved:Math.max(0,original-total),lanes:lanes.length};
+}
+
+function clean(j){
+  if(!j||typeof j!=='object')throw new Error('No answer received.');
+  if(j.error)throw new Error(String(j.error));
+  const steps=(Array.isArray(j.steps)?j.steps:[]).slice(0,40);
+  if(steps.length<2)throw new Error("I couldn't find a recipe with steps in that.");
+  const ids=new Set(),st=steps.map((s,i)=>{const id='s'+(i+1);const old=String(s.id||id);const r={id,old,title:String(s.title||'Step '+(i+1)).slice(0,60),detail:String(s.detail||'').slice(0,300),
+    minutes:Math.min(720,Math.max(1,Math.round(Number(s.minutes)||5))),category:CATS[s.category]?s.category:'Cook',handsFree:!!s.handsFree,afterRaw:Array.isArray(s.after)?s.after.map(String):[]};return r});
+  const map={};st.forEach(s=>map[s.old]=s.id);
+  st.forEach((s,i)=>{const prev=new Set(st.slice(0,i).map(x=>x.id));s.after=[...new Set(s.afterRaw.map(a=>map[a]).filter(a=>a&&prev.has(a)))];
+    if(i>0&&!s.afterRaw.length&&j.steps[i].after===undefined)s.after=[st[i-1].id];delete s.afterRaw;delete s.old;ids.add(s.id)});
+  const diff=['easy','medium','hard'].includes(j.difficulty)?j.difficulty:'medium';
+  return {title:String(j.title||'Recipe').slice(0,80),tags:(Array.isArray(j.tags)?j.tags:[]).slice(0,3).map(t=>String(t).slice(0,20)),
+    servings:Math.max(1,Math.round(Number(j.servings)||4)),unit:j.servingUnit==='pieces'?'pieces':'servings',difficulty:diff,
+    kcal:Math.max(0,Math.round(Number(j.kcalPerServing)||0)),
+    ingredients:(Array.isArray(j.ingredients)?j.ingredients:[]).slice(0,40).map(x=>({name:String(x.name||'').slice(0,60),amount:String(x.amount||'').slice(0,30),cost:Math.max(0,Number(x.costEur)||0)})),
+    equipment:(Array.isArray(j.equipment)?j.equipment:[]).slice(0,15).map(x=>String(x).slice(0,40)),steps:st};
+}
+
+/* ---------- storage ---------- */
+const LKEY='recipeflow-v1';
+const local={all(){try{return JSON.parse(localStorage.getItem(LKEY)||'[]')}catch(e){return[]}},
+  put(list){try{localStorage.setItem(LKEY,JSON.stringify(list))}catch(e){}}};
+async function initStore(){
+  let db=null,user=null,uid=null;
+  try{db=await claude.use('db');user=await claude.use('user');uid=user?await user.id():null}catch(e){}
+  if(db&&uid){
+    const col=db.collection('data/users/'+uid);
+    store={kind:'db',save:async r=>{recipes=[r,...recipes.filter(x=>x.id!==r.id)];await col.doc(r.id).set(r)},del:id=>col.doc(id).delete(),upd:(id,d)=>col.doc(id).update(d)};
+    const timer=setTimeout(()=>{if(!loaded){loaded=true;banner("Your recipes can't be reached right now. New recipes are still saved.");render()}},10000);
+    db.collection('library').onSnapshot(snap=>{library=snap.docs.map(d=>legacy({...d.data(),id:d.id})).sort((a,b)=>(a.order||0)-(b.order||0));render()},()=>{});
+    col.onSnapshot(snap=>{if(!snap.metadata.fromCache)clearTimeout(timer);recipes=snap.docs.map(d=>legacy({...d.data(),id:d.id}));loaded=true;render()},
+      e=>{clearTimeout(timer);loaded=true;banner("Saving isn't possible right now ("+e.code+').');render()});
+  }else{
+    store={kind:'local',save:async r=>{recipes=[r,...recipes.filter(x=>x.id!==r.id)];local.put(recipes);render()},
+      del:async id=>{recipes=recipes.filter(x=>x.id!==id);local.put(recipes);render()},
+      upd:async(id,d)=>{recipes=recipes.map(x=>x.id===id?{...x,...d}:x);local.put(recipes);render()}};
+    recipes=local.all().map(legacy);loaded=true;banner('Your recipes are only saved in this browser.');render();
+  }
+}
+function banner(t){const b=$('#banner');if(b){b.textContent=t;b.classList.add('show')}S.bannerText=t}
+
+async function initAI(){
+  try{sample=await claude.use('sample');limits=sample?await sample.limits():{}}catch(e){sample=null}
+  render();
+}
+
+/* ---------- routing ---------- */
+const findAny=id=>recipes.find(x=>x.id===id)||library.find(x=>x.id===id);
+const getCur=()=>{const r=route();return r.v==='r'?recipes.find(x=>x.id===r.id):r.v==='l'?library.find(x=>x.id===r.id):null};
+const host=u=>{try{return new URL(u).hostname.replace(/^www\./,'')}catch(e){return 'original'}};
+const ISRC='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
+const GI=(d)=>'<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+'</svg>';
+const GEAR=[
+ [/muffin|cupcake/i,'<rect x="2.5" y="6" width="19" height="12" rx="2.5"/><circle cx="7" cy="10" r="1.6"/><circle cx="12" cy="10" r="1.6"/><circle cx="17" cy="10" r="1.6"/><circle cx="7" cy="14.2" r="1.6"/><circle cx="12" cy="14.2" r="1.6"/><circle cx="17" cy="14.2" r="1.6"/>'],
+ [/liner|paper case|förmchen/i,'<path d="M6 11h12l-1.6 9H7.6z"/><path d="M6 11a6 5 0 0 1 12 0"/><path d="M9.5 11l.5 9M12 11v9M14.5 11l-.5 9"/>'],
+ [/oven|ofen/i,'<rect x="3" y="3" width="18" height="18" rx="2.5"/><path d="M3 8h18"/><circle cx="7" cy="5.5" r=".6"/><circle cx="10" cy="5.5" r=".6"/><rect x="6" y="11" width="12" height="7" rx="1.2"/><path d="M8 13.5h8"/>'],
+ [/blender|mixer|processor|pürierstab|küchenmaschine/i,'<rect x="9.5" y="2" width="5" height="9" rx="1.5"/><path d="M12 11v6"/><path d="M8 17h8l-1.2 4H9.2z"/><path d="M11 5h2"/>'],
+ [/masher|stampfer|\bfork\b|gabel/i,'<path d="M8 2v5a4 4 0 0 0 8 0V2"/><path d="M12 2v5"/><path d="M12 11v11"/>'],
+ [/whisk|schneebesen/i,'<path d="M12 21v-7"/><path d="M12 14c-4 0-5-5-5-8a5 5 0 0 1 10 0c0 3-1 8-5 8z"/><path d="M12 14c-1.4 0-2-5-2-8a2 2 0 0 1 4 0c0 3-.6 8-2 8z"/>'],
+ [/sieve|strainer|colander|sieb/i,'<path d="M3 9h14a7 7 0 0 1-14 0z"/><path d="M17 9h5"/><path d="M7 12.5l3 3M10 11l4 4M6.5 15.5l2-2"/>'],
+ [/garlic|knoblauch/i,'<path d="M12 3c0 2-1 3.2-3 4.6S5 11 5 14a7 7 0 0 0 14 0c0-3-2-5-4-6.4S12 5 12 3z"/><path d="M12 9v12M9.2 10.5c-.8 2.5-.6 6.8 1.2 10M14.8 10.5c.8 2.5.6 6.8-1.2 10"/>'],
+ [/springform|tart|cake tin|baking tin|\btin\b|backform|kuchenform/i,'<ellipse cx="12" cy="9" rx="9" ry="3"/><path d="M3 9v6c0 1.7 4 3 9 3s9-1.3 9-3V9"/><path d="M21 12h1.5"/>'],
+ [/baking paper|parchment|backpapier/i,'<circle cx="6" cy="6.5" r="3"/><path d="M6 3.5h13v13H9"/><path d="M9 6.5v10"/><path d="M12 10h4M12 13h4"/>'],
+ [/brush|pinsel/i,'<path d="M14 3.5l6.5 6.5-3.5 3.5L10.5 7z"/><path d="M10.5 7l-5.4 5.4c-1.5 1.5-1.5 4.6 0 6.1s4.6 1.5 6.1 0L17 13.5"/>'],
+ [/rolling pin|nudelholz/i,'<path d="M6 14.5l8.5-8.5 3.5 3.5L9.5 18z"/><path d="M3.5 20.5l2.5-2.5M18 6l2.5-2.5"/>'],
+ [/scale|waage/i,'<rect x="3" y="10" width="18" height="10" rx="2.5"/><path d="M7 10a5 3 0 0 1 10 0"/><circle cx="12" cy="15" r="2"/><path d="M12 15l1-1"/>'],
+ [/timer|wecker/i,'<circle cx="12" cy="13.5" r="7.5"/><path d="M12 13.5V9.5M10 2.5h4M18.5 6l1.5-1.5"/>'],
+ [/spoon|löffel/i,'<ellipse cx="12" cy="7" rx="3.5" ry="4.5"/><path d="M12 11.5V21"/>'],
+ [/peeler|schäler/i,'<path d="M8 3h8v7l-4 3-4-3z"/><path d="M10 6.5h4"/><path d="M12 13v8"/>'],
+ [/grater|reibe/i,'<path d="M8 3h8l2.5 18h-13z"/><path d="M10 7h4"/><circle cx="10" cy="11" r=".7"/><circle cx="14" cy="11" r=".7"/><circle cx="12" cy="14" r=".7"/><circle cx="10" cy="17" r=".7"/><circle cx="14" cy="17" r=".7"/>'],
+ [/wok|\bpan\b|skillet|pfanne/i,'<path d="M2.5 11.5h12a6 6 0 0 1-12 0z"/><path d="M14.5 11.5h7"/><path d="M6 7c0-1.2 1-1.2 1-2.4M10 7c0-1.2 1-1.2 1-2.4"/>'],
+ [/\bpot\b|saucepan|casserole|topf/i,'<path d="M5 9.5h14v7.5a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3z"/><path d="M2.5 11.5H5M19 11.5h2.5M4 9.5h16"/><path d="M10 6.5h4"/>'],
+ [/knife|board|messer|brett/i,'<rect x="2.5" y="14" width="19" height="7" rx="2"/><path d="M5 11.5L15.5 3.5a1.6 1.6 0 0 1 2.3 2.3L8 12z"/><circle cx="18" cy="17.5" r=".8"/>'],
+ [/bowl|schüssel/i,'<path d="M3 10.5h18a9 8 0 0 1-18 0z"/><path d="M9 19.6h6"/><path d="M8 7.5c0-1.4 1.2-1.4 1.2-2.8M12 7.5c0-1.4 1.2-1.4 1.2-2.8"/>']];
+const GEAR_TINTS=['#E6E3FF','#FFD9CC','#D4F0FF','#F1FFB8','#E4E4DE','#C8F169'];
+const gearIcon=n=>GI((GEAR.find(([re])=>re.test(n))||[0,'<path d="M7 2v8M5 2v5a2 2 0 0 0 4 0V2M7 10v12"/><path d="M17 2c-2.2 2.2-2.2 7.5 0 9.5V22"/>'])[1]);
+const route=()=>{const h=location.hash.slice(1);if(h==='new')return{v:'add'};if(h.startsWith('r-'))return{v:'r',id:h.slice(2)};if(h.startsWith('l-'))return{v:'l',id:h.slice(2)};return{v:'home'}};
+window.addEventListener('hashchange',()=>{S.confirm=null;S.err='';closeChat();render();scrollTo(0,0)});
+
+function render(){
+  const r=route(),app=$('#app');
+  $('#navHome').classList.toggle('on',r.v==='home');
+  let html=`<div class="banner${S.bannerText?' show':''}" id="banner">${esc(S.bannerText||'')}</div>`;
+  if(r.v==='add')html+=viewAdd();
+  else if(r.v==='r'){const rec=recipes.find(x=>x.id===r.id);html+=rec?viewRecipe(rec):(loaded?`<div class="empty up"><h2>Recipe not found</h2><a class="pill" href="#">Back to collection</a></div>`:'<p class="note">Loading …</p>')}
+  else if(r.v==='l'){const rec=library.find(x=>x.id===r.id);html+=rec?viewRecipe(rec,true):'<p class="note">Loading …</p>'}
+  else html+=viewHome();
+  const keep=document.activeElement&&document.activeElement.id;const pos=keep&&document.activeElement.selectionStart;
+  const key=location.hash+'|'+S.view+'|'+loaded;app.classList.toggle('still',key===lastKey);lastKey=key;
+  app.innerHTML=html;
+  if(keep){const el=document.getElementById(keep);if(el&&el!==document.body){el.focus();try{if(pos!=null)el.setSelectionRange(pos,pos)}catch(e){}}}
+  if(r.v==='add'&&S.mode==='text'){const t=$('#txt');if(t&&S.text!==undefined&&t.value!==S.text)t.value=S.text}
+}
+
+
+/* ---------- dish illustrations ---------- */
+const DBG={pasta:'#FFD9CC',stew:'#FBE3C9',cake:'#E6E3FF',muffin:'#D4F0FF',soup:'#F1FFB8',salad:'#DFF3C9',plate:'#E4E4DE'};
+function dishType(r){const t=(String(r.title||'')+' '+(r.category||'')+' '+(r.tags||[]).join(' ')).toLowerCase();
+  if(/muffin|cupcake/.test(t))return'muffin';
+  if(/soup|suppe|broth/.test(t))return'soup';
+  if(/salad|salat/.test(t))return'salad';
+  if(/cake|kuchen|tart|torte|\bpie\b|brownie|cookie|keks|cheesecake/.test(t))return'cake';
+  if(/pasta|orzo|spaghetti|noodle|nudel|ramen|lasagn|risotto|gnocchi|penne|tagliatelle/.test(t))return'pasta';
+  if(/stew|curry|chili|eintopf|\bdal\b|ragout|goulash|gulasch|shakshuka/.test(t))return'stew';
+  return'plate'}
+const SVGS=new Map();
+function dishSVG(r){const k=r.id+'|'+dishType(r);if(SVGS.has(k))return SVGS.get(k);
+  let a=hash(r.id||r.title)||1;const R=()=>{a=(a+0x6D2B79F5)|0;let x=Math.imul(a^a>>>15,1|a);x=x+Math.imul(x^x>>>7,61|x)^x;return((x^x>>>14)>>>0)/4294967296};
+  const f=n=>n.toFixed(1),rep=(n,fn)=>Array.from({length:n},fn).join('');
+  const pt=rad=>{const t=R()*6.2832,d=rad*Math.sqrt(R());return[100+Math.cos(t)*d,100+Math.sin(t)*d]};
+  const ring=(r1,r2)=>{const t=R()*6.2832,d=r1+(r2-r1)*R();return[100+Math.cos(t)*d,100+Math.sin(t)*d]};
+  const bowl=c=>`<circle cx="100" cy="106" r="84" fill="#16241C" opacity=".13"/><circle cx="100" cy="100" r="84" fill="#fff" stroke="#16241C" stroke-width="4"/><circle cx="100" cy="100" r="64" fill="${c}" stroke="#16241C" stroke-width="3"/>`;
+  const leaf=(x,y,s,c)=>`<g transform="translate(${f(x)} ${f(y)}) rotate(${f(R()*360)}) scale(${s})"><path d="M0-10C8-5 8 5 0 10C-8 5-8-5 0-10Z" fill="${c}" stroke="#16241C" stroke-width="2"/><path d="M0-8V8" stroke="#16241C" stroke-width="1.2"/></g>`;
+  const t=dishType(r);let g='';
+  if(t==='pasta'){g=bowl('#F2683C')+rep(46,()=>{const[x,y]=pt(56);return`<ellipse cx="${f(x)}" cy="${f(y)}" rx="5.5" ry="2.6" fill="#FFE7C2" transform="rotate(${f(R()*180)} ${f(x)} ${f(y)})"/>`})
+    +rep(5,()=>{const[x,y]=pt(44);return`<g transform="translate(${f(x)} ${f(y)})"><circle r="10" fill="#E33B22" stroke="#16241C" stroke-width="2.5"/><circle r="6" fill="#FF8A6B"/><circle cx="-2" cy="-1" r="1.3" fill="#FFE7C2"/><circle cx="2" cy="1.6" r="1.3" fill="#FFE7C2"/></g>`})
+    +rep(4,()=>{const[x,y]=pt(40);return leaf(x,y,1.1,'#3FA34D')})+rep(22,()=>{const[x,y]=pt(54);return`<circle cx="${f(x)}" cy="${f(y)}" r="1.5" fill="#fff"/>`})}
+  else if(t==='stew'){g=bowl('#B93A24')+`<path d="M62 88q14-12 28 0t28 0t26 0M68 118q12-10 24 0t24 0t22 0" fill="none" stroke="#E9B36A" stroke-width="5" stroke-linecap="round"/>`
+    +rep(14,()=>{const[x,y]=pt(54);return`<ellipse cx="${f(x)}" cy="${f(y)}" rx="7" ry="4.5" fill="#5A1414" stroke="#16241C" stroke-width="1.5" transform="rotate(${f(R()*180)} ${f(x)} ${f(y)})"/>`})
+    +rep(8,()=>{const[x,y]=pt(50);return`<rect x="${f(x-4.5)}" y="${f(y-4.5)}" width="9" height="9" rx="2.5" fill="#F05A3C" stroke="#16241C" stroke-width="1.5" transform="rotate(${f(R()*90)} ${f(x)} ${f(y)})"/>`})
+    +rep(20,()=>{const[x,y]=pt(56);return`<circle cx="${f(x)}" cy="${f(y)}" r="2.2" fill="#3FA34D"/>`})}
+  else if(t==='soup'){g=bowl('#FF8F2E')+`<path d="M96 100a4 4 0 1 1 8 0a10 10 0 1 1-20 0a16 16 0 1 1 32 0a22 22 0 1 1-44 0" fill="none" stroke="#FFF4DC" stroke-width="5" stroke-linecap="round"/>`
+    +rep(6,()=>{const[x,y]=ring(40,54);return`<rect x="${f(x-5)}" y="${f(y-5)}" width="10" height="10" rx="2" fill="#E8C27A" stroke="#16241C" stroke-width="2" transform="rotate(${f(R()*90)} ${f(x)} ${f(y)})"/>`})
+    +rep(9,()=>{const[x,y]=ring(30,56);return`<ellipse cx="${f(x)}" cy="${f(y)}" rx="4" ry="2" fill="#2F5D3A" transform="rotate(${f(R()*180)} ${f(x)} ${f(y)})"/>`})
+    +rep(12,()=>{const[x,y]=pt(56);return`<circle cx="${f(x)}" cy="${f(y)}" r="1.3" fill="#16241C" opacity=".55"/>`})}
+  else if(t==='salad'){g=bowl('#E2C58A')+rep(70,()=>{const[x,y]=pt(58);return`<circle cx="${f(x)}" cy="${f(y)}" r="1.8" fill="#B98E4A"/>`})
+    +rep(5,()=>{const[x,y]=pt(46);return`<g transform="translate(${f(x)} ${f(y)})"><circle r="10" fill="#7CC65A" stroke="#16241C" stroke-width="2"/><circle r="7" fill="#DFF3C9"/><circle cx="-2.5" r="1" fill="#7CC65A"/><circle cx="2.5" r="1" fill="#7CC65A"/><circle cy="2.5" r="1" fill="#7CC65A"/></g>`})
+    +rep(10,()=>{const[x,y]=pt(52);return`<rect x="${f(x-3.5)}" y="${f(y-3.5)}" width="7" height="7" rx="2" fill="#E8452C" stroke="#16241C" stroke-width="1.5" transform="rotate(${f(R()*90)} ${f(x)} ${f(y)})"/>`})
+    +rep(5,()=>{const[x,y]=pt(50);return`<circle cx="${f(x)}" cy="${f(y)}" r="4" fill="none" stroke="#9BD36A" stroke-width="2.5"/>`})
+    +rep(5,()=>{const[x,y]=pt(48);return leaf(x,y,.65,'#3FA34D')})}
+  else if(t==='cake'){const a0=-.42,a1=.42,inW=(x,y)=>{const an=Math.atan2(y-100,x-100);return an>a0-.08&&an<a1+.08};
+    g=`<circle cx="100" cy="106" r="86" fill="#16241C" opacity=".13"/><circle cx="100" cy="100" r="86" fill="#fff" stroke="#16241C" stroke-width="4"/><circle cx="100" cy="100" r="70" fill="#D99A4E" stroke="#16241C" stroke-width="3"/>`
+    +rep(70,()=>{let x,y;do{[x,y]=pt(64)}while(inW(x,y));return`<circle cx="${f(x)}" cy="${f(y)}" r="${f(2.4+R()*2.4)}" fill="${R()<.5?'#F3D29B':'#B8742F'}"/>`})
+    +`<path d="M100 100L${f(100+70*Math.cos(a0))} ${f(100+70*Math.sin(a0))}A70 70 0 0 1 ${f(100+70*Math.cos(a1))} ${f(100+70*Math.sin(a1))}Z" fill="#fff" stroke="#16241C" stroke-width="3" stroke-linejoin="round"/>`
+    
+    +rep(16,()=>{let x,y;do{[x,y]=pt(62)}while(inW(x,y));return`<circle cx="${f(x)}" cy="${f(y)}" r=".9" fill="#5A2E0E"/>`})}
+  else if(t==='muffin'){g=`<ellipse cx="100" cy="179" rx="54" ry="7" fill="#16241C" opacity=".13"/><path d="M58 118H142L131 176H69Z" fill="#fff" stroke="#16241C" stroke-width="4" stroke-linejoin="round"/>`
+    +rep(7,(_, i)=>{const x=66+i*11.3;return`<path d="M${f(x)} 120L${f(100+(x-100)*.86)} 174" stroke="#16241C" stroke-width="2" opacity=".45"/>`})
+    +`<path d="M50 122C44 70 156 70 150 122Z" fill="#C98B3E" stroke="#16241C" stroke-width="4" stroke-linejoin="round"/>`
+    +rep(16,()=>{const x=62+R()*76,y=84+R()*32;return`<circle cx="${f(x)}" cy="${f(y)}" r="${f(1.6+R()*1.6)}" fill="#E7B56A"/>`})
+    +[[84,88],[116,84]].map(([x,y])=>`<g transform="translate(${x} ${y})"><circle r="12" fill="#FFF1B8" stroke="#16241C" stroke-width="2.5"/><circle cx="-3" cy="-2" r="1.2" fill="#C9A15C"/><circle cx="3" cy="-1" r="1.2" fill="#C9A15C"/><circle cy="3" r="1.2" fill="#C9A15C"/></g>`).join('')
+    +`<path d="M150 56l3 8 8 3-8 3-3 8-3-8-8-3 8-3zM44 70l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#16241C"/>`}
+  else{g=`<circle cx="100" cy="106" r="84" fill="#16241C" opacity=".13"/><circle cx="100" cy="100" r="84" fill="#fff" stroke="#16241C" stroke-width="4"/><circle cx="100" cy="100" r="62" fill="#F7F5EE" stroke="#16241C" stroke-width="2"/>`
+    +`<circle cx="84" cy="92" r="22" fill="#F2C14E" stroke="#16241C" stroke-width="3"/><circle cx="120" cy="88" r="16" fill="#7CC65A" stroke="#16241C" stroke-width="3"/><circle cx="108" cy="122" r="18" fill="#F05A3C" stroke="#16241C" stroke-width="3"/>`
+    +rep(4,()=>{const[x,y]=pt(50);return leaf(x,y,.7,'#3FA34D')})}
+  const svg=`<svg viewBox="0 0 200 200" aria-hidden="true">${g}</svg>`;SVGS.set(k,svg);return svg}
+const thumb=r=>`<span class="thumb" style="background:${DBG[dishType(r)]}" aria-hidden="true">${dishSVG(r)}</span>`;
+
+/* ---------- home ---------- */
+function viewHome(){
+  const plans=recipes.map(r=>({r,p:plan(r.steps)}));
+  const saved=plans.reduce((a,x)=>a+x.p.saved,0),avg=plans.length?Math.round(saved/plans.length):0;
+  const q=S.q.trim().toLowerCase();
+  let list=plans.filter(x=>!q||x.r.title.toLowerCase().includes(q)||(x.r.ingredients||[]).some(i=>i.name.toLowerCase().includes(q)));
+  list.sort(S.sort==='new'?(a,b)=>(b.r.createdAt||0)-(a.r.createdAt||0):S.sort==='fast'?(a,b)=>a.p.total-b.p.total:(a,b)=>b.p.saved-a.p.saved);
+  const hero=`<section class="hero"><div class="up"><h1>Your recipes</h1><p class="note" style="font-size:16px;margin:8px 0 0">Saved, optimized, ready to cook.</p></div>
+  <div class="stat up" style="animation-delay:80ms"><div class="ring" aria-hidden="true"></div><span style="font-size:13px;color:#B9CDBF;position:relative">Total time saved</span><b style="position:relative">${fm(saved)}</b>
+  <div class="row" style="position:relative"><div><strong>${plans.length}</strong>recipes</div><div><strong>${fm(avg)}</strong>avg. per recipe</div></div></div></section>`;
+  if(!loaded)return hero+'<p class="note">Loading recipes …</p>';
+  const ideas=libSection();
+  if(!recipes.length)return hero+`<div class="empty up" style="animation-delay:150ms"><h2>No recipes yet.</h2><p class="note" style="font-size:16px;margin:0">Add a recipe as text, a photo, a PDF or a link. The app turns it into a plan where you do steps in parallel.</p><a class="pill lime" href="#new">Add your first recipe ${ICON.arrow}</a></div>`+ideas;
+  const sorts=[['saved','Most saved'],['new','Newest'],['fast','Fastest']].map(([k,l])=>`<button class="pill${S.sort===k?' on':''}" data-sort="${k}" aria-pressed="${S.sort===k}">${l}</button>`).join('');
+  const cards=list.map((x,i)=>{const [bg,fg]=THUMBS[hash(x.r.id)%THUMBS.length];const del=S.confirm===x.r.id;
+    return `<article class="card up" style="animation-delay:${150+i*60}ms"><a href="#r-${esc(x.r.id)}">${thumb(x.r)}
+    <span style="flex:1"><span class="t">${esc(x.r.title)}</span><span class="m">${fm(x.p.total)} · ${esc(x.r.difficulty)} · ${x.r.servings} ${esc(x.r.unit)}</span></span>
+    ${x.p.saved?`<span class="badge">−${fm(x.p.saved)}</span>`:''}</a>
+    <button class="ib${del?' warn':''}" data-del="${esc(x.r.id)}" aria-label="${del?'Confirm delete':'Delete recipe'}">${del?'Delete?':ICON.trash}</button></article>`}).join('');
+  return hero+`<div class="tools up" style="animation-delay:120ms"><label class="search"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span class="sr">Search recipes</span><input id="q" type="search" placeholder="Search recipe or ingredient" value="${esc(S.q)}"></label><div class="sorts">${sorts}</div></div>
+  <div class="grid">${cards||'<p class="note">Nothing found.</p>'}</div>`+ideas;
+}
+
+function libSection(){
+  if(!library.length)return '';
+  const cards=library.map((r,i)=>{const p=plan(r.steps);const [bg,fg]=THUMBS[i%THUMBS.length];const ok=/^https:\/\//.test(r.source||'');
+    return `<article class="card up" style="animation-delay:${200+i*60}ms"><a href="#l-${esc(r.id)}">${thumb(r)}
+    <span style="flex:1"><span class="cat">${esc(r.category||'')}</span><span class="t">${esc(r.title)}</span><span class="m">${fm(p.total)} · ${esc(r.difficulty)} · ${r.servings} ${esc(r.unit)}</span></span>
+    ${p.saved?`<span class="badge">−${fm(p.saved)}</span>`:''}</a>${ok?`<a class="ib" href="${esc(r.source)}" target="_blank" rel="noopener" aria-label="Original recipe on ${esc(host(r.source))}">${ISRC}</a>`:''}</article>`}).join('');
+  return `<section class="ideas"><div class="ih"><h2>Recipe ideas</h2><p class="note">One per category from <a href="https://veggie-einhorn.de/" target="_blank" rel="noopener">veggie-einhorn.de</a>, with a link to each original. Open one to see its flow, or save it to your recipes.</p></div><div class="grid">${cards}</div></section>`;
+}
+
+/* ---------- add ---------- */
+function viewAdd(){
+  const tabs=[['link','Link'],['text','Text'],['file','File']].map(([k,l])=>`<button role="tab" aria-selected="${S.mode===k}" data-mode="${k}">${l}</button>`).join('');
+  let body='';
+  if(S.mode==='link')body=`<div class="fld up"><label for="url">Link to the recipe page</label><input class="box" id="url" type="url" inputmode="url" placeholder="https://…" value="${esc(S.url||'')}">
+    <span class="note">${limits.webSearch?'Claude looks up the recipe for this link on the web. The result may differ slightly from the page, so give it a quick check.':"Opening links isn't possible here right now. Paste the recipe text into the Text tab."}</span></div>`;
+  if(S.mode==='text')body=`<div class="fld up"><label for="txt">Recipe text</label><textarea class="box" id="txt" placeholder="Paste ingredients and method here …">${esc(S.text||'')}</textarea>
+    <span class="note">No recipe at hand? <button class="linkbtn" id="ex">Insert example</button></span></div>`;
+  if(S.mode==='file')body=`<label class="drop up" id="drop" for="file"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
+    <strong>${S.file?esc(S.file.name):'Choose a file or drop it here'}</strong><span class="note">${limits.images?'Photo (JPG, PNG, WebP), PDF or text file':'PDF or text file'}</span>
+    <input id="file" type="file" class="sr" accept="${limits.images?'image/jpeg,image/png,image/webp,':''}application/pdf,.txt,.md,text/plain"></label>`;
+  const off=!sample;
+  return `<section class="add"><h1 class="up">Drop in your recipe.</h1><p class="note up" style="font-size:16px;margin:0;animation-delay:60ms">The app reads it and builds a cooking plan where you do steps in parallel.</p>
+  <div class="seg up" role="tablist" aria-label="Input type" style="animation-delay:100ms">${tabs}</div>${body}
+  ${S.err?`<div class="err" role="alert">${esc(S.err)}</div>`:''}
+  ${S.busy?`<div class="busy" role="status"><div class="spin"></div><span>Claude is reading the recipe and planning the flow … <span id="secs">0</span> s</span></div>`:
+  `<button class="go up" id="go" style="animation-delay:160ms" ${off?'disabled':''}>Create flow ${ICON.arrow}</button>`}
+  ${off?'<p class="note">Recipe analysis needs Claude and is not available in this view.</p>':''}
+  <div class="how up" style="animation-delay:220ms"><span style="font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#B9CDBF">What happens next</span>
+  <div><i>1</i>Ingredients, amounts and steps are read</div><div><i>2</i>Each step gets a duration, category and dependencies</div><div><i style="background:var(--org)">3</i>The plan overlaps waiting time with active work</div></div></section>`;
+}
+
+const PROMPT=`You are the recipe parser of the app "Recipe Flow". Read the recipe and answer ONLY with JSON in exactly this shape:
+{"title":string,"tags":[up to 2 short keywords],"servings":number,"servingUnit":"pieces"|"servings","difficulty":"easy"|"medium"|"hard","kcalPerServing":number,
+"ingredients":[{"name":string,"amount":string,"costEur":number}],"equipment":[string],
+"steps":[{"id":"s1","title":string,"detail":string,"minutes":number,"category":"Prep"|"Cook"|"Wait"|"Assemble"|"Garnish","handsFree":boolean,"after":["s.."]}]}
+Rules: Write everything in English, translating if the recipe is in another language. Split the method into single work steps (title max. 5 words, detail 1 to 2 sentences with the amounts). minutes = realistic duration. handsFree = true only when nobody has to work actively (e.g. baking in the oven, chilling, proving, cooling, steeping, simmering without stirring). Wait steps are always handsFree. after = IDs of the steps that MUST be finished first because this step needs their result; only real dependencies, not the order in the text; an empty list if the step can start right away. costEur = estimated price in a typical supermarket for the amount used, in euros. kcalPerServing = estimate per piece or serving. equipment = kitchen tools needed. If details are missing, make sensible estimates. If there is no recipe, answer {"error":"short reason"}.`;
+
+async function analyze(){
+  if(S.busy||!sample)return;
+  let input,opts={modelTier:'default'};
+  try{
+    if(S.mode==='text'){const t=(S.text||'').trim();if(t.length<30)throw new Error('Please paste the full recipe text.');input=PROMPT+'\n\nRECIPE:\n'+t.slice(0,20000)}
+    else if(S.mode==='link'){const u=(S.url||'').trim();if(!/^https?:\/\/\S+\.\S+/.test(u))throw new Error('Please enter a full link starting with https://.');
+      if(!limits.webSearch)throw new Error("Opening links isn't possible here right now. Paste the recipe text into the Text tab.");
+      input=PROMPT+'\n\nSearch the web for the recipe published at this address and parse it: '+u+'\nIf you cannot find exactly this recipe, answer {"error":"Recipe not found at that link"}.';opts.webSearch=true}
+    else{const f=S.file;if(!f)throw new Error('Please choose a file first.');
+      if(f.type.startsWith('image/')){if(!limits.images)throw new Error("Photos can't be read here right now. Use a PDF or text file.");input=PROMPT+'\n\nThe recipe is in the image.';opts.images=[f]}
+      else if(f.type==='application/pdf'||/\.pdf$/i.test(f.name)){input=PROMPT+'\n\nRECIPE:\n'+(await pdfText(f)).slice(0,20000)}
+      else{input=PROMPT+'\n\nRECIPE:\n'+(await f.text()).slice(0,20000)}}
+  }catch(e){S.err=e.message;render();return}
+  S.err='';S.busy=true;render();
+  const t0=Date.now(),tick=setInterval(()=>{const s=$('#secs');if(s)s.textContent=Math.round((Date.now()-t0)/1000)},1000);
+  try{
+    const j=await sample.json(input,opts);const c=clean(j);
+    const rec={...c,id:'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),createdAt:Date.now(),done:[],source:S.mode==='link'?S.url:''};
+    await store.save(rec);S.text='';S.url='';S.file=null;location.hash='r-'+rec.id;
+  }catch(e){S.err=e&&e.code==='rate_limited'?'Too many requests right now. Try again in a minute.':e&&e.code==='not_granted'?'Recipe analysis was not allowed.':(e&&e.message)||"That didn't work. Please try again."}
+  finally{clearInterval(tick);S.busy=false;render()}
+}
+let pdfLib=null;
+async function pdfText(f){
+  if(!pdfLib){await new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';s.onload=ok;s.onerror=()=>no(new Error("The PDF reader couldn't be loaded."));document.head.appendChild(s)});
+    pdfLib=window.pdfjsLib;pdfLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'}
+  try{const doc=await pdfLib.getDocument({data:await f.arrayBuffer()}).promise;let out='';
+    for(let i=1;i<=Math.min(doc.numPages,10);i++){const c=await (await doc.getPage(i)).getTextContent();out+=c.items.map(x=>x.str).join(' ')+'\n'}
+    if(out.trim().length<30)throw 0;return out}
+  catch(e){throw new Error("I couldn't read any text from this PDF. Try a photo or paste the text.")}
+}
+
+/* ---------- recipe ---------- */
+function viewRecipe(r,lib){
+  const p=plan(r.steps),done=new Set(lib?(S.libDone[r.id]||[]):(r.done||[])),cur=p.items.find(x=>!done.has(x.id));
+  const left=cur?p.total-Math.min(...p.items.filter(x=>!done.has(x.id)).map(x=>x.start)):0;
+  const cost=(r.ingredients||[]).reduce((a,i)=>a+i.cost,0),pct=p.original?Math.round(p.total/p.original*100):100;
+  const tabs=`<div class="views" role="tablist" aria-label="View"><button role="tab" data-view="list" aria-selected="${S.view==='list'}">Step list</button><button role="tab" data-view="flow" aria-selected="${S.view==='flow'}">Flow chart</button></div>`;
+  const steps=p.items.map((s,i)=>{const d=done.has(s.id),c=cur&&cur.id===s.id;
+    return `<li class="step up${d?' done':''}${c?' cur':''}" style="animation-delay:${200+i*50}ms"><button class="chk" data-done="${s.id}" aria-pressed="${d}" aria-label="${esc(s.title)} ${d?'mark as open':'check off'}">${d?(s.id===S.just?ICON.check.replace('<svg','<svg class="pop"'):ICON.check):i+1}</button>
+    <div style="flex:1">${c?'<div class="now"><i aria-hidden="true"></i>Up now</div>':''}<h3>${esc(s.title)}</h3>${s.detail?`<p>${esc(s.detail)}</p>`:''}
+    <div class="chips"><span>${fm(s.minutes)}</span><span class="c" style="background:${CATS[s.category]}">${esc(s.category)}</span><span>from minute ${s.start}</span></div>
+    ${s.hint?`<div class="par"><i aria-hidden="true">${ICON.par}</i><span>${esc(s.hint)}</span></div>`:''}</div></li>`}).join('');
+  const body=S.view==='flow'?flowView(p):`<div class="prog"><div><strong>${done.size} of ${p.items.length} done</strong><span class="note">${cur?'about '+fm(left)+' left':'Done!'}</span></div><div class="tr"><i style="width:${Math.round(done.size/p.items.length*100)}%"></i></div></div><ol class="steps">${steps}</ol>`;
+  const ing=(r.ingredients||[]).map(i=>`<tr><th scope="row">${esc(i.name)}</th><td>${esc(i.amount)}</td><td>${eur(i.cost)}</td></tr>`).join('');
+  return `<a class="back" href="#">${ICON.backA}All recipes</a>
+  <div class="rhead up"><div>${(lib?[r.category]:[]).concat(r.tags||[]).filter((t,i,a)=>t&&a.indexOf(t)===i).length?`<div class="tags">${(lib?[r.category]:[]).concat(r.tags||[]).filter((t,i,a)=>t&&a.indexOf(t)===i).slice(0,3).map(t=>`<span>${esc(t)}</span>`).join('')}</div>`:''}<h1>${esc(r.title)}</h1>
+  ${r.source&&/^https:\/\//.test(r.source)?`<a class="src" href="${esc(r.source)}" target="_blank" rel="noopener">${ISRC}Original recipe on ${esc(host(r.source))}</a>`:''}</div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap">${lib?(()=>{const mine=recipes.find(x=>x.libId===r.id);return mine?`<a class="pill" href="#r-${esc(mine.id)}">In your recipes ${ICON.arrow}</a>`:`<button class="pill on" data-savelib="${esc(r.id)}">Save to my recipes</button>`})():`<button class="ib${S.confirm===r.id?' warn':''}" data-del="${esc(r.id)}" data-back="1" aria-label="${S.confirm===r.id?'Confirm delete':'Delete recipe'}" style="${S.confirm===r.id?'':'background:var(--card)'}">${S.confirm===r.id?'Really delete?':ICON.trash}</button>`}
+  ${sample?`<button class="pill lime" data-chat="1">${ICON.chat}Ask the assistant</button>`:''}</div></div>
+  <div class="lay"><div class="mainc">
+  <div class="dish up" style="background:${DBG[dishType(r)]}" role="img" aria-label="Illustration of ${esc(r.title)}"><i class="dot d1"></i><i class="dot d2"></i><i class="dot d3"></i>${dishSVG(r)}<span class="ill">Illustration</span></div>
+  <div class="save up" style="animation-delay:60ms"><div class="hd"><span>Time you save</span><span class="gain">${p.saved?fm(p.saved)+' saved':'Already optimal'}</span></div>
+  <div class="bar"><div><span style="color:#B9CDBF">Original, step by step</span><span style="color:#B9CDBF">${fm(p.original)}</span></div><div class="track"><i style="width:100%;background:#4B7360;animation-delay:.2s"></i></div></div>
+  <div class="bar"><div><strong>With Recipe Flow</strong><strong style="color:var(--lime)">${fm(p.total)}</strong></div><div class="track"><i style="width:${pct}%;background:var(--lime);animation-delay:.5s"></i></div></div></div>
+  <div class="kpis up" style="animation-delay:120ms"><div><b>${r.kcal?r.kcal+' kcal':'n/a'}</b>per ${per(r)}, estimated</div><div><b>${eur(cost/r.servings)}</b>per ${per(r)}, estimated</div><div><b>${r.servings} ${esc(r.unit)}</b>Yield</div><div><b style="text-transform:capitalize">${esc(r.difficulty)}</b>Difficulty</div></div>
+  ${tabs}${body}</div>
+  <aside class="side">
+  <section class="panel up" style="animation-delay:180ms"><div class="ph"><h2>Ingredients</h2><span class="note">for ${r.servings} ${esc(r.unit)}</span></div>
+  <table class="zt"><thead><tr><th scope="col" style="width:50%">Ingredient</th><th scope="col" style="width:25%">Amount</th><th scope="col" style="width:25%">Est. cost</th></tr></thead><tbody>${ing}</tbody>
+  <tfoot><tr><th scope="row">Total</th><td></td><td>${eur(cost)}</td></tr><tr><th scope="row" style="font-weight:500;color:var(--mut)">per ${per(r)}</th><td></td><td><span class="hl">${eur(cost/r.servings)}</span></td></tr></tfoot></table>
+  <span class="note">${lib?'Prices are estimates; amounts are from the original recipe.':'Prices and calories are estimates by Claude.'}</span></section>
+  ${(r.equipment||[]).length?`<section class="panel up" style="animation-delay:240ms"><h2>Equipment</h2><ul class="gear">${r.equipment.map((g,i)=>`<li style="animation-delay:${300+i*60}ms"><i style="background:${GEAR_TINTS[i%GEAR_TINTS.length]}">${gearIcon(g)}</i><span>${esc(g)}</span></li>`).join('')}</ul></section>`:''}
+  ${sample?`<section class="asst up" style="animation-delay:300ms"><h2 style="font-size:21px">Stuck right now?</h2><p style="margin:0;font-size:14px">The assistant knows this recipe and your current step.</p>
+  <div class="q">${suggestions(r).slice(0,2).map(q=>`<button data-ask="${esc(q)}">${esc(q)}</button>`).join('')}</div><button class="open" data-chat="1">Open assistant</button></section>`:''}
+  </aside></div>
+  ${sample?`<button class="fab" data-chat="1"><span aria-hidden="true">${ICON.chat}</span>Ask the cooking assistant</button>`:''}`;
+}
+
+function flowView(p){
+  const minStep=Math.max(1,Math.min(...p.items.map(x=>x.minutes)));
+  const ppm=Math.min(14,Math.max(4,40/minStep)),H=Math.ceil(p.total*ppm);
+  const stepM=p.total>240?60:p.total>120?30:p.total>60?15:10;
+  const marks=[];for(let m=0;m<=p.total;m+=stepM)marks.push(m);
+  const axis=marks.map(m=>`<span style="top:${m*ppm}px">${m}</span>`).join('');
+  const gl=marks.map(m=>`<i class="grid-l" style="top:${m*ppm}px"></i>`).join('');
+  const lanes=[...Array(p.lanes)].map((_,l)=>{const it=p.items.filter(x=>x.lane===l);
+    const boxes=it.map(s=>{const o=p.items.some(x=>x!==s&&x.start<s.end&&s.start<x.end);
+      return `<div class="fb${o&&l>0?' par2':''}" title="${esc(s.title)}, ${fm(s.minutes)}" style="top:${s.start*ppm+1}px;height:${Math.max(18,s.minutes*ppm-2)}px;background:${CATS[s.category]};animation-delay:${Math.round(150+s.start*18)}ms"><b>${esc(s.title)}</b>${s.minutes*ppm>=40?fm(s.minutes):''}</div>`}).join('');
+    return `<div><div class="lh"${l>0?' style="color:var(--org)"':''}>${l===0?'Your hands':p.lanes>2?'Runs by itself '+l:'Runs by itself'}</div><div class="lane${l>0?' b':''}" style="height:${H}px">${gl}${boxes}</div></div>`}).join('');
+  const leg=Object.entries(CATS).map(([k,v])=>`<span style="background:${v}">${k}</span>`).join('');
+  return `<div class="flow up"><div class="fl"><div class="axis" style="height:${H+28}px"><div style="position:relative;top:28px">${axis}</div></div>
+  <div class="lanes" style="grid-template-columns:repeat(${p.lanes},minmax(120px,1fr))">${lanes}</div></div>
+  <div class="legend">${leg}</div><p class="note" style="padding-left:52px;margin:8px 0 0">Time runs downward, in minutes. Left is everything you do yourself; next to it is what runs by itself at the same time.</p></div>`;
+}
+
+/* ---------- chat ---------- */
+let chat={rid:null,msgs:[],busy:false,ctl:null};
+function suggestions(r){const q=["What if I'm missing an ingredient?","How do I know it's done?"];const t=(r.steps||[]).find(s=>/cream|custard|sauce|dough|batter|creme|teig/i.test(s.title));if(t)q.unshift(t.title+": what if it doesn't work?");return q}
+function ctxText(r){const p=plan(r.steps),done=new Set(route().v==='l'?(S.libDone[r.id]||[]):(r.done||[])),cur=p.items.find(x=>!done.has(x.id));
+  return `You are the cooking assistant in the app "Recipe Flow". Answer in English, friendly, concrete and short (at most 5 sentences), without Markdown or bullet points. Refer to this recipe and the current step. Be careful with food safety questions.
+Recipe: ${r.title} (${r.servings} ${r.unit}).
+Ingredients: ${(r.ingredients||[]).map(i=>i.amount+' '+i.name).join(', ')}.
+Optimized flow:
+${p.items.map((s,i)=>`${i+1}. [minute ${s.start} to ${s.end}] ${s.title}: ${s.detail}${done.has(s.id)?' (done)':''}`).join('\n')}
+Current step: ${cur?cur.title:'all done'}.`}
+function openChat(q){
+  const r=getCur();if(!r||!sample)return;
+  if(chat.rid!==r.id){chat={rid:r.id,msgs:[],busy:false,ctl:null}}
+  const p=plan(r.steps),done=new Set(route().v==='l'?(S.libDone[r.id]||[]):(r.done||[])),cur=p.items.find(x=>!done.has(x.id)),idx=cur?p.items.indexOf(cur)+1:p.items.length;
+  $('#ctx').innerHTML=`<i>${idx}</i><span><strong>${esc(cur?cur.title:'All done')}</strong><br><span style="color:#B9CDBF">${esc(r.title)} · Step ${idx} of ${p.items.length}</span></span>`;
+  $('#sheet').classList.add('open');$('#sheet').setAttribute('aria-hidden','false');drawChat(r);
+  if(q)send(q);else setTimeout(()=>$('#askIn').focus(),50);
+}
+function closeChat(){const s=$('#sheet');if(!s.classList.contains('open'))return;s.classList.remove('open');s.setAttribute('aria-hidden','true');if(chat.ctl)chat.ctl.abort()}
+function drawChat(r){
+  const m=$('#msgs');
+  m.innerHTML=chat.msgs.length?'':`<div class="msg ai">Hi! Ask me anything about this recipe: ingredient swaps, how to tell when something is done, or what to do when something goes wrong.</div>`;
+  chat.msgs.forEach(x=>{const d=document.createElement('div');d.className='msg '+(x.role==='user'?'me':'ai');
+    if(x.role==='assistant'&&!x.content){d.classList.add('typing');d.innerHTML='<span></span><span></span><span></span>';d.setAttribute('aria-label','Assistant is typing')}else d.textContent=x.content;m.appendChild(d)});
+  m.scrollTop=m.scrollHeight;
+  $('#sugg').innerHTML=chat.busy?'':suggestions(r).filter(q=>!chat.msgs.some(x=>x.content===q)).slice(0,3).map(q=>`<button data-ask="${esc(q)}">${esc(q)}</button>`).join('');
+}
+async function send(q){
+  const r=findAny(chat.rid);q=String(q||'').trim();if(!r||!q||chat.busy)return;
+  chat.msgs.push({role:'user',content:q});const a={role:'assistant',content:''};chat.msgs.push(a);chat.busy=true;drawChat(r);
+  const hist=chat.msgs.slice(0,-1).map((x,i,arr)=>i===arr.length-1?{role:'user',content:ctxText(r)+'\n\nQuestion: '+x.content}:x).filter(x=>x.content);
+  chat.ctl=new AbortController();
+  try{const res=await sample(hist,{cache:false,signal:chat.ctl.signal,modelTier:'quick',onText:({text})=>{if(text&&text!=='Thinking...'){a.content=text;const last=$('#msgs').lastElementChild;if(last){last.classList.remove('typing');last.textContent=text;$('#msgs').scrollTop=1e9}}}});
+    a.content=res.text||a.content||"I don't have an answer for that right now."}
+  catch(e){a.content=e&&e.code==='rate_limited'?'Too many requests right now. Try again shortly.':e&&e.name==='AbortError'?(a.content||'Stopped.'):(e&&e.text)||"That didn't work. Please try again."}
+  finally{chat.busy=false;chat.ctl=null;drawChat(r)}
+}
+
+/* ---------- events ---------- */
+document.addEventListener('click',async e=>{
+  const t=e.target.closest('button,[data-chat]');if(!t)return;
+  if(t.dataset.sort){S.sort=t.dataset.sort;render()}
+  else if(t.dataset.mode){S.mode=t.dataset.mode;S.err='';render()}
+  else if(t.dataset.view){S.view=t.dataset.view;render()}
+  else if(t.id==='ex'){S.text=EXAMPLE;render();$('#txt').focus()}
+  else if(t.id==='go')analyze();
+  else if(t.dataset.del){const id=t.dataset.del;if(S.confirm!==id){S.confirm=id;render();setTimeout(()=>{if(S.confirm===id){S.confirm=null;render()}},4000);return}
+    S.confirm=null;try{await store.del(id);if(t.dataset.back)location.hash=''}catch(err){banner("Couldn't delete.");render()}}
+  else if(t.dataset.done&&route().v==='l'){const id=route().id,d=new Set(S.libDone[id]||[]);d.has(t.dataset.done)?d.delete(t.dataset.done):d.add(t.dataset.done);S.libDone[id]=[...d];S.just=t.dataset.done;setTimeout(()=>{S.just=null},600);render()}
+  else if(t.dataset.savelib){const r=library.find(x=>x.id===t.dataset.savelib);if(!r||!store)return;t.disabled=true;
+    const copy={...r,id:'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),createdAt:Date.now(),done:[],libId:r.id,tags:[r.category].concat(r.tags||[]).filter((x,i,a)=>x&&a.indexOf(x)===i).slice(0,3)};delete copy.order;
+    try{await store.save(copy);location.hash='r-'+copy.id}catch(err){t.disabled=false;banner(err&&err.code==='quota_exceeded'?'Your recipe storage is full.':"Couldn't save the recipe.");render()}}
+  else if(t.dataset.done){const r=recipes.find(x=>x.id===route().id);if(!r)return;const d=new Set(r.done||[]);d.has(t.dataset.done)?d.delete(t.dataset.done):d.add(t.dataset.done);
+    const nd=[...d];S.just=t.dataset.done;setTimeout(()=>{S.just=null},600);if(store.kind==='db'){r.done=nd;render()}try{await store.upd(r.id,{done:nd})}catch(err){banner("Couldn't save the check-off.")}}
+  else if(t.dataset.chat)openChat();
+  else if(t.dataset.ask){if($('#sheet').classList.contains('open'))send(t.dataset.ask);else openChat(t.dataset.ask)}
+  else if(t.id==='chatClose')closeChat();
+});
+$('#scrim').addEventListener('click',closeChat);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeChat()});
+$('#askForm').addEventListener('submit',e=>{e.preventDefault();const i=$('#askIn');send(i.value);i.value=''});
+document.addEventListener('input',e=>{
+  if(e.target.id==='q'){S.q=e.target.value;render()}
+  else if(e.target.id==='txt')S.text=e.target.value;
+  else if(e.target.id==='url')S.url=e.target.value;
+});
+document.addEventListener('change',e=>{if(e.target.id==='file'&&e.target.files[0]){S.file=e.target.files[0];S.err='';render()}});
+document.addEventListener('dragover',e=>{const d=e.target.closest&&e.target.closest('#drop');if(d){e.preventDefault();d.classList.add('over')}});
+document.addEventListener('dragleave',e=>{const d=e.target.closest&&e.target.closest('#drop');if(d)d.classList.remove('over')});
+document.addEventListener('drop',e=>{const d=e.target.closest&&e.target.closest('#drop');if(d){e.preventDefault();const f=e.dataTransfer.files[0];if(f){S.file=f;S.err='';render()}}});
+
+render();initStore();initAI();
+}
+</script>
+</body>
+</html>

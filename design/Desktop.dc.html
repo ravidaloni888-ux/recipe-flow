@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Recipe view desktop</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#111;text-decoration:none}a:hover{color:#000}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.zt{border-collapse:separate;border-spacing:0;overflow:clip}
+.zt th,.zt td{padding:11px 0;border-bottom:1px solid #ECEAE3}
+.zt tbody tr:last-child td,.zt tbody tr:last-child th{border-bottom:2px solid #111}
+.zt tfoot td,.zt tfoot th{border-bottom:0}
+.blk{position:absolute;top:8px;bottom:8px;border-radius:10px;display:flex;align-items:center;padding:0 10px;box-sizing:border-box;font-size:13px;font-weight:600;color:#111;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@keyframes rfUp{from{opacity:0;transform:translateY(14px)}}
+@keyframes rfFade{from{opacity:0}}
+@keyframes rfPop{0%{transform:scale(.3);opacity:0}70%{transform:scale(1.18)}100%{transform:scale(1)}}
+@keyframes rfWipe{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+@keyframes rfSpin{to{transform:rotate(360deg)}}
+@keyframes rfPulse{0%,100%{box-shadow:0 0 0 0 rgba(255,106,61,.55)}50%{box-shadow:0 0 0 7px rgba(255,106,61,0)}}
+@keyframes rfDot{0%,80%,100%{transform:translateY(0);opacity:.4}40%{transform:translateY(-5px);opacity:1}}
+.rf-up{animation:rfUp .6s cubic-bezier(.2,.8,.2,1) both}
+.rf-fade{animation:rfFade .45s ease-out both}
+.rf-pop{animation:rfPop .4s cubic-bezier(.2,.8,.2,1) both}
+.rf-wipe{animation:rfWipe 1s cubic-bezier(.65,0,.35,1) both}
+button,a{transition:transform .12s ease}button:active,a:active{transform:scale(.97)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+<div style="min-height:100vh;background:#F3F2EC;font-family:Inter,system-ui,sans-serif;color:#111">
+
+<div style="background:#F3F2EC;border-bottom:1px solid #E1DFD6">
+<div style="max-width:1280px;margin:0 auto;padding:14px clamp(16px,4vw,40px);display:flex;flex-wrap:wrap;align-items:center;gap:16px 28px">
+<a href="Main.dc.html" style="display:flex;align-items:center;gap:10px">
+<span style="width:36px;height:36px;border-radius:10px;background:#D7FF3B;display:flex;align-items:center;justify-content:center">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h7a4 4 0 0 1 4 4v0a4 4 0 0 0 4 4h1"/><path d="M4 18h7a4 4 0 0 0 4-4"/><circle cx="4" cy="6" r="1.2"/><circle cx="4" cy="18" r="1.2"/></svg>
+</span>
+<span style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:20px;letter-spacing:-0.02em">recipe flow</span>
+</a>
+<nav aria-label="Main navigation" style="display:flex;gap:6px;flex-wrap:wrap">
+<a href="Main.dc.html" style="height:40px;padding:0 16px;border-radius:999px;background:#111;color:#fff;display:flex;align-items:center;font-size:14px;font-weight:600">Recipes</a>
+<a href="Add.dc.html" style="height:40px;padding:0 16px;border-radius:999px;display:flex;align-items:center;font-size:14px;font-weight:500">Add recipe</a>
+<a href="Chat.dc.html" style="height:40px;padding:0 16px;border-radius:999px;display:flex;align-items:center;font-size:14px;font-weight:500">Assistant</a>
+</nav>
+<label style="flex:1 1 220px;max-width:360px;margin-left:auto;display:flex;align-items:center;gap:10px;background:#fff;border-radius:999px;padding:0 16px;height:44px">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5A5A55" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+<span class="sr">Search recipes</span>
+<input type="search" placeholder="Search recipe or ingredient" style="border:0;outline:0;background:transparent;font:inherit;font-size:14px;flex:1;min-width:0;color:#111">
+</label>
+<button aria-label="Open profile" style="width:44px;height:44px;border-radius:50%;border:0;background:#111;color:#D7FF3B;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:15px;cursor:pointer">RA</button>
+</div>
+</div>
+
+<div style="max-width:1280px;margin:0 auto;padding:32px clamp(16px,4vw,40px) 56px;display:flex;flex-direction:column;gap:28px">
+
+<div style="display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:20px">
+<div style="display:flex;flex-direction:column;gap:12px;min-width:0">
+<div style="display:flex;gap:6px;flex-wrap:wrap">
+<span style="background:#fff;border-radius:999px;padding:5px 12px;font-size:12px;font-weight:600">Dessert</span>
+<span style="background:#fff;border-radius:999px;padding:5px 12px;font-size:12px;font-weight:600">Baking</span>
+<span style="background:#fff;border-radius:999px;padding:5px 12px;font-size:12px;font-weight:600">Medium</span>
+</div>
+<h1 style="margin:0;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:clamp(34px,4.4vw,56px);line-height:1.02;letter-spacing:-0.035em">Chocolate tart with vanilla custard</h1>
+</div>
+<div style="display:flex;gap:10px;flex-wrap:wrap">
+<button aria-label="Share recipe" style="width:48px;height:48px;border-radius:50%;border:0;background:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12M7 9l5-5 5 5"/><path d="M5 14v5h14v-5"/></svg>
+</button>
+<button aria-label="Delete recipe" style="width:48px;height:48px;border-radius:50%;border:0;background:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>
+</button>
+<a href="Steps.dc.html" style="height:48px;padding:0 22px;border-radius:999px;background:#D7FF3B;display:flex;align-items:center;gap:10px;font-size:15px;font-weight:600">
+Start cooking
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+</a>
+</div>
+</div>
+
+<div style="display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start">
+
+<div style="flex:999 1 560px;min-width:0;display:flex;flex-direction:column;gap:24px">
+
+<div style="display:flex;flex-wrap:wrap;gap:12px">
+<div class="rf-up" style="animation-delay:60ms;flex:1 1 150px;background:#D7FF3B;border-radius:22px;padding:18px 20px;display:flex;flex-direction:column;gap:4px">
+<span style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:30px;letter-spacing:-0.02em">−33 min</span>
+<span style="font-size:13px;font-weight:500">saved</span>
+</div>
+<div class="rf-up" style="animation-delay:130ms;flex:1 1 150px;background:#fff;border-radius:22px;padding:18px 20px;display:flex;flex-direction:column;gap:4px">
+<span style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:30px;letter-spacing:-0.02em">64 min</span>
+<span style="font-size:13px;color:#5A5A55">instead of 97 min</span>
+</div>
+<div class="rf-up" style="animation-delay:200ms;flex:1 1 150px;background:#fff;border-radius:22px;padding:18px 20px;display:flex;flex-direction:column;gap:4px">
+<span style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:30px;letter-spacing:-0.02em">410 kcal</span>
+<span style="font-size:13px;color:#5A5A55">per piece</span>
+</div>
+<div class="rf-up" style="animation-delay:270ms;flex:1 1 150px;background:#fff;border-radius:22px;padding:18px 20px;display:flex;flex-direction:column;gap:4px">
+<span style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:30px;letter-spacing:-0.02em">€1.01</span>
+<span style="font-size:13px;color:#5A5A55">per piece · 8 pieces</span>
+</div>
+</div>
+
+<div class="rf-up" style="animation-delay:200ms;background:#111;color:#fff;border-radius:28px;padding:24px;display:flex;flex-direction:column;gap:20px">
+<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px">
+<div style="display:flex;flex-direction:column;gap:2px">
+<h2 style="margin:0;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:22px;letter-spacing:-0.02em">Optimized flow</h2>
+<span style="font-size:13px;color:#BDBDB5">Track B runs while track A waits or bakes</span>
+</div>
+<div role="tablist" aria-label="View" style="display:flex;gap:4px;background:#232323;border-radius:14px;padding:4px">
+<span role="tab" aria-selected="true" style="height:36px;padding:0 14px;border-radius:10px;background:#D7FF3B;color:#111;display:flex;align-items:center;font-size:13px;font-weight:600">Timeline</span>
+<a role="tab" aria-selected="false" href="Steps.dc.html" style="height:36px;padding:0 14px;border-radius:10px;color:#fff;display:flex;align-items:center;font-size:13px;font-weight:600">Step list</a>
+<a role="tab" aria-selected="false" href="Flow.dc.html" style="height:36px;padding:0 14px;border-radius:10px;color:#fff;display:flex;align-items:center;font-size:13px;font-weight:600">Flow chart</a>
+</div>
+</div>
+
+<div style="overflow-x:auto">
+<div style="min-width:620px;display:flex;flex-direction:column;gap:8px">
+<div style="display:flex;gap:12px">
+<span style="width:84px;flex:none"></span>
+<div style="flex:1;position:relative;height:18px;font-size:12px;color:#BDBDB5">
+<span style="position:absolute;left:0">0</span>
+<span style="position:absolute;left:23.4%">15</span>
+<span style="position:absolute;left:46.9%">30</span>
+<span style="position:absolute;left:70.3%">45</span>
+<span style="position:absolute;right:0">64 min</span>
+</div>
+</div>
+<div style="display:flex;gap:12px;align-items:center">
+<span style="width:84px;flex:none;font-size:13px;font-weight:600">Track A</span>
+<div style="flex:1;position:relative;height:60px;background:#1E1E1E;border-radius:14px">
+<div class="blk" title="Knead the dough" style="animation:rfWipe .7s cubic-bezier(.65,0,.35,1) 456ms both;left:0.4%;width:15%;background:#E6E3FF">1 Knead</div>
+<div class="blk" title="Chill the dough" style="animation:rfWipe .7s cubic-bezier(.65,0,.35,1) 706ms both;left:16%;width:46.3%;background:#E4E4DE">2 Chill dough</div>
+<div class="blk" title="Blind bake the base" style="animation:rfWipe .7s cubic-bezier(.65,0,.35,1) 1456ms both;left:62.9%;width:22.8%;background:#FFD9CC">5 Bake base</div>
+<div class="blk" title="Fill the tart" style="animation:rfWipe .7s cubic-bezier(.65,0,.35,1) 1830ms both;left:86.3%;width:7.2%;background:#D4F0FF;justify-content:center;padding:0">7</div>
+<div class="blk" title="Garnish with shavings" style="animation:rfWipe .7s cubic-bezier(.65,0,.35,1) 1955ms both;left:94.1%;width:5.5%;background:#F1FFB8;justify-content:center;padding:0">8</div>
+</div>
+</div>
+<div style="display:flex;gap:12px;align-items:center">
+<span style="width:84px;flex:none;font-size:13px;font-weight:600;color:#FF6A3D">Track B</span>
+<div style="flex:1;position:relative;height:60px;background:#1E1E1E;border-radius:14px;outline:1.5px dashed #FF6A3D;outline-offset:-1.5px">
+<div class="blk" title="Cook the custard" style="animation:rfWipe .7s cubic-bezier(.65,0,.35,1) 706ms both;left:16%;width:18.2%;background:#FFD9CC">3 Cook custard</div>
+<div class="blk" title="Melt the chocolate" style="animation:rfWipe .7s cubic-bezier(.65,0,.35,1) 1006ms both;left:34.8%;width:8.8%;background:#FFD9CC;justify-content:center;padding:0">4</div>
+<div class="blk" title="Cool the custard" style="animation:rfWipe .7s cubic-bezier(.65,0,.35,1) 1456ms both;left:62.9%;width:22.8%;background:#E4E4DE">6 Cool custard</div>
+</div>
+</div>
+</div>
+</div>
+
+<div style="display:flex;flex-direction:column;gap:8px">
+<div style="display:flex;align-items:center;gap:12px">
+<span style="width:84px;flex:none;font-size:13px;color:#BDBDB5">Original</span>
+<div class="rf-wipe" style="animation-delay:1700ms;flex:1;height:10px;border-radius:999px;background:#3A3A3A"></div>
+<span style="width:56px;flex:none;text-align:right;font-size:13px;color:#BDBDB5">97 min</span>
+</div>
+<div style="display:flex;align-items:center;gap:12px">
+<span style="width:84px;flex:none;font-size:13px;font-weight:600">Optimized</span>
+<div style="flex:1;height:10px;border-radius:999px;background:#2A2A2A;position:relative"><div class="rf-wipe" style="animation-delay:2000ms;position:absolute;left:0;top:0;bottom:0;width:66%;border-radius:999px;background:#D7FF3B"></div></div>
+<span style="width:56px;flex:none;text-align:right;font-size:13px;font-weight:600;color:#D7FF3B">64 min</span>
+</div>
+</div>
+</div>
+
+<div style="display:flex;flex-direction:column;gap:14px">
+<div style="display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap">
+<h2 style="margin:0;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:22px;letter-spacing:-0.02em">Steps</h2>
+<span style="font-size:13px;color:#5A5A55">3 of 8 done</span>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:12px">
+<div class="rf-up" style="animation-delay:400ms;flex:1 1 300px;background:#fff;border-radius:20px;padding:14px;display:flex;gap:12px;align-items:flex-start;opacity:.6">
+<button aria-label="Mark step 1 as open" aria-pressed="true" style="width:44px;height:44px;flex:none;border-radius:14px;border:0;background:#D7FF3B;display:flex;align-items:center;justify-content:center;cursor:pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></button>
+<div style="display:flex;flex-direction:column;gap:8px;min-width:0"><span style="font-weight:600;font-size:15px;text-decoration:line-through">Knead the dough</span><div style="display:flex;gap:6px;flex-wrap:wrap"><span style="background:#F3F2EC;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:600">10 min</span><span style="background:#E6E3FF;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:600">Prep</span></div></div>
+</div>
+<div class="rf-up" style="animation-delay:460ms;flex:1 1 300px;background:#fff;border-radius:20px;padding:14px;display:flex;gap:12px;align-items:flex-start;opacity:.6">
+<button aria-label="Mark step 2 as open" aria-pressed="true" style="width:44px;height:44px;flex:none;border-radius:14px;border:0;background:#D7FF3B;display:flex;align-items:center;justify-content:center;cursor:pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></button>
+<div style="display:flex;flex-direction:column;gap:8px;min-width:0"><span style="font-weight:600;font-size:15px;text-decoration:line-through">Chill the dough</span><div style="display:flex;gap:6px;flex-wrap:wrap"><span style="background:#F3F2EC;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:600">30 min</span><span style="background:#E4E4DE;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:600">Wait</span></div><span style="font-size:13px;font-weight:500">Meanwhile: steps 3 and 4</span></div>
+</div>
+<div class="rf-up" style="animation-delay:520ms;flex:1 1 300px;background:#fff;border-radius:20px;padding:14px;display:flex;gap:12px;align-items:flex-start;opacity:.6">
+<button aria-label="Mark step 3 as open" aria-pressed="true" style="width:44px;height:44px;flex:none;border-radius:14px;border:0;background:#D7FF3B;display:flex;align-items:center;justify-content:center;cursor:pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></button>
+<div style="display:flex;flex-direction:column;gap:8px;min-width:0"><span style="font-weight:600;font-size:15px;text-decoration:line-through">Cook the custard</span><div style="display:flex;gap:6px;flex-wrap:wrap"><span style="background:#F3F2EC;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:600">12 min</span><span style="background:#FFD9CC;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:600">Cook</span></div><span style="font-size:13px;font-weight:500">Runs alongside step 2</span></div>
+</div>
+<div class="rf-up" style="animation-delay:580ms;flex:1 1 300px;background:#fff;border-radius:20px;padding:12px;display:flex;gap:12px;align-items:flex-start;border:2px solid #111">
+<button aria-label="Check off step 4" aria-pressed="false" style="width:44px;height:44px;flex:none;border-radius:14px;border:1.5px solid #D6D4CB;background:#F3F2EC;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:15px;color:#111;cursor:pointer">4</button>
+<div style="display:flex;flex-direction:column;gap:8px;min-width:0"><span style="font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase">Up now</span><span style="font-weight:600;font-size:15px">Melt the chocolate</span><div style="display:flex;gap:6px;flex-wrap:wrap"><span style="background:#F3F2EC;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:600">6 min</span><span style="background:#FFD9CC;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:600">Cook</span></div><span style="font-size:13px;font-weight:500">Runs alongside step 2</span></div>
+</div>
+<div class="rf-up" style="animation-delay:640ms;flex:1 1 300px;background:#fff;border-radius:20px;padding:14px;display:flex;gap:12px;align-items:flex-start">
+<button aria-label="Check off step 5" aria-pressed="false" style="width:44px;height:44px;flex:none;border-radius:14px;border:1.5px solid #D6D4CB;background:#F3F2EC;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:15px;color:#111;cursor:pointer">5</button>
+<div style="display:flex;flex-direction:column;gap:8px;min-width:0"><span style="font-weight:600;font-size:15px">Blind bake the base</span><div style="display:flex;gap:6px;flex-wrap:wrap"><span style="background:#F3F2EC;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:600">15 min</span><span style="background:#FFD9CC;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:600">Cook</span></div><span style="font-size:13px;font-weight:500">Meanwhile: step 6</span></div>
+</div>
+<div class="rf-up" style="animation-delay:700ms;flex:1 1 300px;background:#fff;border-radius:20px;padding:14px;display:flex;gap:12px;align-items:flex-start">
+<button aria-label="Check off step 6" aria-pressed="false" style="width:44px;height:44px;flex:none;border-radius:14px;border:1.5px solid #D6D4CB;background:#F3F2EC;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:15px;color:#111;cursor:pointer">6</button>
+<div style="display:flex;flex-direction:column;gap:8px;min-width:0"><span style="font-weight:600;font-size:15px">Cool the custard</span><div style="display:flex;gap:6px;flex-wrap:wrap"><span style="background:#F3F2EC;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:600">15 min</span><span style="background:#E4E4DE;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:600">Wait</span></div><span style="font-size:13px;font-weight:500">Runs alongside step 5</span></div>
+</div>
+<div class="rf-up" style="animation-delay:760ms;flex:1 1 300px;background:#fff;border-radius:20px;padding:14px;display:flex;gap:12px;align-items:flex-start">
+<button aria-label="Check off step 7" aria-pressed="false" style="width:44px;height:44px;flex:none;border-radius:14px;border:1.5px solid #D6D4CB;background:#F3F2EC;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:15px;color:#111;cursor:pointer">7</button>
+<div style="display:flex;flex-direction:column;gap:8px;min-width:0"><span style="font-weight:600;font-size:15px">Fill the tart</span><div style="display:flex;gap:6px;flex-wrap:wrap"><span style="background:#F3F2EC;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:600">5 min</span><span style="background:#D4F0FF;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:600">Assemble</span></div></div>
+</div>
+<div class="rf-up" style="animation-delay:820ms;flex:1 1 300px;background:#fff;border-radius:20px;padding:14px;display:flex;gap:12px;align-items:flex-start">
+<button aria-label="Check off step 8" aria-pressed="false" style="width:44px;height:44px;flex:none;border-radius:14px;border:1.5px solid #D6D4CB;background:#F3F2EC;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:15px;color:#111;cursor:pointer">8</button>
+<div style="display:flex;flex-direction:column;gap:8px;min-width:0"><span style="font-weight:600;font-size:15px">Garnish with shavings</span><div style="display:flex;gap:6px;flex-wrap:wrap"><span style="background:#F3F2EC;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:600">4 min</span><span style="background:#F1FFB8;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:600">Garnish</span></div></div>
+</div>
+</div>
+</div>
+</div>
+
+<div style="flex:1 1 340px;min-width:0;display:flex;flex-direction:column;gap:16px">
+<div class="rf-up" style="animation-delay:250ms;background:#fff;border-radius:24px;padding:22px 24px;display:flex;flex-direction:column;gap:10px">
+<div style="display:flex;align-items:baseline;justify-content:space-between;gap:12px">
+<h2 style="margin:0;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:20px;letter-spacing:-0.02em">Ingredients</h2>
+<span style="font-size:13px;color:#5A5A55">for 8 pieces</span>
+</div>
+<table class="zt" style="width:100%;font-size:14px">
+<thead>
+<tr><th scope="col" style="width:50%;text-align:left;font-size:12px;font-weight:600;color:#5A5A55">Ingredient</th><th scope="col" style="width:25%;text-align:right;font-size:12px;font-weight:600;color:#5A5A55">Amount</th><th scope="col" style="width:25%;text-align:right;font-size:12px;font-weight:600;color:#5A5A55">Est. cost</th></tr>
+</thead>
+<tbody>
+<tr><th scope="row" style="text-align:left;font-weight:500">Flour</th><td style="text-align:right">200 g</td><td style="text-align:right">€0.30</td></tr>
+<tr><th scope="row" style="text-align:left;font-weight:500">Butter</th><td style="text-align:right">125 g</td><td style="text-align:right">€1.20</td></tr>
+<tr><th scope="row" style="text-align:left;font-weight:500">Sugar</th><td style="text-align:right">100 g</td><td style="text-align:right">€0.15</td></tr>
+<tr><th scope="row" style="text-align:left;font-weight:500">Eggs</th><td style="text-align:right">3</td><td style="text-align:right">€0.90</td></tr>
+<tr><th scope="row" style="text-align:left;font-weight:500">Dark chocolate</th><td style="text-align:right">200 g</td><td style="text-align:right">€2.40</td></tr>
+<tr><th scope="row" style="text-align:left;font-weight:500">Cream</th><td style="text-align:right">200 ml</td><td style="text-align:right">€0.90</td></tr>
+<tr><th scope="row" style="text-align:left;font-weight:500">Milk</th><td style="text-align:right">250 ml</td><td style="text-align:right">€0.30</td></tr>
+<tr><th scope="row" style="text-align:left;font-weight:500">Vanilla pod</th><td style="text-align:right">1</td><td style="text-align:right">€1.80</td></tr>
+<tr><th scope="row" style="text-align:left;font-weight:500">Cornstarch</th><td style="text-align:right">30 g</td><td style="text-align:right">€0.10</td></tr>
+</tbody>
+<tfoot>
+<tr><th scope="row" style="text-align:left;font-weight:700">Total</th><td><br></td><td style="text-align:right;font-weight:700">€8.05</td></tr>
+<tr><th scope="row" style="text-align:left;font-weight:500;color:#5A5A55">per piece</th><td><br></td><td style="text-align:right;font-weight:700"><span style="background:#D7FF3B;border-radius:999px;padding:3px 8px">€1.01</span></td></tr>
+</tfoot>
+</table>
+</div>
+
+<div class="rf-up" style="animation-delay:350ms;background:#fff;border-radius:24px;padding:22px 24px;display:flex;flex-direction:column;gap:14px">
+<h2 style="margin:0;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:20px;letter-spacing:-0.02em">Equipment</h2>
+<div style="display:flex;gap:8px;flex-wrap:wrap">
+<span style="border:1.5px solid #D6D4CB;border-radius:999px;padding:7px 12px;font-size:13px;font-weight:500">Tart tin 26 cm</span>
+<span style="border:1.5px solid #D6D4CB;border-radius:999px;padding:7px 12px;font-size:13px;font-weight:500">Mixing bowl</span>
+<span style="border:1.5px solid #D6D4CB;border-radius:999px;padding:7px 12px;font-size:13px;font-weight:500">Saucepan</span>
+<span style="border:1.5px solid #D6D4CB;border-radius:999px;padding:7px 12px;font-size:13px;font-weight:500">Whisk</span>
+<span style="border:1.5px solid #D6D4CB;border-radius:999px;padding:7px 12px;font-size:13px;font-weight:500">Oven</span>
+</div>
+</div>
+
+<div class="rf-up" style="animation-delay:450ms;background:#D7FF3B;border-radius:24px;padding:22px 24px;display:flex;flex-direction:column;gap:12px">
+<h2 style="margin:0;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:20px;letter-spacing:-0.02em">Stuck right now?</h2>
+<p style="margin:0;font-size:14px;line-height:1.45">The cooking assistant knows this recipe and your current step.</p>
+<div style="display:flex;gap:8px;flex-wrap:wrap">
+<a href="Chat.dc.html" style="border:1.5px solid #111;border-radius:999px;padding:7px 12px;font-size:13px;font-weight:600">Custard too runny?</a>
+<a href="Chat.dc.html" style="border:1.5px solid #111;border-radius:999px;padding:7px 12px;font-size:13px;font-weight:600">No eggs?</a>
+</div>
+<a href="Chat.dc.html" style="height:48px;border-radius:999px;background:#111;color:#fff;display:flex;align-items:center;justify-content:center;gap:10px;font-size:15px;font-weight:600">Open assistant</a>
+</div>
+</div>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1340}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>
