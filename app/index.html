@@ -153,6 +153,13 @@ textarea.box{min-height:220px;resize:vertical;line-height:1.5}
 .lane.b{outline:1.5px dashed var(--org);outline-offset:-1.5px}
 .fb{position:absolute;left:6px;right:6px;border-radius:12px;padding:6px 10px;color:#16241C;font-size:13px;line-height:1.25;overflow:hidden;animation:up .5s cubic-bezier(.2,.8,.2,1) both}
 .fb b{display:block;font-weight:700}.fb.par2{box-shadow:inset 0 0 0 2px var(--org)}
+button.fb{border:0;text-align:left;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;font:inherit;font-size:13px;line-height:1.25;cursor:pointer;transition:opacity .3s,box-shadow .3s,filter .3s}
+button.fb:hover{filter:brightness(.97)}
+.fb.done{opacity:.5}.fb.done b{text-decoration:line-through}
+.fb.cur{box-shadow:0 0 0 3px var(--ink);z-index:2}.fb.cur.par2{box-shadow:0 0 0 3px var(--ink),inset 0 0 0 2px var(--org)}
+.fb .fk{position:absolute;top:5px;right:6px;width:20px;height:20px;border-radius:50%;background:var(--lime);display:grid;place-items:center}.fb .fk svg{width:13px;height:13px}.fb .fk svg.pop{animation:pop .4s cubic-bezier(.2,.8,.2,1) both}
+.fb .fn{position:absolute;top:8px;right:8px;width:9px;height:9px;border-radius:50%;background:var(--org);animation:pulse 1.8s ease-in-out infinite}
+.fb b{padding-right:20px}
 .grid-l{position:absolute;left:0;right:0;border-top:1px dashed var(--line)}
 .legend{display:flex;gap:6px;flex-wrap:wrap;margin-top:14px;padding-left:52px}
 .legend span{border-radius:999px;padding:4px 10px;font-size:12px;font-weight:600;color:#16241C}
@@ -545,7 +552,8 @@ function viewRecipe(r,lib){
     <div style="flex:1">${c?'<div class="now"><i aria-hidden="true"></i>Up now</div>':''}<h3>${esc(s.title)}</h3>${s.detail?`<p>${esc(s.detail)}</p>`:''}
     <div class="chips"><span>${fm(s.minutes)}</span><span class="c" style="background:${CATS[s.category]}">${esc(s.category)}</span><span>from minute ${s.start}</span></div>
     ${s.hint?`<div class="par"><i aria-hidden="true">${ICON.par}</i><span>${esc(s.hint)}</span></div>`:''}</div></li>`}).join('');
-  const body=S.view==='flow'?flowView(p):`<div class="prog"><div><strong>${done.size} of ${p.items.length} done</strong><span class="note">${cur?'about '+fm(left)+' left':'Done!'}</span></div><div class="tr"><i style="width:${Math.round(done.size/p.items.length*100)}%"></i></div></div><ol class="steps">${steps}</ol>`;
+  const prog=`<div class="prog"><div><strong>${done.size} of ${p.items.length} done</strong><span class="note">${cur?'about '+fm(left)+' left':'Done!'}</span></div><div class="tr"><i style="width:${Math.round(done.size/p.items.length*100)}%"></i></div></div>`;
+  const body=S.view==='flow'?prog+flowView(p,done,cur):prog+`<ol class="steps">${steps}</ol>`;
   const ing=(r.ingredients||[]).map(i=>`<tr><th scope="row">${esc(i.name)}</th><td>${esc(i.amount)}</td><td>${eur(i.cost)}</td></tr>`).join('');
   return `<a class="back" href="#">${ICON.backA}All recipes</a>
   <div class="rhead up"><div>${(lib?[r.category]:[]).concat(r.tags||[]).filter((t,i,a)=>t&&a.indexOf(t)===i).length?`<div class="tags">${(lib?[r.category]:[]).concat(r.tags||[]).filter((t,i,a)=>t&&a.indexOf(t)===i).slice(0,3).map(t=>`<span>${esc(t)}</span>`).join('')}</div>`:''}<h1>${esc(r.title)}</h1>
@@ -571,7 +579,7 @@ function viewRecipe(r,lib){
   ${sample?`<button class="fab" data-chat="1"><span aria-hidden="true">${ICON.chat}</span>Ask the cooking assistant</button>`:''}`;
 }
 
-function flowView(p){
+function flowView(p,done=new Set(),cur=null){
   const minStep=Math.max(1,Math.min(...p.items.map(x=>x.minutes)));
   const ppm=Math.min(14,Math.max(4,40/minStep)),H=Math.ceil(p.total*ppm);
   const stepM=p.total>240?60:p.total>120?30:p.total>60?15:10;
@@ -579,13 +587,13 @@ function flowView(p){
   const axis=marks.map(m=>`<span style="top:${m*ppm}px">${m}</span>`).join('');
   const gl=marks.map(m=>`<i class="grid-l" style="top:${m*ppm}px"></i>`).join('');
   const lanes=[...Array(p.lanes)].map((_,l)=>{const it=p.items.filter(x=>x.lane===l);
-    const boxes=it.map(s=>{const o=p.items.some(x=>x!==s&&x.start<s.end&&s.start<x.end);
-      return `<div class="fb${o&&l>0?' par2':''}" title="${esc(s.title)}, ${fm(s.minutes)}" style="top:${s.start*ppm+1}px;height:${Math.max(18,s.minutes*ppm-2)}px;background:${CATS[s.category]};animation-delay:${Math.round(150+s.start*18)}ms"><b>${esc(s.title)}</b>${s.minutes*ppm>=40?fm(s.minutes):''}</div>`}).join('');
+    const boxes=it.map(s=>{const o=p.items.some(x=>x!==s&&x.start<s.end&&s.start<x.end),d=done.has(s.id),c=cur&&cur.id===s.id;
+      return `<button class="fb${o&&l>0?' par2':''}${d?' done':''}${c?' cur':''}" data-done="${s.id}" aria-pressed="${d}" aria-label="${esc(s.title)}, ${fm(s.minutes)}, ${d?'done, tap to mark as open':'tap to check off'}" title="${esc(s.title)}, ${fm(s.minutes)}" style="top:${s.start*ppm+1}px;height:${Math.max(18,s.minutes*ppm-2)}px;background:${CATS[s.category]};animation-delay:${Math.round(150+s.start*18)}ms">${d?`<span class="fk">${s.id===S.just?ICON.check.replace('<svg','<svg class="pop"'):ICON.check}</span>`:c?'<span class="fn" aria-hidden="true"></span>':''}<b>${esc(s.title)}</b>${s.minutes*ppm>=40?fm(s.minutes):''}</button>`}).join('');
     return `<div><div class="lh"${l>0?' style="color:var(--org)"':''}>${l===0?'Your hands':p.lanes>2?'Runs by itself '+l:'Runs by itself'}</div><div class="lane${l>0?' b':''}" style="height:${H}px">${gl}${boxes}</div></div>`}).join('');
   const leg=Object.entries(CATS).map(([k,v])=>`<span style="background:${v}">${k}</span>`).join('');
   return `<div class="flow up"><div class="fl"><div class="axis" style="height:${H+28}px"><div style="position:relative;top:28px">${axis}</div></div>
   <div class="lanes" style="grid-template-columns:repeat(${p.lanes},minmax(120px,1fr))">${lanes}</div></div>
-  <div class="legend">${leg}</div><p class="note" style="padding-left:52px;margin:8px 0 0">Time runs downward, in minutes. Left is everything you do yourself; next to it is what runs by itself at the same time.</p></div>`;
+  <div class="legend">${leg}</div><p class="note" style="padding-left:52px;margin:8px 0 0">Time runs downward, in minutes. Left is everything you do yourself; next to it is what runs by itself at the same time. Tap a box to check it off.</p></div>`;
 }
 
 /* ---------- chat ---------- */
