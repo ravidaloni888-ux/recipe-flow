@@ -20,15 +20,19 @@ Recipe Flow turns a recipe into a time-saving cooking plan. Instead of working t
 - Cooking assistant chat that knows the recipe and your current step
 - Drawn dish illustrations, basil and tomato theme
 
+## Live version
+
+https://ravidaloni888-ux.github.io/recipe-flow/
+
 ## Running it
 
 The app was built as a Claude artifact. Recipe analysis and the cooking assistant use Claude, and the collection is stored in the artifact's database.
 
-Opened as a plain file in a browser (`app/index.html`), the app still runs, but:
+Served as a normal web page (GitHub Pages, or `app/index.html` on any web server), the app still runs, but:
 
 - recipes are only saved in that browser (localStorage)
 - recipe analysis and the assistant are switched off, because they need Claude
-- the recipe ideas are not loaded (they live in the artifact's database; the same data is in `data/recipe-ideas.json`)
+- the recipe ideas are loaded from `data/recipe-ideas.json` when the app is served from this repository (for example on GitHub Pages)
 
 ## Credits
 

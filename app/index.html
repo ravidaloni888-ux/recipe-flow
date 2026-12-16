@@ -329,7 +329,8 @@ async function initStore(){
     store={kind:'local',save:async r=>{recipes=[r,...recipes.filter(x=>x.id!==r.id)];local.put(recipes);render()},
       del:async id=>{recipes=recipes.filter(x=>x.id!==id);local.put(recipes);render()},
       upd:async(id,d)=>{recipes=recipes.map(x=>x.id===id?{...x,...d}:x);local.put(recipes);render()}};
-    recipes=local.all().map(legacy);loaded=true;banner('Your recipes are only saved in this browser.');render();
+    recipes=local.all().map(legacy);loaded=true;
+    fetch('../data/recipe-ideas.json').then(r=>r.ok?r.json():[]).then(L=>{if(Array.isArray(L)&&L.length){library=L.map(legacy).sort((x,y)=>(x.order||0)-(y.order||0));render()}}).catch(()=>{});banner('Your recipes are only saved in this browser.');render();
   }
 }
 function banner(t){const b=$('#banner');if(b){b.textContent=t;b.classList.add('show')}S.bannerText=t}
