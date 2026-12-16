@@ -395,12 +395,13 @@ function sctx(){if(!SFX.on)return null;try{if(!SFX.ctx){const C=window.AudioCont
 function tone(c,f,{type='sine',at=0,a=.005,d=.18,peak=.15,to=null}={}){const t=c.currentTime+at,o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+a+d);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(peak,t+a);g.gain.exponentialRampToValueAtTime(.0001,t+a+d);o.connect(g);g.connect(SFX.bus||SFX.out);o.start(t);o.stop(t+a+d+.05)}
 function bell(c,f,at=0,peak=.12){tone(c,f,{at,d:.9,peak});tone(c,f*2.01,{at,d:.5,peak:peak*.35});tone(c,f*3.02,{at,d:.25,peak:peak*.12})}
 function whoosh(c){const n=c.sampleRate*.7,b=c.createBuffer(1,n,c.sampleRate),ch=b.getChannelData(0);for(let i=0;i<n;i++)ch[i]=Math.random()*2-1;const src=c.createBufferSource(),fl=c.createBiquadFilter(),g=c.createGain(),t=c.currentTime;src.buffer=b;fl.type='bandpass';fl.Q.value=1.2;fl.frequency.setValueAtTime(300,t);fl.frequency.exponentialRampToValueAtTime(2600,t+.55);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.07,t+.2);g.gain.exponentialRampToValueAtTime(.0001,t+.65);src.connect(fl);fl.connect(g);g.connect(SFX.bus||SFX.out);src.start(t);src.stop(t+.7)}
-const PRI={hover:0,hoverCard:0,tick:1,tap:1,check:2,uncheck:2,open:2,blip:2,remove:2,save:3,ding:3,whoosh:3,finish:4};
-const DUR={hover:.07,hoverCard:.09,tick:.04,tap:.08,check:.22,uncheck:.16,open:.17,blip:.2,remove:.26,save:1,ding:.9,whoosh:.7,finish:1.4};
+const PRI={play:3,hover:0,hoverCard:0,tick:1,tap:1,check:2,uncheck:2,open:2,blip:2,remove:2,save:3,ding:3,whoosh:3,finish:4};
+const DUR={play:.35,hover:.07,hoverCard:.09,tick:.04,tap:.08,check:.22,uncheck:.16,open:.17,blip:.2,remove:.26,save:1,ding:.9,whoosh:.7,finish:1.4};
 function play(name){const c=sctx();if(!c)return;const now=c.currentTime,pr=PRI[name]??1,cur=SFX.cur;
   if(cur&&now<cur.until){if(pr===0||pr<cur.pr)return;try{cur.bus.gain.setTargetAtTime(0,now,.012);const old=cur.bus;setTimeout(()=>{try{old.disconnect()}catch(e){}},300)}catch(e){}}
   const bus=c.createGain();bus.connect(SFX.out);SFX.bus=bus;SFX.cur={bus,pr,until:now+(DUR[name]||.3)};
   try{({
+  play:()=>{tone(c,330,{type:'sine',to:660,a:.01,d:.16,peak:.16});tone(c,990,{type:'triangle',at:.09,d:.22,peak:.07});tone(c,1320,{at:.15,d:.18,peak:.05})},
   check:()=>{tone(c,1320,{type:'triangle',d:.05,peak:.12});tone(c,1760,{at:.045,d:.16,peak:.1})},
   uncheck:()=>tone(c,700,{type:'triangle',to:420,d:.14,peak:.09}),
   tick:()=>tone(c,2200,{type:'square',d:.018,peak:.025}),
@@ -422,7 +423,7 @@ function sndBtn(){const b=$('#snd');if(!b)return;b.innerHTML=SFX.on?SPK_ON:SPK_O
 let lastHover=null,lastHoverAt=0;
 document.addEventListener('pointerover',e=>{if(e.pointerType!=='mouse'||!SFX.ctx)return;const el=e.target.closest('a,button,.card');if(!el||el===lastHover)return;lastHover=el;const now=performance.now();if(now-lastHoverAt<70)return;lastHoverAt=now;play(el.classList.contains('card')||el.closest('.card')?'hoverCard':'hover')});
 document.addEventListener('pointerout',e=>{if(lastHover&&!lastHover.contains(e.relatedTarget))lastHover=null});
-document.addEventListener('pointerdown',e=>{const el=e.target.closest('a,button');if(!el)return;sctx();const d=el.dataset;if(d.done||d.del||d.savelib||d.replay||d.sort||d.mode||d.view||d.chat||d.gsign||el.id==='snd'||el.id==='go'||el.id==='gin')return;play('tap')});
+document.addEventListener('pointerdown',e=>{const el=e.target.closest('a,button');if(!el)return;sctx();const d=el.dataset;if(el.closest('.hvid')||d.done||d.del||d.savelib||d.replay||d.sort||d.mode||d.view||d.chat||d.gsign||el.id==='snd'||el.id==='go'||el.id==='gin')return;play('tap')});
 
 
 /* ---------- Google login + Gemini (live version, Firebase) ---------- */
@@ -637,7 +638,7 @@ function viewHome(){
   <p class="lead">Every recipe has waiting time: the water boils, the pasta cooks, the oven heats up. Recipe Flow fills those gaps with your next steps, so you finish sooner.</p>
   <div class="ctas">${addBtn}</div>
   ${sample?'':FB.ready?'<p class="note" style="margin:10px 0 0">Sign in with Google to add your own recipes.</p>':'<p class="note" style="margin:10px 0 0">Adding your own recipes needs Claude; the examples work everywhere.</p>'}
-  </div><figure class="hvid up" style="animation-delay:120ms"><video src="media/how-it-works.mp4" poster="media/how-it-works.jpg" muted playsinline preload="metadata" aria-label="Animation: a pasta recipe takes 40 minutes step by step. Recipe Flow moves chopping and the sauce next to boiling water and cooking pasta, so it takes 20 minutes."></video><button class="vplay" data-vplay="1" aria-label="Play the explainer video"><svg width="30" height="30" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.2-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z" fill="currentColor"/></svg></button></figure></section>`;
+  </div><figure class="hvid up" style="animation-delay:120ms"><video src="media/how-it-works.mp4" poster="media/how-it-works.jpg" playsinline preload="metadata" aria-label="Animation: a pasta recipe takes 40 minutes step by step. Recipe Flow moves chopping and the sauce next to boiling water and cooking pasta, so it takes 20 minutes."></video><button class="vplay" data-vplay="1" aria-label="Play the explainer video with sound"><svg width="30" height="30" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.2-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z" fill="currentColor"/></svg></button></figure></section>`;
   const ideas=libSection();
   if(!loaded)return hero+'<p class="note">Loading recipes …</p>'+ideas;
   if(!recipes.length)return hero+ideas;
@@ -818,7 +819,7 @@ async function send(q){
 document.addEventListener('pause',e=>{const h=e.target.closest&&e.target.closest('.hvid');if(h)h.classList.remove('playing')},true);
 document.addEventListener('ended',e=>{const h=e.target.closest&&e.target.closest('.hvid');if(h){h.classList.remove('playing');e.target.load()}},true);
 document.addEventListener('click',async e=>{
-  const hv=e.target.closest('.hvid');if(hv){const v=hv.querySelector('video');if(v.paused||v.ended){v.play().then(()=>hv.classList.add('playing')).catch(()=>{})}else{v.pause()}return}
+  const hv=e.target.closest('.hvid');if(hv){const v=hv.querySelector('video');if(v.paused||v.ended){v.muted=!SFX.on;play('play');v.play().then(()=>hv.classList.add('playing')).catch(()=>{})}else{v.pause()}return}
   const t=e.target.closest('button,[data-chat]');if(!t)return;
   if(t.id==='gin'||t.dataset.gsign){gSignIn();return}
   if(t.id==='uav'){if(!t.classList.contains('warn')){t.classList.add('warn');t.textContent='Sign out?';setTimeout(()=>{if(t.classList.contains('warn'))authUI()},4000)}else{FB.signOut()}return}
