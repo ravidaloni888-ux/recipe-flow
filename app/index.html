@@ -59,22 +59,19 @@ main{max-width:1240px;margin:0 auto;padding:28px clamp(16px,4vw,40px) 120px}
 .demo{margin:0;background:var(--dark);color:#fff;border-radius:28px;padding:22px 22px 20px;display:grid;gap:16px}
 .dh{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14px;color:#B9CDBF}
 .rp{height:34px;padding:0 14px;border-radius:999px;border:1.5px solid #4B7360;background:transparent;color:#fff;font-size:13px;font-weight:600}
-.cal{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.9fr);column-gap:14px;row-gap:6px;padding-left:46px}
-.ch{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:13px;color:#B9CDBF}.ch strong{color:#fff;font-size:14px}.ch .lime{color:var(--lime);font-weight:700}
-.sub{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px;font-size:11px;font-weight:600;color:#B9CDBF;min-height:14px}
-.col{position:relative;border-radius:10px;background:rgba(255,255,255,.05)}
-.col.two{display:grid;gap:6px}.cl{position:relative}
-.tk{position:absolute;left:0;right:0;border-top:1px dashed rgba(255,255,255,.12)}
-.tk b{position:absolute;right:calc(100% + 8px);top:-7px;font-size:11px;font-weight:500;color:#B9CDBF;white-space:nowrap}
-.col.two .tk b{display:none}
-.cb{position:absolute;left:3px;right:3px;border-radius:6px;font-style:normal;font-size:11px;font-weight:600;line-height:1.15;color:#16241C;padding:3px 6px;overflow:hidden;box-shadow:inset 0 0 0 1.5px rgba(0,0,0,.15);animation:up .45s cubic-bezier(.2,.8,.2,1) both}
-.cb span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cal{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:14px;row-gap:6px}
+.ch{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:14px;color:#B9CDBF;flex-wrap:wrap}.ch strong{color:#fff;font-size:15px}.ch .lime{color:var(--lime);font-weight:700}
+.sub{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px;font-size:12px;font-weight:600;color:#B9CDBF}
+.sub span{display:flex;align-items:center;gap:6px}.dot{width:10px;height:10px;border-radius:3px;display:inline-block}.dot.a{background:var(--lime)}.dot.p{background:#FFB59A}
+.col{position:relative;border-radius:12px;background:rgba(255,255,255,.05)}
+.col.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.cl{position:relative}
+.cb{position:absolute;left:4px;right:4px;border-radius:9px;font-style:normal;color:#16241C;padding:8px 10px;overflow:hidden;box-shadow:inset 0 0 0 1.5px rgba(0,0,0,.15);display:flex;flex-direction:column;justify-content:space-between;animation:up .5s cubic-bezier(.2,.8,.2,1) both}
+.col.two .cl .cb{left:0;right:0;margin-top:3px}.col:not(.two) .cb{margin-top:3px}
+.cb span{font-size:14px;font-weight:700;line-height:1.2}.cb small{font-size:12px;font-weight:600;opacity:.75}
 .cb.a{background:var(--lime)}.cb.p{background:#FFB59A}
-.col.two .cl .cb{left:0;right:0}
-.gap2{position:absolute;left:0;right:0;bottom:0;border-radius:8px;border:1.5px dashed var(--org);background:repeating-linear-gradient(45deg,rgba(242,92,46,.28) 0 6px,transparent 6px 12px);display:grid;place-items:center;font-size:13px;font-weight:700;color:#FFD9CC;animation:fade .5s 2.3s both}
+.gap2{position:absolute;left:0;right:0;bottom:0;border-radius:12px;border:1.5px dashed var(--org);background:repeating-linear-gradient(45deg,rgba(242,92,46,.28) 0 6px,transparent 6px 12px);display:grid;place-items:center;font-size:16px;font-weight:700;color:#FFD9CC;animation:fade .5s 2.1s both}
 .still .demo .cb,.still .demo .gap2{animation:none}
-.key{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:#B9CDBF}.key span{display:flex;align-items:center;gap:8px}.key .cb{position:static;display:inline-block;width:22px;height:12px;padding:0;animation:none}
-@media(max-width:520px){.cal{padding-left:40px;column-gap:10px}.cb{font-size:10px;padding:2px 4px}}
+@media(max-width:520px){.cal{column-gap:10px}.cb{padding:6px 8px}.cb span{font-size:12.5px}}
 .demo figcaption{font-size:14px;line-height:1.45;color:#fff;border-top:1px solid #2C5A43;padding-top:14px}
 .still .demo .b,.still .demo .gap{animation:none}
 .steps3{list-style:none;padding:0;margin:-12px 0 44px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px}
@@ -487,23 +484,22 @@ const thumb=r=>`<span class="thumb" style="background:${DBG[dishType(r)]}" aria-
 const DEMO=[{"id":"s1","title":"Make crumble","minutes":8,"category":"Prep","handsFree":false,"after":[]},{"id":"s2","title":"Chill crumble","minutes":15,"category":"Wait","handsFree":true,"after":["s1"]},{"id":"s3","title":"Tin","minutes":3,"category":"Prep","handsFree":false,"after":[]},{"id":"s4","title":"Base dough","minutes":10,"category":"Prep","handsFree":false,"after":[]},{"id":"s5","title":"Press base","minutes":5,"category":"Assemble","handsFree":false,"after":["s3","s4"]},{"id":"s6","title":"Preheat oven","minutes":15,"category":"Wait","handsFree":true,"after":[]},{"id":"s7","title":"Slice apples","minutes":15,"category":"Prep","handsFree":false,"after":[]},{"id":"s8","title":"Layer","minutes":5,"category":"Assemble","handsFree":false,"after":["s5","s7","s2"]},{"id":"s9","title":"Bake","minutes":45,"category":"Cook","handsFree":true,"after":["s8","s6"]}];
 const IHOW={add:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4M12.5 11v6M9.5 14h6"/></svg>',plan:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M4 12h5M11 12h9M4 17h12"/></svg>',cook:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/></svg>'};
 const CHK='<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>';
+const DEMO2=[{id:'w',title:'Boil the water',minutes:10,category:'Wait',handsFree:true,after:[]},{id:'v',title:'Chop the vegetables',minutes:10,category:'Prep',handsFree:false,after:[]},{id:'p',title:'Cook the pasta',minutes:10,category:'Cook',handsFree:true,after:['w']},{id:'s',title:'Make the sauce',minutes:10,category:'Cook',handsFree:false,after:['v']}];
 function heroDemo(){
-  const p=plan(DEMO),O=p.original,T=p.total,ppm=2.7,H=Math.ceil(O*ppm);
-  const box=(x,top,i,lane)=>{const h=x.minutes*ppm;return `<i class="cb ${x.handsFree?'p':'a'}" title="${esc(x.title)}, ${fm(x.minutes)}" style="top:${(top*ppm).toFixed(1)}px;height:${(h-2).toFixed(1)}px;animation-delay:${i}ms">${h>=15?`<span>${esc(x.title)}</span>`:''}</i>`};
-  let c=0;const colA=DEMO.map((x,i)=>{const b=box(x,c,250+i*70);c+=x.minutes;return b}).join('');
-  const lanes=[...Array(p.lanes)].map((_,l)=>`<div class="cl">${p.items.filter(x=>x.lane===l).map(x=>box(x,x.start,1100+x.start*14)).join('')}</div>`).join('');
-  const ticks=[0,30,60,90,120].filter(m=>m<=O).map(m=>`<span class="tk" style="top:${m*ppm}px"><b>${m?m+' min':'0'}</b></span>`).join('');
-  return `<figure class="demo up" style="animation-delay:120ms" aria-label="Example: an apple cake takes ${fm(O)} step by step and ${fm(T)} with Recipe Flow">
-  <div class="dh"><span>Example: apple cake</span><button class="rp" data-replay="1" aria-label="Play the example again">Replay</button></div>
+  const p=plan(DEMO2),O=p.original,T=p.total,ppm=7,H=O*ppm;
+  const box=(x,top,d)=>`<i class="cb ${x.handsFree?'p':'a'}" style="top:${top*ppm}px;height:${x.minutes*ppm-6}px;animation-delay:${d}ms"><span>${esc(x.title)}</span><small>${fm(x.minutes)}</small></i>`;
+  let c=0;const colA=DEMO2.map((x,i)=>{const b=box(x,c,250+i*90);c+=x.minutes;return b}).join('');
+  const lanes=[0,1].map(l=>`<div class="cl">${p.items.filter(x=>(x.handsFree?1:0)===l).map(x=>box(x,x.start,1100+x.start*40+(x.handsFree?120:0))).join('')}</div>`).join('');
+  return `<figure class="demo up" style="animation-delay:120ms" aria-label="Example: pasta with tomato sauce takes ${fm(O)} step by step and ${fm(T)} with Recipe Flow">
+  <div class="dh"><span>Example: pasta with tomato sauce</span><button class="rp" data-replay="1" aria-label="Play the example again">Replay</button></div>
   <div class="cal">
    <div class="ch"><strong>The recipe</strong><span>${fm(O)}</span></div>
-   <div class="ch two"><strong>With Recipe Flow</strong><span class="lime">${fm(T)}</span></div>
-   <div class="sub"></div><div class="sub two"><span>You</span><span style="grid-column:span ${Math.max(1,p.lanes-1)}">Oven &amp; fridge</span></div>
-   <div class="col" style="height:${H}px">${ticks}${colA}</div>
-   <div class="col two" style="height:${H}px;grid-template-columns:repeat(${p.lanes},minmax(0,1fr))">${ticks}${lanes}<span class="gap2" style="top:${(T*ppm).toFixed(1)}px">${fm(p.saved)} saved</span></div>
+   <div class="ch"><strong>With Recipe Flow</strong><span class="lime">${fm(T)}</span></div>
+   <div class="sub"><span>One step after another</span></div><div class="sub"><span><i class="dot a"></i>You</span><span><i class="dot p"></i>Stove</span></div>
+   <div class="col" style="height:${H}px">${colA}</div>
+   <div class="col two" style="height:${H}px">${lanes}<span class="gap2" style="top:${T*ppm}px">${fm(p.saved)} saved</span></div>
   </div>
-  <div class="key"><span><i class="cb a"></i>You are cooking</span><span><i class="cb p"></i>Waiting: oven or fridge</span></div>
-  <figcaption>While the oven heats up, you make the crumble and the dough. Same steps, ${fm(p.saved)} less.</figcaption></figure>`;
+  <figcaption>While the water boils, you chop the vegetables. While the pasta cooks, you make the sauce.</figcaption></figure>`;
 }
 function viewHome(){
   const plans=recipes.map(r=>({r,p:plan(r.steps)}));
@@ -516,7 +512,7 @@ function viewHome(){
   const exBtn=ex?`<a class="pill ${sample?'':'lime'} big" href="#l-${esc(ex.id)}">See an example</a>`:'';
   const hero=`<section class="hero2"><div class="up">
   <h1>Cook while you wait.</h1>
-  <p class="lead">Every recipe has waiting time: the oven heats up, the dough chills, the water boils. Recipe Flow fills those gaps with your next steps, so you finish sooner.</p>
+  <p class="lead">Every recipe has waiting time: the water boils, the pasta cooks, the oven heats up. Recipe Flow fills those gaps with your next steps, so you finish sooner.</p>
   <div class="ctas">${sample?addBtn+exBtn:exBtn+addBtn}</div>
   ${sample?'':'<p class="note" style="margin:10px 0 0">Adding your own recipes needs Claude; the examples work everywhere.</p>'}
   </div>${heroDemo()}</section>
