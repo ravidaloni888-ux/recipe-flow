@@ -429,37 +429,79 @@ document.addEventListener('pointerout',e=>{if(lastHover&&!lastHover.contains(e.r
 document.addEventListener('pointerdown',e=>{const el=e.target.closest('a,button');if(!el)return;sctx();const d=el.dataset;if(d.done||d.del||d.savelib||d.replay||d.sort||d.mode||d.view||d.chat||d.gsign||el.id==='snd'||el.id==='go'||el.id==='gin')return;play('tap')});
 
 
-/* ---------- Google login (live version, Firebase) ---------- */
-const FB={ready:false,user:null,unsub:null,auth:null,fs:null};
+/* ---------- Google login + Gemini (live version, Firebase) ---------- */
+const FBV='13.5.0',FBB='https://www.gstatic.com/firebasejs/'+FBV+'/';
+const FB={ready:false,user:null,unsub:null,m:null,signOut:()=>{}};
 const loadJS=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(new Error('load '+src));document.head.appendChild(s)});
 const localStore=()=>({kind:'local',save:async r=>{recipes=[r,...recipes.filter(x=>x.id!==r.id)];local.put(recipes);render()},
   del:async id=>{recipes=recipes.filter(x=>x.id!==id);local.put(recipes);render()},
   upd:async(id,d)=>{recipes=recipes.map(x=>x.id===id?{...x,...d}:x);local.put(recipes);render()}});
+const plain=o=>JSON.parse(JSON.stringify(o));
 async function initFirebase(){
   try{await loadJS('firebase-config.js')}catch(e){return}
   const cfg=window.RF_FIREBASE;if(!cfg||!cfg.apiKey)return;
-  try{const v='10.12.2',b='https://www.gstatic.com/firebasejs/'+v+'/';
-    await loadJS(b+'firebase-app-compat.js');await loadJS(b+'firebase-auth-compat.js');await loadJS(b+'firebase-firestore-compat.js');
-    firebase.initializeApp(cfg);FB.auth=firebase.auth();FB.fs=firebase.firestore();try{FB.fs.settings({ignoreUndefinedProperties:true,merge:true})}catch(e){}
-  }catch(e){return}
-  FB.ready=true;authUI();render();
-  FB.auth.onAuthStateChanged(async u=>{
+  let A,AU,FS;
+  try{[A,AU,FS]=await Promise.all([import(FBB+'firebase-app.js'),import(FBB+'firebase-auth.js'),import(FBB+'firebase-firestore.js')])}catch(e){return}
+  const app=A.initializeApp(cfg);
+  if(cfg.recaptchaKey){try{const AC=await import(FBB+'firebase-app-check.js');AC.initializeAppCheck(app,{provider:cfg.recaptchaEnterprise?new AC.ReCaptchaEnterpriseProvider(cfg.recaptchaKey):new AC.ReCaptchaV3Provider(cfg.recaptchaKey),isTokenAutoRefreshEnabled:true})}catch(e){}}
+  const auth=AU.getAuth(app),db=FS.initializeFirestore(app,{ignoreUndefinedProperties:true});
+  FB.m={app,AU,FS,auth,db};FB.signOut=()=>AU.signOut(auth);FB.ready=true;authUI();render();
+  AU.onAuthStateChanged(auth,async u=>{
     if(FB.unsub){FB.unsub();FB.unsub=null}
     FB.user=u;authUI();
-    if(!u){store=localStore();recipes=local.all().map(legacy);S.bannerText='Your recipes are only saved in this browser.';render();return}
-    const col=FB.fs.collection('users').doc(u.uid).collection('recipes');
+    if(!u){store=localStore();recipes=local.all().map(legacy);sample=null;limits={};S.bannerText='Your recipes are only saved in this browser.';render();return}
+    initGemini();
+    const col=FS.collection(db,'users',u.uid,'recipes');
     const mine=local.all();
-    if(mine.length){try{const bt=FB.fs.batch();mine.slice(0,400).forEach(r=>bt.set(col.doc(r.id),JSON.parse(JSON.stringify(r))));await bt.commit();local.put([])}catch(e){}}
-    store={kind:'fb',save:async r=>{recipes=[r,...recipes.filter(x=>x.id!==r.id)];render();await col.doc(r.id).set(JSON.parse(JSON.stringify(r)))},del:id=>col.doc(id).delete(),upd:(id,d)=>col.doc(id).update(d)};
+    if(mine.length){try{const bt=FS.writeBatch(db);mine.slice(0,400).forEach(r=>bt.set(FS.doc(col,r.id),plain(r)));await bt.commit();local.put([])}catch(e){}}
+    store={kind:'fb',save:async r=>{recipes=[r,...recipes.filter(x=>x.id!==r.id)];render();await FS.setDoc(FS.doc(col,r.id),plain(r))},
+      del:id=>FS.deleteDoc(FS.doc(col,id)),upd:(id,d)=>FS.updateDoc(FS.doc(col,id),plain(d))};
     S.bannerText='';
-    FB.unsub=col.onSnapshot(snap=>{recipes=snap.docs.map(d=>legacy({...d.data(),id:d.id}));render()},e=>{banner("Your recipes can't be loaded right now.");render()});
+    FB.unsub=FS.onSnapshot(col,snap=>{recipes=snap.docs.map(d=>legacy({...d.data(),id:d.id}));render()},e=>{banner("Your recipes can't be loaded right now.");render()});
   });
+}
+/* Gemini via Firebase AI Logic: same interface as Claude's sample() */
+const GEM_MODELS=['gemini-4-hydrogen','gemini-3.8-flash','gemini-3.5-flash-lite'];
+async function initGemini(){
+  if(sample)return;
+  let AI;try{AI=await import(FBB+'firebase-ai.js')}catch(e){return}
+  const ai=AI.getAI(FB.m.app,{backend:new AI.GoogleAIBackend()});
+  let mi=0;
+  const model=(tools)=>AI.getGenerativeModel(ai,{model:GEM_MODELS[mi],...(tools?{tools}:{})});
+  const gerr=e=>{const m=String(e&&(e.message||e)||'');const err=new Error(
+      /quota|429|RESOURCE_EXHAUSTED|rate/i.test(m)?'Too many requests right now. Try again in a minute.':
+      /app[- ]?check/i.test(m)?'The AI service is protected and not ready for this site yet.':
+      /API has not been used|SERVICE_DISABLED|api-not-enabled|PERMISSION_DENIED|403/i.test(m)?'The AI service is not switched on for this project yet.':
+      "That didn't work. Please try again.");err.raw=m;err.retry=/not found|404|is not supported|unsupported model/i.test(m);return err};
+  async function withModel(fn){for(;;){try{return await fn()}catch(e){const g=gerr(e);if(g.retry&&mi<GEM_MODELS.length-1){mi++;continue}throw g}}}
+  const b64=f=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]);r.onerror=no;r.readAsDataURL(f)});
+  const fn=async(hist,opts={})=>withModel(async()=>{
+    const contents=hist.map(x=>({role:x.role==='assistant'?'model':'user',parts:[{text:String(x.content)}]}));
+    const m=AI.getGenerativeModel(ai,{model:GEM_MODELS[mi],systemInstruction:'You are the friendly cooking assistant of the app Recipe Flow. Answer briefly and practically in plain text, no markdown, in the language of the question.'});
+    const res=await m.generateContentStream({contents});let text='';
+    for await(const ch of res.stream){if(opts.signal&&opts.signal.aborted){const a=new Error('Stopped');a.name='AbortError';throw a}
+      try{text+=ch.text()}catch(e){}if(opts.onText)opts.onText({text})}
+    return {text}});
+  fn.json=async(input,opts={})=>withModel(async()=>{
+    const parts=[{text:input}];
+    for(const f of opts.images||[])parts.push({inlineData:{mimeType:f.type||'image/jpeg',data:await b64(f)}});
+    const res=await model(opts.webSearch?[{urlContext:{}}]:null).generateContent(parts);
+    const r=res.response;
+    const um=r.candidates&&r.candidates[0]&&(r.candidates[0].urlContextMetadata||r.candidates[0].url_context_metadata);
+    const list=um&&(um.urlMetadata||um.url_metadata)||[];
+    if(opts.webSearch&&list.length&&list.every(x=>!/SUCCESS/.test(String(x.urlRetrievalStatus||x.url_retrieval_status||''))))throw Object.assign(new Error("That page couldn't be opened. It may need a sign-in or block robots. Paste the recipe text instead."),{final:true});
+    let t='';try{t=r.text()}catch(e){}
+    t=t.replace(/^\s*```(?:json)?/i,'').replace(/```\s*$/,'');const a=t.indexOf('{'),z=t.lastIndexOf('}');
+    let j;try{j=JSON.parse(t.slice(a,z+1))}catch(e){throw Object.assign(new Error("The recipe couldn't be read. Try again or paste the text."),{final:true})}
+    if(j&&j.error)throw Object.assign(new Error(String(j.error)),{final:true});
+    return j}).catch(e=>{if(e.final)throw new Error(e.message);throw e});
+  sample=fn;limits={webSearch:true,images:true};S.ai='Gemini';render();
 }
 function authUI(){const gin=$('#gin'),uav=$('#uav');if(!gin||!uav)return;
   gin.hidden=!(FB.ready&&!FB.user);uav.hidden=!FB.user;uav.classList.remove('warn');
   if(FB.user){const n=FB.user.displayName||FB.user.email||'?';uav.title=n+' · tap to sign out';uav.setAttribute('aria-label','Signed in as '+n+', tap to sign out');
     if(FB.user.photoURL&&/^https:\/\//.test(FB.user.photoURL)){uav.innerHTML='';const im=document.createElement('img');im.alt='';im.referrerPolicy='no-referrer';im.src=FB.user.photoURL;uav.appendChild(im)}else uav.textContent=n.trim()[0].toUpperCase()}}
-async function gSignIn(){if(!FB.ready)return;try{await FB.auth.signInWithPopup(new firebase.auth.GoogleAuthProvider());play('save')}catch(e){if(e&&e.code!=='auth/popup-closed-by-user'&&e.code!=='auth/cancelled-popup-request'){banner(e.code==='auth/popup-blocked'?'Your browser blocked the sign-in window. Allow pop-ups for this site and try again.':"Sign-in didn't work. Please try again.");render()}}}
+async function gSignIn(){if(!FB.ready)return;const {AU,auth}=FB.m;try{await AU.signInWithPopup(auth,new AU.GoogleAuthProvider());play('save')}catch(e){if(e&&e.code!=='auth/popup-closed-by-user'&&e.code!=='auth/cancelled-popup-request'){banner(e.code==='auth/popup-blocked'?'Your browser blocked the sign-in window. Allow pop-ups for this site and try again.':e.code==='auth/operation-not-allowed'?'Google sign-in is not switched on for this project yet.':"Sign-in didn't work. Please try again.");render()}}}
 
 /* ---------- routing ---------- */
 const findAny=id=>recipes.find(x=>x.id===id)||library.find(x=>x.id===id);
@@ -597,7 +639,7 @@ function viewHome(){
   <h1>Cook while you wait.</h1>
   <p class="lead">Every recipe has waiting time: the water boils, the pasta cooks, the oven heats up. Recipe Flow fills those gaps with your next steps, so you finish sooner.</p>
   <div class="ctas">${sample?addBtn+exBtn:exBtn+addBtn}</div>
-  ${sample?'':'<p class="note" style="margin:10px 0 0">Adding your own recipes needs Claude; the examples work everywhere.</p>'}
+  ${sample?'':FB.ready?'<p class="note" style="margin:10px 0 0">Sign in with Google to add your own recipes.</p>':'<p class="note" style="margin:10px 0 0">Adding your own recipes needs Claude; the examples work everywhere.</p>'}
   </div>${heroDemo()}</section>
   <ol class="steps3 up" style="animation-delay:200ms" aria-label="How it works">
   <li><i aria-hidden="true">${IHOW.add}<b>1</b></i><span><strong>Add a recipe</strong>Paste the text, or add a photo, PDF or link.</span></li>
@@ -631,7 +673,7 @@ function viewAdd(){
   const tabs=[['link','Link'],['text','Text'],['file','File']].map(([k,l])=>`<button role="tab" aria-selected="${S.mode===k}" data-mode="${k}">${l}</button>`).join('');
   let body='';
   if(S.mode==='link')body=`<div class="fld up"><label for="url">Link to the recipe page</label><input class="box" id="url" type="url" inputmode="url" placeholder="https://…" value="${esc(S.url||'')}">
-    <span class="note">${limits.webSearch?'Claude looks up the recipe for this link on the web. The result may differ slightly from the page, so give it a quick check.':"Opening links isn't possible here right now. Paste the recipe text into the Text tab."}</span></div>`;
+    <span class="note">${limits.webSearch?(S.ai||'Claude')+(S.ai?' opens the link and reads the recipe.':' looks up the recipe for this link on the web.')+' The result may differ slightly from the page, so give it a quick check.':FB.ready?'Sign in with Google to read recipes from a link.':"Opening links isn't possible here right now. Paste the recipe text into the Text tab."}</span></div>`;
   if(S.mode==='text')body=`<div class="fld up"><label for="txt">Recipe text</label><textarea class="box" id="txt" placeholder="Paste ingredients and method here …">${esc(S.text||'')}</textarea>
     <span class="note">No recipe at hand? <button class="linkbtn" id="ex">Insert example</button></span></div>`;
   if(S.mode==='file')body=`<label class="drop up" id="drop" for="file"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
@@ -641,9 +683,9 @@ function viewAdd(){
   return `<section class="add"><h1 class="up">Drop in your recipe.</h1><p class="note up" style="font-size:16px;margin:0;animation-delay:60ms">The app reads it and builds a cooking plan where you do steps in parallel.</p>
   <div class="seg up" role="tablist" aria-label="Input type" style="animation-delay:100ms">${tabs}</div>${body}
   ${S.err?`<div class="err" role="alert">${esc(S.err)}</div>`:''}
-  ${S.busy?`<div class="busy" role="status"><div class="spin"></div><span>Claude is reading the recipe and planning the flow … <span id="secs">0</span> s</span></div>`:
+  ${S.busy?`<div class="busy" role="status"><div class="spin"></div><span>${S.ai||'Claude'} is reading the recipe and planning the flow … <span id="secs">0</span> s</span></div>`:
   `<button class="go up" id="go" style="animation-delay:160ms" ${off?'disabled':''}>Create flow ${ICON.arrow}</button>`}
-  ${off?'<p class="note">Recipe analysis needs Claude and is not available in this view.</p>':''}
+  ${off?(FB.ready?'<p class="note">Sign in with Google to read recipes. <button class="pill lime bb" data-gsign="1" style="margin-left:6px">Sign in with Google</button></p>':'<p class="note">Recipe analysis needs Claude and is not available in this view.</p>'):''}
   <div class="how up" style="animation-delay:220ms"><span style="font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#B9CDBF">What happens next</span>
   <div><i>1</i>Ingredients, amounts and steps are read</div><div><i>2</i>Each step gets a duration, category and dependencies</div><div><i style="background:var(--org)">3</i>The plan overlaps waiting time with active work</div></div></section>`;
 }
@@ -783,7 +825,7 @@ async function send(q){
 document.addEventListener('click',async e=>{
   const t=e.target.closest('button,[data-chat]');if(!t)return;
   if(t.id==='gin'||t.dataset.gsign){gSignIn();return}
-  if(t.id==='uav'){if(!t.classList.contains('warn')){t.classList.add('warn');t.textContent='Sign out?';setTimeout(()=>{if(t.classList.contains('warn'))authUI()},4000)}else{FB.auth.signOut()}return}
+  if(t.id==='uav'){if(!t.classList.contains('warn')){t.classList.add('warn');t.textContent='Sign out?';setTimeout(()=>{if(t.classList.contains('warn'))authUI()},4000)}else{FB.signOut()}return}
   if(t.id==='snd'){SFX.on=!SFX.on;try{localStorage.setItem(SND_KEY,SFX.on?'1':'0')}catch(err){}sndBtn();if(SFX.on)play('tick');return}
   if(t.dataset.sort){S.sort=t.dataset.sort;play('tick');render()}
   else if(t.dataset.mode){S.mode=t.dataset.mode;S.err='';play('tick');render()}

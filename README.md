@@ -49,6 +49,10 @@ window.RF_FIREBASE = { apiKey: "…", authDomain: "…", projectId: "…", appId
 
 Without that file the app runs as before and saves in the browser only. Recipes saved in the browser are moved into the account at the first sign-in.
 
+### Reading recipes on the live version (Gemini)
+
+After signing in, the live version reads recipes from a link, text, photo or PDF with Gemini through Firebase AI Logic (Gemini Developer API, no-cost Spark plan). The same model answers the cooking assistant. Turn it on in the Firebase console under AI Services > AI Logic > Get started > Gemini Developer API. If App Check is enforced for AI Logic, add a reCAPTCHA v3 site key as `recaptchaKey` in `app/firebase-config.js`.
+
 ## Credits
 
 Recipe ideas are based on recipes from [veggie-einhorn.de](https://veggie-einhorn.de/). Steps are rewritten in English; amounts come from the originals. Prices and calories are estimates.
