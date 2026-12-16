@@ -54,29 +54,28 @@ main{max-width:1240px;margin:0 auto;padding:28px clamp(16px,4vw,40px) 120px}
 /* home */
 .hero{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:18px;align-items:end;margin-bottom:22px}
 .hero h1{font-size:clamp(36px,6vw,56px)}
-.hero2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:clamp(24px,4vw,48px);align-items:center;margin:12px 0 44px}
+.hero2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:clamp(24px,4vw,48px);align-items:center;margin:8px 0 36px}
 .hero2 h1{font-size:clamp(38px,5vw,60px);line-height:1.03}
 .lead{font-size:clamp(17px,1.5vw,19px);line-height:1.55;color:var(--mut);margin:18px 0 26px;max-width:34em}
 .ctas{display:flex;gap:10px;flex-wrap:wrap}.pill.big{height:56px;padding:0 24px;font-size:16px}
 .proof{list-style:none;padding:0;margin:22px 0 0;display:flex;gap:10px 20px;flex-wrap:wrap;font-size:14px;font-weight:500}
 .proof li{display:flex;align-items:center;gap:8px}.proof i{width:20px;height:20px;border-radius:50%;background:var(--lime);color:#16241C;display:grid;place-items:center}
-.demo{margin:0;background:var(--dark);color:#fff;border-radius:28px;padding:22px 22px 20px;display:grid;gap:16px}
+.demo{margin:0;background:var(--dark);color:#fff;border-radius:24px;padding:18px 20px;display:grid;gap:14px}
 .dh{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14px;color:#B9CDBF}
 .rp{height:34px;padding:0 14px;border-radius:999px;border:1.5px solid #4B7360;background:transparent;color:#fff;font-size:13px;font-weight:600}
-.cal{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:14px;row-gap:6px}
-.ch{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:14px;color:#B9CDBF;flex-wrap:wrap}.ch strong{color:#fff;font-size:15px}.ch .lime{color:var(--lime);font-weight:700}
-.sub{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px;font-size:12px;font-weight:600;color:#B9CDBF}
-.sub span{display:flex;align-items:center;gap:6px}.dot{width:10px;height:10px;border-radius:3px;display:inline-block}.dot.a{background:var(--lime)}.dot.p{background:#FFB59A}
-.col{position:relative;border-radius:12px;background:rgba(255,255,255,.05)}
-.col.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.cl{position:relative}
-.cb{position:absolute;left:4px;right:4px;border-radius:9px;font-style:normal;color:#16241C;padding:8px 10px;overflow:hidden;box-shadow:inset 0 0 0 1.5px rgba(0,0,0,.15);display:flex;flex-direction:column;justify-content:space-between;animation:up .5s cubic-bezier(.2,.8,.2,1) both}
-.col.two .cl .cb{left:0;right:0;margin-top:3px}.col:not(.two) .cb{margin-top:3px}
-.cb span{font-size:14px;font-weight:700;line-height:1.2}.cb small{font-size:12px;font-weight:600;opacity:.75}
-.cb.a{background:var(--lime)}.cb.p{background:#FFB59A}
-.gap2{position:absolute;left:0;right:0;bottom:0;border-radius:12px;border:1.5px dashed var(--org);background:repeating-linear-gradient(45deg,rgba(242,92,46,.28) 0 6px,transparent 6px 12px);display:grid;place-items:center;font-size:16px;font-weight:700;color:#FFD9CC;animation:fade .5s 2.1s both}
-.still .demo .cb,.still .demo .gap2{animation:none}
-@media(max-width:520px){.cal{column-gap:10px}.cb{padding:6px 8px}.cb span{font-size:12px;line-height:1.15}.col.two .cb small{display:none}}
-.demo figcaption{font-size:14px;line-height:1.45;color:#fff;border-top:1px solid #2C5A43;padding-top:14px}
+.hrow{display:grid;gap:8px}
+.hh{display:flex;align-items:baseline;gap:10px;font-size:14px;color:#B9CDBF}.hh strong{color:#fff;font-size:15px}.hh .lime{color:var(--lime);font-weight:700}.hh>span:last-child{margin-left:auto}
+.kk{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600}.kk .dot+.dot,.kk i:nth-of-type(2){margin-left:8px}
+.dot{width:10px;height:10px;border-radius:3px;display:inline-block}.dot.a{background:var(--lime)}.dot.p{background:#FFB59A}
+.ht{position:relative;height:44px;border-radius:10px;background:rgba(255,255,255,.05)}
+.ht.two{height:auto;display:grid;gap:4px}.hln{position:relative;height:38px}
+.hb{position:absolute;top:0;bottom:0;margin:0 2px;border-radius:8px;font-style:normal;font-size:13px;font-weight:700;color:#16241C;display:flex;align-items:center;padding:0 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:inset 0 0 0 1.5px rgba(0,0,0,.15);animation:up .5s cubic-bezier(.2,.8,.2,1) both}
+.ht>.hb{top:3px;bottom:3px}
+.hb.a{background:var(--lime)}.hb.p{background:#FFB59A}
+.gap3{position:absolute;top:0;bottom:0;right:0;margin-left:4px;border-radius:9px;border:1.5px dashed var(--org);background:repeating-linear-gradient(45deg,rgba(242,92,46,.28) 0 6px,transparent 6px 12px);display:grid;place-items:center;font-size:15px;font-weight:700;color:#FFD9CC;white-space:nowrap;animation:fade .5s 1.9s both}
+.still .demo .hb,.still .demo .gap3{animation:none}
+@media(max-width:520px){.hb{font-size:11.5px;padding:0 6px}.hh{flex-wrap:wrap;row-gap:2px}.kk{order:3;width:100%}}
+.demo figcaption{font-size:14px;line-height:1.45;color:#fff}
 .still .demo .b,.still .demo .gap{animation:none}
 .steps3{list-style:none;padding:0;margin:-12px 0 44px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px}
 .steps3 li{display:flex;gap:14px;align-items:flex-start;background:var(--card);border-radius:22px;padding:18px}
@@ -400,11 +399,19 @@ function play(name){const c=sctx();if(!c)return;try{({
   whoosh:()=>whoosh(c),
   ding:()=>bell(c,1047,0,.1),
   blip:()=>{tone(c,988,{d:.08,peak:.07});tone(c,1319,{at:.07,d:.12,peak:.06})},
-  open:()=>{tone(c,660,{d:.06,peak:.07});tone(c,990,{at:.05,d:.1,peak:.06})}
+  open:()=>{tone(c,660,{d:.06,peak:.07});tone(c,990,{at:.05,d:.1,peak:.06})},
+  hover:()=>{tone(c,1568,{d:.05,peak:.018});tone(c,2349,{at:.012,d:.04,peak:.008})},
+  hoverCard:()=>{tone(c,1047,{d:.07,peak:.02});tone(c,1568,{at:.015,d:.05,peak:.009})},
+  tap:()=>{tone(c,880,{type:'triangle',d:.04,peak:.06});tone(c,1320,{at:.02,d:.05,peak:.03})}
 })[name]?.()}catch(e){}}
-const SPK_ON='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>';
-const SPK_OFF='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg>';
+const SPK_ON='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><path d="M4 15a2 2 0 0 1 2-2h1v7H6a2 2 0 0 1-2-2zM20 15a2 2 0 0 0-2-2h-1v7h1a2 2 0 0 0 2-2z"/></svg>';
+const SPK_OFF='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15v-3a8 8 0 0 1 13.5-5.8M20 12v3"/><path d="M4 15a2 2 0 0 1 2-2h1v7H6a2 2 0 0 1-2-2zM20 15a2 2 0 0 0-2-2h-1v7h1a2 2 0 0 0 2-2z"/><path d="M3 3l18 18"/></svg>';
 function sndBtn(){const b=$('#snd');if(!b)return;b.innerHTML=SFX.on?SPK_ON:SPK_OFF;b.setAttribute('aria-pressed',String(SFX.on));b.setAttribute('aria-label',SFX.on?'Sound on':'Sound off');b.title=SFX.on?'Sound on':'Sound off'}
+
+let lastHover=null,lastHoverAt=0;
+document.addEventListener('pointerover',e=>{if(e.pointerType!=='mouse'||!SFX.ctx)return;const el=e.target.closest('a,button,.card');if(!el||el===lastHover)return;lastHover=el;const now=performance.now();if(now-lastHoverAt<70)return;lastHoverAt=now;play(el.classList.contains('card')||el.closest('.card')?'hoverCard':'hover')});
+document.addEventListener('pointerout',e=>{if(lastHover&&!lastHover.contains(e.relatedTarget))lastHover=null});
+document.addEventListener('pointerdown',e=>{const el=e.target.closest('a,button');if(!el)return;sctx();const d=el.dataset;if(d.done||d.del||d.savelib||d.replay||d.sort||d.mode||d.view||d.chat||el.id==='snd'||el.id==='go')return;play('tap')});
 
 /* ---------- routing ---------- */
 const findAny=id=>recipes.find(x=>x.id===id)||library.find(x=>x.id===id);
@@ -513,22 +520,18 @@ const thumb=r=>`<span class="thumb" style="background:${DBG[dishType(r)]}" aria-
 const DEMO=[{"id":"s1","title":"Make crumble","minutes":8,"category":"Prep","handsFree":false,"after":[]},{"id":"s2","title":"Chill crumble","minutes":15,"category":"Wait","handsFree":true,"after":["s1"]},{"id":"s3","title":"Tin","minutes":3,"category":"Prep","handsFree":false,"after":[]},{"id":"s4","title":"Base dough","minutes":10,"category":"Prep","handsFree":false,"after":[]},{"id":"s5","title":"Press base","minutes":5,"category":"Assemble","handsFree":false,"after":["s3","s4"]},{"id":"s6","title":"Preheat oven","minutes":15,"category":"Wait","handsFree":true,"after":[]},{"id":"s7","title":"Slice apples","minutes":15,"category":"Prep","handsFree":false,"after":[]},{"id":"s8","title":"Layer","minutes":5,"category":"Assemble","handsFree":false,"after":["s5","s7","s2"]},{"id":"s9","title":"Bake","minutes":45,"category":"Cook","handsFree":true,"after":["s8","s6"]}];
 const IHOW={add:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4M12.5 11v6M9.5 14h6"/></svg>',plan:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M4 12h5M11 12h9M4 17h12"/></svg>',cook:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/></svg>'};
 const CHK='<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>';
-const DEMO2=[{id:'w',title:'Boil the water',minutes:10,category:'Wait',handsFree:true,after:[]},{id:'v',title:'Chop the vegetables',minutes:10,category:'Prep',handsFree:false,after:[]},{id:'p',title:'Cook the pasta',minutes:10,category:'Cook',handsFree:true,after:['w']},{id:'s',title:'Make the sauce',minutes:10,category:'Cook',handsFree:false,after:['v']}];
+const DEMO2=[{id:'w',title:'Boil water',minutes:10,category:'Wait',handsFree:true,after:[]},{id:'v',title:'Chop veggies',minutes:10,category:'Prep',handsFree:false,after:[]},{id:'p',title:'Cook pasta',minutes:10,category:'Cook',handsFree:true,after:['w']},{id:'s',title:'Make sauce',minutes:10,category:'Cook',handsFree:false,after:['v']}];
 function heroDemo(){
-  const p=plan(DEMO2),O=p.original,T=p.total,ppm=7,H=O*ppm;
-  const box=(x,top,d)=>`<i class="cb ${x.handsFree?'p':'a'}" style="top:${top*ppm}px;height:${x.minutes*ppm-6}px;animation-delay:${d}ms"><span>${esc(x.title)}</span><small>${fm(x.minutes)}</small></i>`;
-  let c=0;const colA=DEMO2.map((x,i)=>{const b=box(x,c,250+i*90);c+=x.minutes;return b}).join('');
-  const lanes=[0,1].map(l=>`<div class="cl">${p.items.filter(x=>(x.handsFree?1:0)===l).map(x=>box(x,x.start,1100+x.start*40+(x.handsFree?120:0))).join('')}</div>`).join('');
+  const p=plan(DEMO2),O=p.original,T=p.total,pc=v=>(v/O*100).toFixed(2)+'%';
+  const blk=(x,l,d)=>`<i class="hb ${x.handsFree?'p':'a'}" style="left:${pc(l)};width:${pc(x.minutes)};animation-delay:${d}ms">${esc(x.title)}</i>`;
+  let c=0;const row1=DEMO2.map((x,i)=>{const b=blk(x,c,250+i*90);c+=x.minutes;return b}).join('');
+  const lane=hf=>p.items.filter(x=>!!x.handsFree===hf).map(x=>blk(x,x.start,900+x.start*45+(hf?100:0))).join('');
   return `<figure class="demo up" style="animation-delay:120ms" aria-label="Example: pasta with tomato sauce takes ${fm(O)} step by step and ${fm(T)} with Recipe Flow">
   <div class="dh"><span>Example: pasta with tomato sauce</span><button class="rp" data-replay="1" aria-label="Play the example again">Replay</button></div>
-  <div class="cal">
-   <div class="ch"><strong>The recipe</strong><span>${fm(O)}</span></div>
-   <div class="ch"><strong>With Recipe Flow</strong><span class="lime">${fm(T)}</span></div>
-   <div class="sub"><span>One step after another</span></div><div class="sub"><span><i class="dot a"></i>You</span><span><i class="dot p"></i>Stove</span></div>
-   <div class="col" style="height:${H}px">${colA}</div>
-   <div class="col two" style="height:${H}px">${lanes}<span class="gap2" style="top:${T*ppm}px">${fm(p.saved)} saved</span></div>
-  </div>
-  <figcaption>While the water boils, you chop the vegetables. While the pasta cooks, you make the sauce.</figcaption></figure>`;
+  <div class="hrow"><div class="hh"><strong>The recipe</strong><span>${fm(O)}</span></div><div class="ht">${row1}</div></div>
+  <div class="hrow"><div class="hh"><strong>With Recipe Flow</strong><span class="kk"><i class="dot a"></i>You<i class="dot p"></i>Stove</span><span class="lime">${fm(T)}</span></div>
+   <div class="ht two"><div class="hln">${lane(false)}</div><div class="hln">${lane(true)}</div><span class="gap3" style="left:${pc(T)}">${fm(p.saved)} saved</span></div></div>
+  <figcaption>Chop while the water boils. Make the sauce while the pasta cooks.</figcaption></figure>`;
 }
 function viewHome(){
   const plans=recipes.map(r=>({r,p:plan(r.steps)}));
