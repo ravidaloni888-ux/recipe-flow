@@ -34,6 +34,21 @@ Served as a normal web page (GitHub Pages, or `app/index.html` on any web server
 - recipe analysis and the assistant are switched off, because they need Claude
 - the recipe ideas are loaded from `data/recipe-ideas.json` when the app is served from this repository (for example on GitHub Pages)
 
+## Google login (live version)
+
+The live version can save recipes to a Google account through Firebase (Authentication + Cloud Firestore, no-cost Spark plan).
+
+1. Create a Firebase project and register a web app.
+2. Authentication: enable the Google sign-in provider and add `ravidaloni888-ux.github.io` under Settings > Authorized domains.
+3. Firestore: create a database and publish the rules from `firestore.rules` (each person can only read and write their own recipes).
+4. Put the web app's config into `app/firebase-config.js`:
+
+```js
+window.RF_FIREBASE = { apiKey: "…", authDomain: "…", projectId: "…", appId: "…" };
+```
+
+Without that file the app runs as before and saves in the browser only. Recipes saved in the browser are moved into the account at the first sign-in.
+
 ## Credits
 
 Recipe ideas are based on recipes from [veggie-einhorn.de](https://veggie-einhorn.de/). Steps are rewritten in English; amounts come from the originals. Prices and calories are estimates.

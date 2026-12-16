@@ -11,6 +11,7 @@
 :root{color-scheme:light dark;--bg:light-dark(#F4F1E6,#0F1612);--ink:light-dark(#16241C,#F4F1E6);--mut:light-dark(#56605A,#AEB8B0);--card:light-dark(#fff,#18211C);--soft:light-dark(#E6E2D3,#223029);--line:light-dark(#D3CEBD,#33433A);--dark:light-dark(#1E4632,#183528);--lime:#C8F169;--org:#F25C2E;--hd:'Space Grotesk',system-ui,sans-serif}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:var(--hd);letter-spacing:-.03em;line-height:1.05;margin:0}
 button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}
@@ -34,13 +35,17 @@ a{color:inherit}:focus-visible{outline:3px solid var(--org);outline-offset:2px}
 .pill.lime{background:var(--lime);color:#16241C;border-color:var(--lime)}
 claude-share{--claude-height:38px;--claude-radius:999px}
 .top .snd{width:38px;padding:0;justify-content:center}
-@media(max-width:480px){#navHome{display:none}#navAdd .lbl{display:none}.top #navAdd{width:38px;padding:0;justify-content:center}}.snd[aria-pressed=false]{opacity:.6}
+.top .gbtn{background:var(--card);border-color:var(--line)}.top .uav{width:38px;padding:0;justify-content:center;overflow:hidden;background:var(--dark);color:#fff;font:700 15px var(--hd);border:0}.top .uav img{width:100%;height:100%;object-fit:cover}.top .uav.warn{width:auto;padding:0 12px;background:var(--org);color:#16241C;font:600 13px Inter,sans-serif}
+.banner .bb{margin-left:10px;height:34px;padding:0 14px;font-size:13px;vertical-align:middle}
+@media(max-width:480px){#navHome{display:none}#navAdd .lbl{display:none}#gin .lbl{display:none}.top #gin{width:38px;padding:0;justify-content:center}.top #navAdd{width:38px;padding:0;justify-content:center}}.snd[aria-pressed=false]{opacity:.6}
 </style>
 <header class="top"><div>
 <a class="logo" href="#" aria-label="Recipe Flow, back to collection"><span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#16241C" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h7a4 4 0 0 1 4 4 4 4 0 0 0 4 4h1"/><path d="M4 18h7a4 4 0 0 0 4-4"/></svg></span>recipe flow</a>
 <nav class="nav" aria-label="Main navigation">
 <a class="pill" id="navHome" href="#">Recipes</a>
 <a class="pill lime" id="navAdd" href="#new" aria-label="Add recipe"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span class="lbl">Add recipe</span></a>
+<button class="pill gbtn" id="gin" hidden><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.4h6.5a5.6 5.6 0 0 1-2.4 3.6v3h3.9c2.3-2.1 3.5-5.2 3.5-8.7z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-2.9l-3.9-3c-1.1.7-2.5 1.2-4.1 1.2-3.1 0-5.8-2.1-6.7-5H1.3v3.1A12 12 0 0 0 12 24z"/><path fill="#FBBC05" d="M5.3 14.3a7.2 7.2 0 0 1 0-4.6V6.6h-4a12 12 0 0 0 0 10.8z"/><path fill="#EA4335" d="M12 4.8c1.8 0 3.3.6 4.6 1.8l3.4-3.4A12 12 0 0 0 1.3 6.6l4 3.1c.9-2.9 3.6-4.9 6.7-4.9z"/></svg><span class="lbl">Sign in</span></button>
+<button class="pill uav" id="uav" hidden aria-label="Signed in, tap to sign out"></button>
 <button class="pill snd" id="snd" aria-pressed="true" aria-label="Sound on" title="Sound on"></button>
 <claude-share></claude-share>
 </nav>
@@ -189,6 +194,10 @@ textarea.box{min-height:220px;resize:vertical;line-height:1.5}
 .fb b{display:block;font-weight:700}.fb.par2{box-shadow:inset 0 0 0 2px var(--org)}
 button.fb{border:0;text-align:left;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;font:inherit;font-size:13px;line-height:1.25;cursor:pointer;transition:opacity .3s,box-shadow .3s,filter .3s}
 button.fb:hover{filter:brightness(.97)}
+.fb b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.fb small{font-size:12px;opacity:.8}
+.fb.sm{flex-direction:row;align-items:center;padding:0 26px 0 8px}.fb.sm b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12px;line-height:1.05;padding-right:0}
+.fb.sm .fk{top:50%;transform:translateY(-50%);width:16px;height:16px}.fb.sm .fn{top:50%;transform:translateY(-50%)}
+.fb.xs{padding:0}.fb.xs b,.fb.xs small,.fb.xs .fk,.fb.xs .fn{display:none}
 .fb.done{opacity:.5}.fb.done b{text-decoration:line-through}
 .fb.cur{box-shadow:0 0 0 3px var(--ink);z-index:2}.fb.cur.par2{box-shadow:0 0 0 3px var(--ink),inset 0 0 0 2px var(--org)}
 .fb .fk{position:absolute;top:5px;right:6px;width:20px;height:20px;border-radius:50%;background:var(--lime);display:grid;place-items:center}.fb .fk svg{width:13px;height:13px}.fb .fk svg.pop{animation:pop .4s cubic-bezier(.2,.8,.2,1) both}
@@ -372,9 +381,10 @@ async function initStore(){
       upd:async(id,d)=>{recipes=recipes.map(x=>x.id===id?{...x,...d}:x);local.put(recipes);render()}};
     recipes=local.all().map(legacy);loaded=true;
     fetch('../data/recipe-ideas.json').then(r=>r.ok?r.json():[]).then(L=>{if(Array.isArray(L)&&L.length){library=L.map(legacy).sort((x,y)=>(x.order||0)-(y.order||0));render()}}).catch(()=>{});banner('Your recipes are only saved in this browser.');render();
+    if(typeof window.claude==='undefined')initFirebase();
   }
 }
-function banner(t){const b=$('#banner');if(b){b.textContent=t;b.classList.add('show')}S.bannerText=t}
+function banner(t){S.bannerText=t;const b=$('#banner');if(b){b.textContent=t;b.classList.add('show')}}
 
 async function initAI(){
   try{sample=await claude.use('sample');limits=sample?await sample.limits():{}}catch(e){sample=null}
@@ -386,10 +396,15 @@ async function initAI(){
 const SND_KEY='recipeflow-sound';
 const SFX={ctx:null,out:null,on:(()=>{try{return localStorage.getItem(SND_KEY)!=='0'}catch(e){return true}})()};
 function sctx(){if(!SFX.on)return null;try{if(!SFX.ctx){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;SFX.ctx=new C();SFX.out=SFX.ctx.createGain();SFX.out.gain.value=.7;SFX.out.connect(SFX.ctx.destination)}if(SFX.ctx.state==='suspended')SFX.ctx.resume();return SFX.ctx}catch(e){return null}}
-function tone(c,f,{type='sine',at=0,a=.005,d=.18,peak=.15,to=null}={}){const t=c.currentTime+at,o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+a+d);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(peak,t+a);g.gain.exponentialRampToValueAtTime(.0001,t+a+d);o.connect(g);g.connect(SFX.out);o.start(t);o.stop(t+a+d+.05)}
+function tone(c,f,{type='sine',at=0,a=.005,d=.18,peak=.15,to=null}={}){const t=c.currentTime+at,o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+a+d);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(peak,t+a);g.gain.exponentialRampToValueAtTime(.0001,t+a+d);o.connect(g);g.connect(SFX.bus||SFX.out);o.start(t);o.stop(t+a+d+.05)}
 function bell(c,f,at=0,peak=.12){tone(c,f,{at,d:.9,peak});tone(c,f*2.01,{at,d:.5,peak:peak*.35});tone(c,f*3.02,{at,d:.25,peak:peak*.12})}
-function whoosh(c){const n=c.sampleRate*.7,b=c.createBuffer(1,n,c.sampleRate),ch=b.getChannelData(0);for(let i=0;i<n;i++)ch[i]=Math.random()*2-1;const src=c.createBufferSource(),fl=c.createBiquadFilter(),g=c.createGain(),t=c.currentTime;src.buffer=b;fl.type='bandpass';fl.Q.value=1.2;fl.frequency.setValueAtTime(300,t);fl.frequency.exponentialRampToValueAtTime(2600,t+.55);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.07,t+.2);g.gain.exponentialRampToValueAtTime(.0001,t+.65);src.connect(fl);fl.connect(g);g.connect(SFX.out);src.start(t);src.stop(t+.7)}
-function play(name){const c=sctx();if(!c)return;try{({
+function whoosh(c){const n=c.sampleRate*.7,b=c.createBuffer(1,n,c.sampleRate),ch=b.getChannelData(0);for(let i=0;i<n;i++)ch[i]=Math.random()*2-1;const src=c.createBufferSource(),fl=c.createBiquadFilter(),g=c.createGain(),t=c.currentTime;src.buffer=b;fl.type='bandpass';fl.Q.value=1.2;fl.frequency.setValueAtTime(300,t);fl.frequency.exponentialRampToValueAtTime(2600,t+.55);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.07,t+.2);g.gain.exponentialRampToValueAtTime(.0001,t+.65);src.connect(fl);fl.connect(g);g.connect(SFX.bus||SFX.out);src.start(t);src.stop(t+.7)}
+const PRI={hover:0,hoverCard:0,tick:1,tap:1,check:2,uncheck:2,open:2,blip:2,remove:2,save:3,ding:3,whoosh:3,finish:4};
+const DUR={hover:.07,hoverCard:.09,tick:.04,tap:.08,check:.22,uncheck:.16,open:.17,blip:.2,remove:.26,save:1,ding:.9,whoosh:.7,finish:1.4};
+function play(name){const c=sctx();if(!c)return;const now=c.currentTime,pr=PRI[name]??1,cur=SFX.cur;
+  if(cur&&now<cur.until){if(pr===0||pr<cur.pr)return;try{cur.bus.gain.setTargetAtTime(0,now,.012);const old=cur.bus;setTimeout(()=>{try{old.disconnect()}catch(e){}},300)}catch(e){}}
+  const bus=c.createGain();bus.connect(SFX.out);SFX.bus=bus;SFX.cur={bus,pr,until:now+(DUR[name]||.3)};
+  try{({
   check:()=>{tone(c,1320,{type:'triangle',d:.05,peak:.12});tone(c,1760,{at:.045,d:.16,peak:.1})},
   uncheck:()=>tone(c,700,{type:'triangle',to:420,d:.14,peak:.09}),
   tick:()=>tone(c,2200,{type:'square',d:.018,peak:.025}),
@@ -411,7 +426,40 @@ function sndBtn(){const b=$('#snd');if(!b)return;b.innerHTML=SFX.on?SPK_ON:SPK_O
 let lastHover=null,lastHoverAt=0;
 document.addEventListener('pointerover',e=>{if(e.pointerType!=='mouse'||!SFX.ctx)return;const el=e.target.closest('a,button,.card');if(!el||el===lastHover)return;lastHover=el;const now=performance.now();if(now-lastHoverAt<70)return;lastHoverAt=now;play(el.classList.contains('card')||el.closest('.card')?'hoverCard':'hover')});
 document.addEventListener('pointerout',e=>{if(lastHover&&!lastHover.contains(e.relatedTarget))lastHover=null});
-document.addEventListener('pointerdown',e=>{const el=e.target.closest('a,button');if(!el)return;sctx();const d=el.dataset;if(d.done||d.del||d.savelib||d.replay||d.sort||d.mode||d.view||d.chat||el.id==='snd'||el.id==='go')return;play('tap')});
+document.addEventListener('pointerdown',e=>{const el=e.target.closest('a,button');if(!el)return;sctx();const d=el.dataset;if(d.done||d.del||d.savelib||d.replay||d.sort||d.mode||d.view||d.chat||d.gsign||el.id==='snd'||el.id==='go'||el.id==='gin')return;play('tap')});
+
+
+/* ---------- Google login (live version, Firebase) ---------- */
+const FB={ready:false,user:null,unsub:null,auth:null,fs:null};
+const loadJS=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(new Error('load '+src));document.head.appendChild(s)});
+const localStore=()=>({kind:'local',save:async r=>{recipes=[r,...recipes.filter(x=>x.id!==r.id)];local.put(recipes);render()},
+  del:async id=>{recipes=recipes.filter(x=>x.id!==id);local.put(recipes);render()},
+  upd:async(id,d)=>{recipes=recipes.map(x=>x.id===id?{...x,...d}:x);local.put(recipes);render()}});
+async function initFirebase(){
+  try{await loadJS('firebase-config.js')}catch(e){return}
+  const cfg=window.RF_FIREBASE;if(!cfg||!cfg.apiKey)return;
+  try{const v='10.12.2',b='https://www.gstatic.com/firebasejs/'+v+'/';
+    await loadJS(b+'firebase-app-compat.js');await loadJS(b+'firebase-auth-compat.js');await loadJS(b+'firebase-firestore-compat.js');
+    firebase.initializeApp(cfg);FB.auth=firebase.auth();FB.fs=firebase.firestore();try{FB.fs.settings({ignoreUndefinedProperties:true,merge:true})}catch(e){}
+  }catch(e){return}
+  FB.ready=true;authUI();render();
+  FB.auth.onAuthStateChanged(async u=>{
+    if(FB.unsub){FB.unsub();FB.unsub=null}
+    FB.user=u;authUI();
+    if(!u){store=localStore();recipes=local.all().map(legacy);S.bannerText='Your recipes are only saved in this browser.';render();return}
+    const col=FB.fs.collection('users').doc(u.uid).collection('recipes');
+    const mine=local.all();
+    if(mine.length){try{const bt=FB.fs.batch();mine.slice(0,400).forEach(r=>bt.set(col.doc(r.id),JSON.parse(JSON.stringify(r))));await bt.commit();local.put([])}catch(e){}}
+    store={kind:'fb',save:async r=>{recipes=[r,...recipes.filter(x=>x.id!==r.id)];render();await col.doc(r.id).set(JSON.parse(JSON.stringify(r)))},del:id=>col.doc(id).delete(),upd:(id,d)=>col.doc(id).update(d)};
+    S.bannerText='';
+    FB.unsub=col.onSnapshot(snap=>{recipes=snap.docs.map(d=>legacy({...d.data(),id:d.id}));render()},e=>{banner("Your recipes can't be loaded right now.");render()});
+  });
+}
+function authUI(){const gin=$('#gin'),uav=$('#uav');if(!gin||!uav)return;
+  gin.hidden=!(FB.ready&&!FB.user);uav.hidden=!FB.user;uav.classList.remove('warn');
+  if(FB.user){const n=FB.user.displayName||FB.user.email||'?';uav.title=n+' · tap to sign out';uav.setAttribute('aria-label','Signed in as '+n+', tap to sign out');
+    if(FB.user.photoURL&&/^https:\/\//.test(FB.user.photoURL)){uav.innerHTML='';const im=document.createElement('img');im.alt='';im.referrerPolicy='no-referrer';im.src=FB.user.photoURL;uav.appendChild(im)}else uav.textContent=n.trim()[0].toUpperCase()}}
+async function gSignIn(){if(!FB.ready)return;try{await FB.auth.signInWithPopup(new firebase.auth.GoogleAuthProvider());play('save')}catch(e){if(e&&e.code!=='auth/popup-closed-by-user'&&e.code!=='auth/cancelled-popup-request'){banner(e.code==='auth/popup-blocked'?'Your browser blocked the sign-in window. Allow pop-ups for this site and try again.':"Sign-in didn't work. Please try again.");render()}}}
 
 /* ---------- routing ---------- */
 const findAny=id=>recipes.find(x=>x.id===id)||library.find(x=>x.id===id);
@@ -450,7 +498,7 @@ function render(){
   const r=route(),app=$('#app');
   $('#navHome').classList.toggle('on',r.v==='home');
   const showBanner=S.bannerText&&!(r.v==='home'&&!recipes.length);
-  let html=`<div class="banner${showBanner?' show':''}" id="banner">${esc(S.bannerText||'')}</div>`;
+  let html=`<div class="banner${showBanner?' show':''}" id="banner">${esc(S.bannerText||'')}${FB.ready&&!FB.user?`<button class="pill lime bb" data-gsign="1">Sign in with Google</button>`:''}</div>`;
   if(r.v==='add')html+=viewAdd();
   else if(r.v==='r'){const rec=recipes.find(x=>x.id===r.id);html+=rec?viewRecipe(rec):(loaded?`<div class="empty up"><h2>Recipe not found</h2><a class="pill" href="#">Back to collection</a></div>`:'<p class="note">Loading …</p>')}
   else if(r.v==='l'){const rec=library.find(x=>x.id===r.id);html+=rec?viewRecipe(rec,true):'<p class="note">Loading …</p>'}
@@ -678,14 +726,14 @@ function viewRecipe(r,lib){
 
 function flowView(p,done=new Set(),cur=null){
   const minStep=Math.max(1,Math.min(...p.items.map(x=>x.minutes)));
-  const ppm=Math.min(14,Math.max(4,40/minStep)),H=Math.ceil(p.total*ppm);
+  const ppm=Math.min(16,Math.max(6,26/minStep)),H=Math.ceil(p.total*ppm);
   const stepM=p.total>240?60:p.total>120?30:p.total>60?15:10;
   const marks=[];for(let m=0;m<=p.total;m+=stepM)marks.push(m);
   const axis=marks.map(m=>`<span style="top:${m*ppm}px">${m}</span>`).join('');
   const gl=marks.map(m=>`<i class="grid-l" style="top:${m*ppm}px"></i>`).join('');
   const lanes=[...Array(p.lanes)].map((_,l)=>{const it=p.items.filter(x=>x.lane===l);
-    const boxes=it.map(s=>{const o=p.items.some(x=>x!==s&&x.start<s.end&&s.start<x.end),d=done.has(s.id),c=cur&&cur.id===s.id;
-      return `<button class="fb${o&&l>0?' par2':''}${d?' done':''}${c?' cur':''}" data-done="${s.id}" aria-pressed="${d}" aria-label="${esc(s.title)}, ${fm(s.minutes)}, ${d?'done, tap to mark as open':'tap to check off'}" title="${esc(s.title)}, ${fm(s.minutes)}" style="top:${s.start*ppm+1}px;height:${Math.max(18,s.minutes*ppm-2)}px;background:${CATS[s.category]};animation-delay:${Math.round(150+s.start*18)}ms">${d?`<span class="fk">${s.id===S.just?ICON.check.replace('<svg','<svg class="pop"'):ICON.check}</span>`:c?'<span class="fn" aria-hidden="true"></span>':''}<b>${esc(s.title)}</b>${s.minutes*ppm>=40?fm(s.minutes):''}</button>`}).join('');
+    const boxes=it.map(s=>{const o=p.items.some(x=>x!==s&&x.start<s.end&&s.start<x.end),d=done.has(s.id),c=cur&&cur.id===s.id,bh=Math.max(4,s.minutes*ppm-2),sz=bh<12?' xs':bh<36?' sm':'';
+      return `<button class="fb${sz}${o&&l>0?' par2':''}${d?' done':''}${c?' cur':''}" data-done="${s.id}" aria-pressed="${d}" aria-label="${esc(s.title)}, ${fm(s.minutes)}, ${d?'done, tap to mark as open':'tap to check off'}" title="${esc(s.title)}, ${fm(s.minutes)}" style="top:${s.start*ppm+1}px;height:${bh}px;background:${CATS[s.category]};animation-delay:${Math.round(150+s.start*18)}ms">${d?`<span class="fk">${s.id===S.just?ICON.check.replace('<svg','<svg class="pop"'):ICON.check}</span>`:c?'<span class="fn" aria-hidden="true"></span>':''}<b>${esc(s.title)}</b>${bh>=50?`<small>${fm(s.minutes)}</small>`:''}</button>`}).join('');
     return `<div><div class="lh"${l>0?' style="color:var(--org)"':''}>${l===0?'Your hands':p.lanes>2?'Runs by itself '+l:'Runs by itself'}</div><div class="lane${l>0?' b':''}" style="height:${H}px">${gl}${boxes}</div></div>`}).join('');
   const leg=Object.entries(CATS).map(([k,v])=>`<span style="background:${v}">${k}</span>`).join('');
   return `<div class="flow up"><div class="fl"><div class="axis" style="height:${H+28}px"><div style="position:relative;top:28px">${axis}</div></div>
@@ -734,13 +782,15 @@ async function send(q){
 /* ---------- events ---------- */
 document.addEventListener('click',async e=>{
   const t=e.target.closest('button,[data-chat]');if(!t)return;
+  if(t.id==='gin'||t.dataset.gsign){gSignIn();return}
+  if(t.id==='uav'){if(!t.classList.contains('warn')){t.classList.add('warn');t.textContent='Sign out?';setTimeout(()=>{if(t.classList.contains('warn'))authUI()},4000)}else{FB.auth.signOut()}return}
   if(t.id==='snd'){SFX.on=!SFX.on;try{localStorage.setItem(SND_KEY,SFX.on?'1':'0')}catch(err){}sndBtn();if(SFX.on)play('tick');return}
   if(t.dataset.sort){S.sort=t.dataset.sort;play('tick');render()}
   else if(t.dataset.mode){S.mode=t.dataset.mode;S.err='';play('tick');render()}
   else if(t.dataset.view){S.view=t.dataset.view;play('tick');render()}
   else if(t.id==='ex'){S.text=EXAMPLE;render();$('#txt').focus()}
   else if(t.id==='go'){sctx();analyze()}
-  else if(t.dataset.replay){const d=document.querySelector('.demo');if(d){$('#app').classList.remove('still');d.outerHTML=heroDemo();play('whoosh');setTimeout(()=>play('ding'),2150)}}
+  else if(t.dataset.replay){const d=document.querySelector('.demo');if(d){$('#app').classList.remove('still');d.outerHTML=heroDemo();play('whoosh');clearTimeout(SFX.t);SFX.t=setTimeout(()=>play('ding'),2150)}}
   else if(t.dataset.del){const id=t.dataset.del;if(S.confirm!==id){S.confirm=id;render();setTimeout(()=>{if(S.confirm===id){S.confirm=null;render()}},4000);return}
     S.confirm=null;play('remove');try{await store.del(id);if(t.dataset.back)location.hash=''}catch(err){banner("Couldn't delete.");render()}}
   else if(t.dataset.done&&route().v==='l'){const id=route().id,d=new Set(S.libDone[id]||[]);const lr=library.find(x=>x.id===id),was=d.has(t.dataset.done);was?d.delete(t.dataset.done):d.add(t.dataset.done);play(was?'uncheck':lr&&d.size===lr.steps.length?'finish':'check');S.libDone[id]=[...d];S.just=t.dataset.done;setTimeout(()=>{S.just=null},600);render()}
