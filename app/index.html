@@ -790,7 +790,7 @@ function viewRecipe(r,lib){
 <div class="kwrap"><div class="kpis up" style="animation-delay:60ms"><div class="save"><div class="hd"><span>Time you save</span><span class="gain">${p.saved?fm(p.saved)+' saved':'Already optimal'}</span></div>
   <div class="bar"><span style="color:#B9CDBF">Original, step by step</span><div class="track"><i style="width:100%;background:#4B7360;animation-delay:.2s"></i></div><span style="color:#B9CDBF">${fm(p.original)}</span></div>
   <div class="bar"><strong>With Recipe Flow</strong><div class="track"><i style="width:${pct}%;background:var(--lime);animation-delay:.5s"></i></div><strong style="color:var(--lime)">${fm(p.total)}</strong></div></div>${kcalCard(r)}<div class="kcost"><b>${eur(cost/r.servings)}</b>per ${per(r)}, estimated<span class="kmeta">${r.servings} ${esc(r.unit)} · <span style="text-transform:capitalize">${esc(r.difficulty)}</span></span></div></div></div>
-  ${tabs}${body}</div>
+  <div id="vbody">${tabs}${body}</div></div>
   <aside class="side">
   <section class="panel up" style="animation-delay:180ms"><div class="ph"><h2>Ingredients</h2><span class="note">for ${r.servings} ${esc(r.unit)}</span></div>
   <table class="zt"><thead><tr><th scope="col" style="width:50%">Ingredient</th><th scope="col" style="width:25%">Amount</th><th scope="col" style="width:25%">Est. cost</th></tr></thead><tbody>${ing}</tbody>
@@ -870,7 +870,12 @@ document.addEventListener('click',async e=>{
   if(t.dataset.sort){S.sort=t.dataset.sort;play('tick');render()}
   else if(t.dataset.retake){if(S.fileUrl)URL.revokeObjectURL(S.fileUrl);S.file=null;S.fileUrl='';play('tick');render()}
   else if(t.dataset.mode){S.mode=t.dataset.mode;S.err='';play('tick');render()}
-  else if(t.dataset.view){S.view=t.dataset.view;play('tick');render()}
+  else if(t.dataset.view){if(S.view===t.dataset.view)return;S.view=t.dataset.view;play('tick');
+    /* swap only the step list / flow chart, not the whole page */
+    const vb=$('#vbody'),ro=route(),rec=ro.v==='r'?recipes.find(x=>x.id===ro.id):ro.v==='l'?library.find(x=>x.id===ro.id):null;
+    if(vb&&rec){const tp=document.createElement('template');tp.innerHTML=viewRecipe(rec,ro.v==='l');const nb=tp.content.querySelector('#vbody');
+      if(nb){vb.replaceWith(nb);lastKey=location.hash+'|'+S.view+'|'+loaded;const f=nb.querySelector(`[data-view="${S.view}"]`);if(f)f.focus({preventScroll:true});return}}
+    render()}
   else if(t.id==='ex'){S.text=EXAMPLE;render();$('#txt').focus()}
   else if(t.id==='go'){sctx();analyze()}
   else if(t.dataset.replay){const d=document.querySelector('.demo');if(d){$('#app').classList.remove('still');d.outerHTML=heroDemo();play('whoosh');clearTimeout(SFX.t);SFX.t=setTimeout(()=>play('ding'),2150)}}
@@ -899,7 +904,7 @@ document.addEventListener('dragover',e=>{const d=e.target.closest&&e.target.clos
 document.addEventListener('dragleave',e=>{const d=e.target.closest&&e.target.closest('#drop');if(d)d.classList.remove('over')});
 document.addEventListener('drop',e=>{const d=e.target.closest&&e.target.closest('#drop');if(d){e.preventDefault();const f=e.dataTransfer.files[0];if(f&&f.type.startsWith('image/')){if(S.fileUrl)URL.revokeObjectURL(S.fileUrl);S.file=f;S.fileUrl=URL.createObjectURL(f);S.err='';render()}}});
 
-const BUILD='20261217091052';
+const BUILD='20261217091340';
 /* live version: reload once when a newer build is online (GitHub Pages lets browsers cache pages for 10 minutes) */
 if(typeof window.claude==='undefined'&&BUILD!=='dev'){fetch(location.pathname,{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/BUILD\x3d'(\w+)'/);
   if(m&&m[1]!==BUILD){let seen='';try{seen=sessionStorage.getItem('rf-build')}catch(e){}if(seen!==m[1]){try{sessionStorage.setItem('rf-build',m[1])}catch(e){}location.reload()}}}).catch(()=>{})}
