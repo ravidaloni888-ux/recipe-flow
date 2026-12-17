@@ -193,6 +193,7 @@ textarea.box{min-height:220px;resize:vertical;line-height:1.5}
 .par{display:flex;gap:8px;align-items:center;margin-top:8px;font-size:13px;font-weight:500}
 .par i{width:20px;height:20px;flex:none;border-radius:6px;background:var(--org);display:grid;place-items:center}
 /* flow */
+.prog .bump{display:inline-block;animation:lbump .6s cubic-bezier(.2,.8,.2,1);font-weight:700;color:var(--ink)}@keyframes lbump{0%{transform:scale(1)}35%{transform:scale(1.18)}100%{transform:scale(1)}}
 .flow{background:var(--card);border-radius:24px;padding:18px 14px 18px 8px;overflow-x:auto}
 .fg{display:grid;column-gap:8px;position:relative}
 .lh{grid-row:1;font-size:12px;font-weight:700;text-align:center;padding-bottom:10px}
@@ -447,8 +448,8 @@ function play(name){const c=sctx();if(!c)return;const now=c.currentTime,pr=PRI[n
   hoverCard:()=>{tone(c,1047,{d:.07,peak:.02});tone(c,1568,{at:.015,d:.05,peak:.009})},
   tap:()=>{tone(c,880,{type:'triangle',d:.04,peak:.06});tone(c,1320,{at:.02,d:.05,peak:.03})}
 })[name]?.()}catch(e){}}
-const SPK_ON='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3M9 21h6"/></svg>';
-const SPK_OFF='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 9.5V6a3 3 0 0 0-5.8-1.1M9 9v2a3 3 0 0 0 5 2.2"/><path d="M5 11a7 7 0 0 0 11.4 5.4M19 11a7 7 0 0 1-.6 2.8"/><path d="M12 18v3M9 21h6"/><path d="M3 3l18 18"/></svg>';
+const SPK_ON='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.2L12 5.5v13l-4.8-4H4z" fill="currentColor" fill-opacity=".18"/><path d="M15.5 9a4 4 0 0 1 0 6"/><path d="M18.3 6.3a8 8 0 0 1 0 11.4"/></svg>';
+const SPK_OFF='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.2L12 5.5v13l-4.8-4H4z" fill="currentColor" fill-opacity=".18"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg>';
 function sndBtn(){const b=$('#snd');if(!b)return;b.innerHTML=SFX.on?SPK_ON:SPK_OFF;b.setAttribute('aria-pressed',String(SFX.on));b.setAttribute('aria-label',SFX.on?'Sound on':'Sound off');b.title=SFX.on?'Sound on':'Sound off'}
 
 let lastHover=null,lastHoverAt=0;
@@ -765,7 +766,9 @@ async function pdfText(f){
 function viewRecipe(r,lib){
   if(!lib){const r0=r;setTimeout(()=>fillNut(r0),0);r=withNut(r)}
   const p=plan(r.steps),done=new Set(lib?(S.libDone[r.id]||[]):(r.done||[])),cur=p.items.find(x=>!done.has(x.id));
-  const left=cur?p.total-Math.min(...p.items.filter(x=>!done.has(x.id)).map(x=>x.start)):0;
+  /* time left: re-plan only the steps that are still open, so every check-off updates the estimate */
+  const openSteps=(r.steps||[]).filter(x=>!done.has(x.id)).map(x=>({...x,after:(x.after||[]).filter(a=>!done.has(a))}));
+  const left=cur&&openSteps.length?Math.max(1,plan(openSteps).total):0;
   const cost=(r.ingredients||[]).reduce((a,i)=>a+i.cost,0),pct=p.original?Math.round(p.total/p.original*100):100;
   const tabs=`<div class="views" role="tablist" aria-label="View"><button role="tab" data-view="flow" aria-selected="${S.view==='flow'}">Flow chart</button><button role="tab" data-view="list" aria-selected="${S.view==='list'}">Step list</button></div>`;
   const steps=p.items.map((s,i)=>{const d=done.has(s.id),c=cur&&cur.id===s.id;
@@ -773,7 +776,8 @@ function viewRecipe(r,lib){
     <div style="flex:1">${c?'<div class="now"><i aria-hidden="true"></i>Up now</div>':''}<h3>${esc(s.title)}</h3>${s.detail?`<p>${esc(s.detail)}</p>`:''}
     <div class="chips"><span>${fm(s.minutes)}</span><span class="c" style="background:${CATS[s.category]}">${esc(s.category)}</span><span>from minute ${s.start}</span></div>
     ${s.hint?`<div class="par"><i aria-hidden="true">${ICON.par}</i><span>${esc(s.hint)}</span></div>`:''}</div></li>`}).join('');
-  const prog=`<div class="prog"><div><strong>${done.size} of ${p.items.length} done</strong><span class="note">${cur?'about '+fm(left)+' left':'Done!'}</span></div><div class="tr"><i style="width:${Math.round(done.size/p.items.length*100)}%"></i></div></div>`;
+  const prog=`<div class="prog"><div><strong>${done.size} of ${p.items.length} done</strong><span class="note${S.lastLeft&&S.lastLeft.id===r.id&&S.lastLeft.v!==left?' bump':''}">${cur?'about '+fm(left)+' left':'Done!'}</span></div><div class="tr"><i style="width:${Math.round(done.size/p.items.length*100)}%"></i></div></div>`;
+  S.lastLeft={id:r.id,v:left};
   const body=S.view==='flow'?prog+flowView(p,done,cur):prog+`<ol class="steps">${steps}</ol>`;
   const ing=(r.ingredients||[]).map(i=>`<tr><th scope="row">${esc(i.name)}</th><td>${esc(i.amount)}</td><td>${eur(i.cost)}</td></tr>`).join('');
   return `<a class="back" href="#">${ICON.backA}All recipes</a>
@@ -898,7 +902,7 @@ document.addEventListener('dragover',e=>{const d=e.target.closest&&e.target.clos
 document.addEventListener('dragleave',e=>{const d=e.target.closest&&e.target.closest('#drop');if(d)d.classList.remove('over')});
 document.addEventListener('drop',e=>{const d=e.target.closest&&e.target.closest('#drop');if(d){e.preventDefault();const f=e.dataTransfer.files[0];if(f&&f.type.startsWith('image/')){if(S.fileUrl)URL.revokeObjectURL(S.fileUrl);S.file=f;S.fileUrl=URL.createObjectURL(f);S.err='';render()}}});
 
-const BUILD='20261217131212';
+const BUILD='20261217132148';
 /* live version: reload once when a newer build is online (GitHub Pages lets browsers cache pages for 10 minutes) */
 if(typeof window.claude==='undefined'&&BUILD!=='dev'){fetch(location.pathname,{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/BUILD\x3d'(\w+)'/);
   if(m&&m[1]!==BUILD){let seen='';try{seen=sessionStorage.getItem('rf-build')}catch(e){}if(seen!==m[1]){try{sessionStorage.setItem('rf-build',m[1])}catch(e){}location.reload()}}}).catch(()=>{})}
