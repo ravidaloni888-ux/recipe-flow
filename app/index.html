@@ -770,15 +770,10 @@ function viewRecipe(r,lib){
   const openSteps=(r.steps||[]).filter(x=>!done.has(x.id)).map(x=>({...x,after:(x.after||[]).filter(a=>!done.has(a))}));
   const left=cur&&openSteps.length?Math.max(1,plan(openSteps).total):0;
   const cost=(r.ingredients||[]).reduce((a,i)=>a+i.cost,0),pct=p.original?Math.round(p.total/p.original*100):100;
-  const tabs=`<div class="views" role="tablist" aria-label="View"><button role="tab" data-view="flow" aria-selected="${S.view==='flow'}">Flow chart</button><button role="tab" data-view="list" aria-selected="${S.view==='list'}">Step list</button></div>`;
-  const steps=p.items.map((s,i)=>{const d=done.has(s.id),c=cur&&cur.id===s.id;
-    return `<li class="step up${d?' done':''}${c?' cur':''}" style="animation-delay:${200+i*50}ms"><button class="chk" data-done="${s.id}" aria-pressed="${d}" aria-label="${esc(s.title)} ${d?'mark as open':'check off'}">${d?(s.id===S.just?ICON.check.replace('<svg','<svg class="pop"'):ICON.check):i+1}</button>
-    <div style="flex:1">${c?'<div class="now"><i aria-hidden="true"></i>Up now</div>':''}<h3>${esc(s.title)}</h3>${s.detail?`<p>${esc(s.detail)}</p>`:''}
-    <div class="chips"><span>${fm(s.minutes)}</span><span class="c" style="background:${CATS[s.category]}">${esc(s.category)}</span><span>from minute ${s.start}</span></div>
-    ${s.hint?`<div class="par"><i aria-hidden="true">${ICON.par}</i><span>${esc(s.hint)}</span></div>`:''}</div></li>`}).join('');
+  const tabs='';
   const prog=`<div class="prog"><div><strong>${done.size} of ${p.items.length} done</strong><span class="note${S.lastLeft&&S.lastLeft.id===r.id&&S.lastLeft.v!==left?' bump':''}">${cur?'about '+fm(left)+' left':'Done!'}</span></div><div class="tr"><i style="width:${Math.round(done.size/p.items.length*100)}%"></i></div></div>`;
   S.lastLeft={id:r.id,v:left};
-  const body=S.view==='flow'?prog+flowView(p,done,cur):prog+`<ol class="steps">${steps}</ol>`;
+  const body=prog+flowView(p,done,cur);
   const ing=(r.ingredients||[]).map(i=>`<tr><th scope="row">${esc(i.name)}</th><td>${esc(i.amount)}</td><td>${eur(i.cost)}</td></tr>`).join('');
   return `<a class="back" href="#">${ICON.backA}All recipes</a>
   <div class="rhead up"><div>${(lib?[r.category]:[]).concat(r.tags||[]).filter((t,i,a)=>t&&a.indexOf(t)===i).length?`<div class="tags">${(lib?[r.category]:[]).concat(r.tags||[]).filter((t,i,a)=>t&&a.indexOf(t)===i).slice(0,3).map(t=>`<span>${esc(t)}</span>`).join('')}</div>`:''}<h1>${esc(r.title)}</h1>
@@ -902,7 +897,7 @@ document.addEventListener('dragover',e=>{const d=e.target.closest&&e.target.clos
 document.addEventListener('dragleave',e=>{const d=e.target.closest&&e.target.closest('#drop');if(d)d.classList.remove('over')});
 document.addEventListener('drop',e=>{const d=e.target.closest&&e.target.closest('#drop');if(d){e.preventDefault();const f=e.dataTransfer.files[0];if(f&&f.type.startsWith('image/')){if(S.fileUrl)URL.revokeObjectURL(S.fileUrl);S.file=f;S.fileUrl=URL.createObjectURL(f);S.err='';render()}}});
 
-const BUILD='20261217132148';
+const BUILD='20261217132512';
 /* live version: reload once when a newer build is online (GitHub Pages lets browsers cache pages for 10 minutes) */
 if(typeof window.claude==='undefined'&&BUILD!=='dev'){fetch(location.pathname,{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/BUILD\x3d'(\w+)'/);
   if(m&&m[1]!==BUILD){let seen='';try{seen=sessionStorage.getItem('rf-build')}catch(e){}if(seen!==m[1]){try{sessionStorage.setItem('rf-build',m[1])}catch(e){}location.reload()}}}).catch(()=>{})}
