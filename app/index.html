@@ -162,10 +162,13 @@ textarea.box{min-height:220px;resize:vertical;line-height:1.5}
 .bar{display:grid;grid-template-columns:150px 1fr 52px;align-items:center;gap:12px;font-size:13px}.bar>:last-child{text-align:right;white-space:nowrap}.track{height:8px;border-radius:999px;background:#2C5A43;position:relative;overflow:hidden}
 .track i{position:absolute;inset:0 auto 0 0;border-radius:999px;animation:wipe 1s cubic-bezier(.65,0,.35,1) both}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
-.kpis div{background:var(--card);border-radius:20px;padding:14px 16px;font-size:13px;color:var(--mut)}
+.kpis>div{background:var(--card);border-radius:20px;padding:14px 16px;font-size:13px;color:var(--mut)}
 .card .nl{display:block;margin-top:2px;font-size:12px}
-.kpis{grid-template-columns:repeat(3,1fr)!important}.kpis .kcal{grid-column:1/-1;display:flex;align-items:center;gap:18px}.kpis .kpie,.kpis .ktxt{padding:0;border-radius:50%}.kpis .ktxt{border-radius:0;background:none}
-@media(max-width:520px){.kpis{grid-template-columns:repeat(2,1fr)!important}.bar{grid-template-columns:128px 1fr 44px;gap:8px;font-size:12px}.bar>:first-child{white-space:nowrap}}
+.kwrap{container-type:inline-size}.kpis{grid-template-columns:1fr!important}.kpis .kcal{display:flex;align-items:center;gap:16px}.kpis>.save{background:var(--dark);border-radius:24px;padding:14px 20px;color:#fff;align-content:center}
+.kmeta{display:block;margin-top:8px;font-size:13px;color:var(--ink);font-weight:600}
+@container (min-width:560px){.kpis{grid-template-columns:1.25fr 1fr!important}.kpis>.save{grid-column:1/-1}}
+@container (min-width:740px){.kpis{grid-template-columns:1.35fr 1.15fr .75fr!important}.kpis>.save{grid-column:auto}.kpis .bar{grid-template-columns:1fr auto;row-gap:4px}.kpis .bar .track{grid-column:1/-1;grid-row:2}.kpis .kcal .kleg{flex-direction:column}}.kpis .kpie,.kpis .ktxt{padding:0;border-radius:50%}.kpis .ktxt{border-radius:0;background:none}
+@media(max-width:520px){.bar{grid-template-columns:128px 1fr 44px;gap:8px;font-size:12px}.bar>:first-child{white-space:nowrap}}
 .kpie{flex:none;width:88px;height:88px;border-radius:50%;-webkit-mask:radial-gradient(circle,transparent 46%,#000 47%);mask:radial-gradient(circle,transparent 46%,#000 47%)}
 .kleg{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:2px 14px}.kleg li{display:flex;align-items:center;gap:6px;white-space:nowrap}.kleg li>i{width:9px;height:9px;border-radius:3px}.kleg b{display:inline!important;font:700 13px Inter,sans-serif!important;color:var(--ink)}.kleg span{font-size:12px}
 .kmsg{display:block;margin-top:6px;font-size:12px}
@@ -784,10 +787,9 @@ function viewRecipe(r,lib){
   ${sample?`<button class="pill lime" data-chat="1">${ICON.chat}Ask the assistant</button>`:''}</div></div>
   <div class="lay"><div class="mainc">
   <div class="dish up" style="background:${DBG[dishType(r)]}" role="img" aria-label="Illustration of ${esc(r.title)}"><i class="dot d1"></i><i class="dot d2"></i><i class="dot d3"></i>${dishSVG(r)}<span class="ill">Illustration</span></div>
-  <div class="save up" style="animation-delay:60ms"><div class="hd"><span>Time you save</span><span class="gain">${p.saved?fm(p.saved)+' saved':'Already optimal'}</span></div>
+<div class="kwrap"><div class="kpis up" style="animation-delay:60ms"><div class="save"><div class="hd"><span>Time you save</span><span class="gain">${p.saved?fm(p.saved)+' saved':'Already optimal'}</span></div>
   <div class="bar"><span style="color:#B9CDBF">Original, step by step</span><div class="track"><i style="width:100%;background:#4B7360;animation-delay:.2s"></i></div><span style="color:#B9CDBF">${fm(p.original)}</span></div>
-  <div class="bar"><strong>With Recipe Flow</strong><div class="track"><i style="width:${pct}%;background:var(--lime);animation-delay:.5s"></i></div><strong style="color:var(--lime)">${fm(p.total)}</strong></div></div>
-  <div class="kpis up" style="animation-delay:120ms">${kcalCard(r)}<div><b>${eur(cost/r.servings)}</b>per ${per(r)}, estimated</div><div><b>${r.servings} ${esc(r.unit)}</b>Yield</div><div><b style="text-transform:capitalize">${esc(r.difficulty)}</b>Difficulty</div></div>
+  <div class="bar"><strong>With Recipe Flow</strong><div class="track"><i style="width:${pct}%;background:var(--lime);animation-delay:.5s"></i></div><strong style="color:var(--lime)">${fm(p.total)}</strong></div></div>${kcalCard(r)}<div class="kcost"><b>${eur(cost/r.servings)}</b>per ${per(r)}, estimated<span class="kmeta">${r.servings} ${esc(r.unit)} · <span style="text-transform:capitalize">${esc(r.difficulty)}</span></span></div></div></div>
   ${tabs}${body}</div>
   <aside class="side">
   <section class="panel up" style="animation-delay:180ms"><div class="ph"><h2>Ingredients</h2><span class="note">for ${r.servings} ${esc(r.unit)}</span></div>
@@ -897,7 +899,7 @@ document.addEventListener('dragover',e=>{const d=e.target.closest&&e.target.clos
 document.addEventListener('dragleave',e=>{const d=e.target.closest&&e.target.closest('#drop');if(d)d.classList.remove('over')});
 document.addEventListener('drop',e=>{const d=e.target.closest&&e.target.closest('#drop');if(d){e.preventDefault();const f=e.dataTransfer.files[0];if(f&&f.type.startsWith('image/')){if(S.fileUrl)URL.revokeObjectURL(S.fileUrl);S.file=f;S.fileUrl=URL.createObjectURL(f);S.err='';render()}}});
 
-const BUILD='20261217090408';
+const BUILD='20261217091052';
 /* live version: reload once when a newer build is online (GitHub Pages lets browsers cache pages for 10 minutes) */
 if(typeof window.claude==='undefined'&&BUILD!=='dev'){fetch(location.pathname,{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/BUILD\x3d'(\w+)'/);
   if(m&&m[1]!==BUILD){let seen='';try{seen=sessionStorage.getItem('rf-build')}catch(e){}if(seen!==m[1]){try{sessionStorage.setItem('rf-build',m[1])}catch(e){}location.reload()}}}).catch(()=>{})}
