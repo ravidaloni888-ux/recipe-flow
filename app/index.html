@@ -164,6 +164,7 @@ textarea.box{min-height:220px;resize:vertical;line-height:1.5}
 .track i{position:absolute;inset:0 auto 0 0;border-radius:999px;animation:wipe 1s cubic-bezier(.65,0,.35,1) both}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
 .kpis div{background:var(--card);border-radius:20px;padding:14px 16px;font-size:13px;color:var(--mut)}
+.card .nl{display:block;margin-top:2px;font-size:12px}
 .macros{margin-top:10px;background:var(--card);border-radius:20px;padding:14px 16px;display:grid;gap:10px}.macros .mh{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:13px;color:var(--mut)}.macros .mh b{color:var(--ink);font-weight:600}
 .mbar{display:flex;gap:3px;height:10px;border-radius:999px;overflow:hidden}.mbar i{display:block;min-width:4px}
 .macros ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px 22px;font-size:14px;color:var(--mut)}.macros li{display:flex;align-items:center;gap:7px}.macros li>i{width:10px;height:10px;border-radius:3px}.macros li b{color:var(--ink);font-weight:700}.macros li span{font-size:12px}
@@ -281,7 +282,18 @@ const CATS={Prep:'#E6E3FF',Cook:'#FFD9CC',Wait:'#E4E4DE',Assemble:'#D4F0FF',Garn
 const DE={Vorbereiten:'Prep',Kochen:'Cook',Warten:'Wait',Zusammenbauen:'Assemble',Verzieren:'Garnish'};
 const legacy=r=>({...r,unit:r.unit==='Stück'?'pieces':r.unit==='Portionen'?'servings':r.unit,difficulty:{einfach:'easy',mittel:'medium',schwer:'hard'}[r.difficulty]||r.difficulty,steps:(r.steps||[]).map(x=>({...x,category:DE[x.category]||x.category}))});
 const per=r=>r.unit==='pieces'?'piece':'serving';
-function macros(r){const P=+r.protein||0,F=+r.fat||0,C=+r.carbs||0;if(!(P||F||C))return'';
+const hasNut=r=>!!(+r.protein||+r.fat||+r.carbs);
+/* recipes saved before nutrition existed: take values from the example recipe, or estimate them once */
+function withNut(r){if(hasNut(r)||!r.libId)return r;const l=library.find(x=>x.id===r.libId);return l&&hasNut(l)?{...r,kcal:l.kcal||r.kcal,protein:l.protein,fat:l.fat,carbs:l.carbs,nutriSrc:!!l.nutriSrc}:r}
+function fillNut(r){if(hasNut(r)||!store||S.nut[r.id])return;const f=withNut(r);
+  if(hasNut(f)){S.nut[r.id]='done';store.upd(r.id,{kcal:f.kcal,protein:f.protein,fat:f.fat,carbs:f.carbs,nutriSrc:f.nutriSrc}).catch(()=>{});return}
+  if(!sample||!(r.ingredients||[]).length)return;S.nut[r.id]='busy';
+  sample.json(`Estimate the nutrition per ${per(r)} of this recipe. It makes ${r.servings} ${r.unit}. Ingredients:\n${r.ingredients.map(i=>'- '+i.amount+' '+i.name).join('\n')}\nAnswer only with JSON: {"kcalPerServing":number,"proteinG":number,"fatG":number,"carbsG":number}. Grams per ${per(r)}, carbs without fibre.`,{})
+   .then(j=>{const n=v=>Math.max(0,Math.round(Number(v)||0));const d={protein:n(j.proteinG),fat:n(j.fatG),carbs:n(j.carbsG),nutriSrc:false};if(!r.kcal)d.kcal=n(j.kcalPerServing);
+     if(!hasNut(d))throw 0;S.nut[r.id]='done';return store.upd(r.id,d)}).catch(()=>{S.nut[r.id]='fail'}).finally(()=>render())}
+const nutLine=r=>{r=withNut(r);return hasNut(r)?`<span class="m nl">${[r.kcal?r.kcal+' kcal':'','Fat '+r.fat+' g','Protein '+r.protein+' g','Carbs '+r.carbs+' g'].filter(Boolean).map(x=>x.replace(/ /g,'&nbsp;')).join(' · ')}</span>`:''};
+function macros(r){const P=+r.protein||0,F=+r.fat||0,C=+r.carbs||0;if(!(P||F||C)){const st=S.nut[r.id];
+  return `<section class="macros up" style="animation-delay:150ms"><div class="mh"><b>Nutrition per ${per(r)}</b><span>${st==='busy'?'Estimating fat, protein and carbs …':st==='fail'?"Couldn't estimate the values right now.":sample?'Estimating soon':FB.ready?'Sign in to estimate fat, protein and carbs.':'Fat, protein and carbs are not available for this recipe.'}</span></div></section>`}
   const e=[F*9,P*4,C*4],sum=e[0]+e[1]+e[2]||1,pc=e.map(x=>Math.round(x/sum*100));
   const it=[['Fat',F,'var(--org)'],['Protein',P,'var(--dark)'],['Carbs',C,'var(--lime)']];
   return `<section class="macros up" style="animation-delay:150ms" aria-label="Nutrition per ${per(r)}"><div class="mh"><b>Nutrition per ${per(r)}</b><span>${r.nutriSrc?'From the original recipe':'Estimated from the ingredients'}</span></div>
@@ -314,7 +326,7 @@ backA:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="curre
 par:'<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#16241C" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M8 4v16M16 4v16"/></svg>',
 chat:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#16241C" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 18l-1 3 4-2h9a3 3 0 0 0 3-3V7a3 3 0 0 0-3-3H7a3 3 0 0 0-3 3v9"/></svg>'};
 
-let lastKey='',library=[],recipes=[],loaded=false,store=null,sample=null,limits={},S={libDone:{},q:'',sort:'saved',mode:'text',view:'list',busy:false,err:'',confirm:null,file:null};
+let lastKey='',library=[],recipes=[],loaded=false,store=null,sample=null,limits={},S={libDone:{},nut:{},q:'',sort:'saved',mode:'text',view:'list',busy:false,err:'',confirm:null,file:null};
 
 /* ---------- planning: one cook, hands-free steps run alongside ---------- */
 const PLANS=new Map();
@@ -664,7 +676,7 @@ function viewHome(){
   const sorts=[['saved','Most saved'],['new','Newest'],['fast','Fastest']].map(([k,l])=>`<button class="pill${S.sort===k?' on':''}" data-sort="${k}" aria-pressed="${S.sort===k}">${l}</button>`).join('');
   const cards=list.map((x,i)=>{const del=S.confirm===x.r.id;
     return `<article class="card up" style="animation-delay:${150+i*60}ms"><a href="#r-${esc(x.r.id)}">${thumb(x.r)}
-    <span style="flex:1"><span class="t">${esc(x.r.title)}</span><span class="m">${fm(x.p.total)} · ${esc(x.r.difficulty)} · ${x.r.servings} ${esc(x.r.unit)}</span></span>
+    <span style="flex:1"><span class="t">${esc(x.r.title)}</span><span class="m">${fm(x.p.total)} · ${esc(x.r.difficulty)} · ${x.r.servings} ${esc(x.r.unit)}</span>${nutLine(x.r)}</span>
     ${x.p.saved?`<span class="badge">−${fm(x.p.saved)}</span>`:''}</a>
     <button class="ib${del?' warn':''}" data-del="${esc(x.r.id)}" aria-label="${del?'Confirm delete':'Delete recipe'}">${del?'Delete?':ICON.trash}</button></article>`}).join('');
   return hero+`<section class="mine"><div class="ih"><h2>Your recipes</h2><p class="note">${plans.length} ${plans.length===1?'recipe':'recipes'} · <strong style="color:var(--ink)">${fm(saved)}</strong> saved in total</p></div>
@@ -676,7 +688,7 @@ function libSection(){
   if(!library.length)return '';
   const cards=library.map((r,i)=>{const p=plan(r.steps);const [bg,fg]=THUMBS[i%THUMBS.length];const ok=/^https:\/\//.test(r.source||'');
     return `<article class="card up" style="animation-delay:${200+i*60}ms"><a href="#l-${esc(r.id)}">${thumb(r)}
-    <span style="flex:1"><span class="cat">${esc(r.category||'')}</span><span class="t">${esc(r.title)}</span><span class="m">${fm(p.total)} · ${esc(r.difficulty)} · ${r.servings} ${esc(r.unit)}</span></span>
+    <span style="flex:1"><span class="cat">${esc(r.category||'')}</span><span class="t">${esc(r.title)}</span><span class="m">${fm(p.total)} · ${esc(r.difficulty)} · ${r.servings} ${esc(r.unit)}</span>${nutLine(r)}</span>
     ${p.saved?`<span class="badge">−${fm(p.saved)}</span>`:''}</a>${ok?`<a class="ib" href="${esc(r.source)}" target="_blank" rel="noopener" aria-label="Original recipe on ${esc(host(r.source))}">${ISRC}</a>`:''}</article>`}).join('');
   return `<section class="ideas"><div class="ih"><h2>Recipe ideas</h2><p class="note">One per category from <a href="https://veggie-einhorn.de/" target="_blank" rel="noopener">veggie-einhorn.de</a>, with a link to each original. Open one to see its flow, or save it to your recipes.</p></div><div class="grid">${cards}</div></section>`;
 }
@@ -749,6 +761,7 @@ async function pdfText(f){
 
 /* ---------- recipe ---------- */
 function viewRecipe(r,lib){
+  if(!lib){const r0=r;setTimeout(()=>fillNut(r0),0);r=withNut(r)}
   const p=plan(r.steps),done=new Set(lib?(S.libDone[r.id]||[]):(r.done||[])),cur=p.items.find(x=>!done.has(x.id));
   const left=cur?p.total-Math.min(...p.items.filter(x=>!done.has(x.id)).map(x=>x.start)):0;
   const cost=(r.ingredients||[]).reduce((a,i)=>a+i.cost,0),pct=p.original?Math.round(p.total/p.original*100):100;
@@ -882,7 +895,7 @@ document.addEventListener('dragover',e=>{const d=e.target.closest&&e.target.clos
 document.addEventListener('dragleave',e=>{const d=e.target.closest&&e.target.closest('#drop');if(d)d.classList.remove('over')});
 document.addEventListener('drop',e=>{const d=e.target.closest&&e.target.closest('#drop');if(d){e.preventDefault();const f=e.dataTransfer.files[0];if(f&&f.type.startsWith('image/')){if(S.fileUrl)URL.revokeObjectURL(S.fileUrl);S.file=f;S.fileUrl=URL.createObjectURL(f);S.err='';render()}}});
 
-const BUILD='20261217084511';
+const BUILD='20261217084827';
 /* live version: reload once when a newer build is online (GitHub Pages lets browsers cache pages for 10 minutes) */
 if(typeof window.claude==='undefined'&&BUILD!=='dev'){fetch(location.pathname,{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/BUILD\x3d'(\w+)'/);
   if(m&&m[1]!==BUILD){let seen='';try{seen=sessionStorage.getItem('rf-build')}catch(e){}if(seen!==m[1]){try{sessionStorage.setItem('rf-build',m[1])}catch(e){}location.reload()}}}).catch(()=>{})}
