@@ -194,27 +194,23 @@ textarea.box{min-height:220px;resize:vertical;line-height:1.5}
 .par i{width:20px;height:20px;flex:none;border-radius:6px;background:var(--org);display:grid;place-items:center}
 /* flow */
 .flow{background:var(--card);border-radius:24px;padding:18px 14px 18px 8px;overflow-x:auto}
-.fl{display:flex;gap:8px;min-width:min(100%,520px)}
-.axis{width:44px;flex:none;position:relative;font-size:12px;color:var(--mut)}
-.axis span{position:absolute;right:4px;transform:translateY(-50%)}
-.lanes{flex:1;display:grid;gap:8px}
-.lh{font-size:12px;font-weight:700;text-align:center;padding-bottom:8px}
-.lane{position:relative;border-radius:14px;background:var(--bg)}
-.lane.b{outline:1.5px dashed var(--org);outline-offset:-1.5px}
-.fb{position:absolute;left:6px;right:6px;border-radius:12px;padding:6px 10px;color:#16241C;font-size:13px;line-height:1.25;overflow:hidden;animation:up .5s cubic-bezier(.2,.8,.2,1) both}
-.fb b{display:block;font-weight:700}.fb.par2{box-shadow:inset 0 0 0 2px var(--org)}
-button.fb{border:0;text-align:left;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;font:inherit;font-size:13px;line-height:1.25;cursor:pointer;transition:opacity .3s,box-shadow .3s,filter .3s}
+.fg{display:grid;column-gap:8px;position:relative}
+.lh{grid-row:1;font-size:12px;font-weight:700;text-align:center;padding-bottom:10px}
+.lbg{border-radius:14px;background:var(--bg)}
+.lbg.b{outline:1.5px dashed var(--org);outline-offset:-1.5px}
+.tm{grid-column:1;align-self:start;text-align:right;padding-right:4px;font-size:12px;color:var(--mut);transform:translateY(-50%);font-variant-numeric:tabular-nums}
+.rl{align-self:start;border-top:1px dashed var(--line);height:0;pointer-events:none}
+.fb{position:relative;margin:3px 6px;border-radius:12px;padding:9px 30px 9px 11px;color:#16241C;font-size:13px;line-height:1.35;animation:up .5s cubic-bezier(.2,.8,.2,1) both;z-index:1}
+button.fb{border:0;text-align:left;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:4px;font:inherit;font-size:13px;line-height:1.35;cursor:pointer;transition:opacity .3s,box-shadow .3s,filter .3s}
 button.fb:hover{filter:brightness(.97)}
-.fb b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.fb small{font-size:12px;opacity:.8}
-.fb.sm{flex-direction:row;align-items:center;padding:0 26px 0 8px}.fb.sm b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12px;line-height:1.05;padding-right:0}
-.fb.sm .fk{top:50%;transform:translateY(-50%);width:16px;height:16px}.fb.sm .fn{top:50%;transform:translateY(-50%)}
-.fb.xs{padding:0}.fb.xs b,.fb.xs small,.fb.xs .fk,.fb.xs .fn{display:none}
-.fb.done{opacity:.5}.fb.done b{text-decoration:line-through}
+.fb b{display:block;font-weight:700;font-size:14px;line-height:1.25}.fb.par2{box-shadow:inset 0 0 0 2px var(--org)}
+.fb .fd{display:block;font-weight:400;opacity:.88}
+.fb small{display:inline-block;font-size:11.5px;font-weight:700;background:rgba(255,255,255,.55);border-radius:999px;padding:2px 8px;margin-top:2px}
+.fb.done{opacity:.5}.fb.done b,.fb.done .fd{text-decoration:line-through}
 .fb.cur{box-shadow:0 0 0 3px var(--ink);z-index:2}.fb.cur.par2{box-shadow:0 0 0 3px var(--ink),inset 0 0 0 2px var(--org)}
-.fb .fk{position:absolute;top:5px;right:6px;width:20px;height:20px;border-radius:50%;background:var(--lime);display:grid;place-items:center}.fb .fk svg{width:13px;height:13px}.fb .fk svg.pop{animation:pop .4s cubic-bezier(.2,.8,.2,1) both}
-.fb .fn{position:absolute;top:8px;right:8px;width:9px;height:9px;border-radius:50%;background:var(--org);animation:pulse 1.8s ease-in-out infinite}
-.fb b{padding-right:20px}
-.grid-l{position:absolute;left:0;right:0;border-top:1px dashed var(--line)}
+.fb .fk{position:absolute;top:8px;right:8px;width:20px;height:20px;border-radius:50%;background:var(--lime);display:grid;place-items:center}.fb .fk svg{width:13px;height:13px}.fb .fk svg.pop{animation:pop .4s cubic-bezier(.2,.8,.2,1) both}
+.fb .fn{position:absolute;top:12px;right:12px;width:9px;height:9px;border-radius:50%;background:var(--org);animation:pulse 1.8s ease-in-out infinite}
+@media(max-width:520px){.flow{padding:16px 8px 16px 2px}.fg{column-gap:5px}.lh{font-size:11px}.fb{margin:3px;padding:8px 22px 8px 8px;font-size:12.5px;hyphens:auto}.fb b{font-size:13px}.fb .fk{top:6px;right:5px}.fb .fn{top:10px;right:9px}}
 .legend{display:flex;gap:6px;flex-wrap:wrap;margin-top:14px;padding-left:52px}
 .legend span{border-radius:999px;padding:4px 10px;font-size:12px;font-weight:600;color:#16241C}
 /* side */
@@ -332,7 +328,7 @@ backA:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="curre
 par:'<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#16241C" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M8 4v16M16 4v16"/></svg>',
 chat:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#16241C" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 18l-1 3 4-2h9a3 3 0 0 0 3-3V7a3 3 0 0 0-3-3H7a3 3 0 0 0-3 3v9"/></svg>'};
 
-let lastKey='',library=[],recipes=[],loaded=false,store=null,sample=null,limits={},S={libDone:{},nut:{},q:'',sort:'saved',mode:'text',view:'list',busy:false,err:'',confirm:null,file:null};
+let lastKey='',library=[],recipes=[],loaded=false,store=null,sample=null,limits={},S={libDone:{},nut:{},q:'',sort:'saved',mode:'text',view:'flow',busy:false,err:'',confirm:null,file:null};
 
 /* ---------- planning: one cook, hands-free steps run alongside ---------- */
 const PLANS=new Map();
@@ -771,7 +767,7 @@ function viewRecipe(r,lib){
   const p=plan(r.steps),done=new Set(lib?(S.libDone[r.id]||[]):(r.done||[])),cur=p.items.find(x=>!done.has(x.id));
   const left=cur?p.total-Math.min(...p.items.filter(x=>!done.has(x.id)).map(x=>x.start)):0;
   const cost=(r.ingredients||[]).reduce((a,i)=>a+i.cost,0),pct=p.original?Math.round(p.total/p.original*100):100;
-  const tabs=`<div class="views" role="tablist" aria-label="View"><button role="tab" data-view="list" aria-selected="${S.view==='list'}">Step list</button><button role="tab" data-view="flow" aria-selected="${S.view==='flow'}">Flow chart</button></div>`;
+  const tabs=`<div class="views" role="tablist" aria-label="View"><button role="tab" data-view="flow" aria-selected="${S.view==='flow'}">Flow chart</button><button role="tab" data-view="list" aria-selected="${S.view==='list'}">Step list</button></div>`;
   const steps=p.items.map((s,i)=>{const d=done.has(s.id),c=cur&&cur.id===s.id;
     return `<li class="step up${d?' done':''}${c?' cur':''}" style="animation-delay:${200+i*50}ms"><button class="chk" data-done="${s.id}" aria-pressed="${d}" aria-label="${esc(s.title)} ${d?'mark as open':'check off'}">${d?(s.id===S.just?ICON.check.replace('<svg','<svg class="pop"'):ICON.check):i+1}</button>
     <div style="flex:1">${c?'<div class="now"><i aria-hidden="true"></i>Up now</div>':''}<h3>${esc(s.title)}</h3>${s.detail?`<p>${esc(s.detail)}</p>`:''}
@@ -804,19 +800,17 @@ function viewRecipe(r,lib){
 }
 
 function flowView(p,done=new Set(),cur=null){
-  const minStep=Math.max(1,Math.min(...p.items.map(x=>x.minutes)));
-  const ppm=Math.min(16,Math.max(6,26/minStep)),H=Math.ceil(p.total*ppm);
-  const stepM=p.total>240?60:p.total>120?30:p.total>60?15:10;
-  const marks=[];for(let m=0;m<=p.total;m+=stepM)marks.push(m);
-  const axis=marks.map(m=>`<span style="top:${m*ppm}px">${m}</span>`).join('');
-  const gl=marks.map(m=>`<i class="grid-l" style="top:${m*ppm}px"></i>`).join('');
-  const lanes=[...Array(p.lanes)].map((_,l)=>{const it=p.items.filter(x=>x.lane===l);
-    const boxes=it.map(s=>{const o=p.items.some(x=>x!==s&&x.start<s.end&&s.start<x.end),d=done.has(s.id),c=cur&&cur.id===s.id,bh=Math.max(4,s.minutes*ppm-2),sz=bh<12?' xs':bh<36?' sm':'';
-      return `<button class="fb${sz}${o&&l>0?' par2':''}${d?' done':''}${c?' cur':''}" data-done="${s.id}" aria-pressed="${d}" aria-label="${esc(s.title)}, ${fm(s.minutes)}, ${d?'done, tap to mark as open':'tap to check off'}" title="${esc(s.title)}, ${fm(s.minutes)}" style="top:${s.start*ppm+1}px;height:${bh}px;background:${CATS[s.category]};animation-delay:${Math.round(150+s.start*18)}ms">${d?`<span class="fk">${s.id===S.just?ICON.check.replace('<svg','<svg class="pop"'):ICON.check}</span>`:c?'<span class="fn" aria-hidden="true"></span>':''}<b>${esc(s.title)}</b>${bh>=50?`<small>${fm(s.minutes)}</small>`:''}</button>`}).join('');
-    return `<div><div class="lh"${l>0?' style="color:var(--org)"':''}>${l===0?'Your hands':p.lanes>2?'Runs by itself '+l:'Runs by itself'}</div><div class="lane${l>0?' b':''}" style="height:${H}px">${gl}${boxes}</div></div>`}).join('');
+  /* rows = time slices between every start/end; rows grow to fit the full instruction text */
+  const T=[...new Set(p.items.flatMap(x=>[x.start,x.end]).concat([0,p.total]))].sort((a,b)=>a-b),R=t=>T.indexOf(t)+2,n=T.length-1;
+  const rows='auto '+T.slice(1).map((t,i)=>`minmax(${Math.max(26,Math.round((t-T[i])*3))}px,auto)`).join(' ')+' 0px';
+  const cols=`40px minmax(120px,1.6fr)${p.lanes>1?` repeat(${p.lanes-1},minmax(92px,1fr))`:''}`;
+  const heads=[...Array(p.lanes)].map((_,l)=>`<div class="lh" style="grid-column:${l+2}${l>0?';color:var(--org)':''}">${l===0?'Your hands':p.lanes>2?'Runs by itself '+l:'Runs by itself'}</div>`).join('');
+  const bgs=[...Array(p.lanes)].map((_,l)=>`<i class="lbg${l>0?' b':''}" style="grid-column:${l+2};grid-row:2/${n+2}"></i>`).join('');
+  const ticks=T.map(t=>`<span class="tm" style="grid-row:${R(t)}">${t}</span><i class="rl" style="grid-column:2/-1;grid-row:${R(t)}"></i>`).join('');
+  const boxes=p.items.map(s=>{const l=s.lane,o=p.items.some(x=>x!==s&&x.start<s.end&&s.start<x.end),d=done.has(s.id),c=cur&&cur.id===s.id;
+    return `<button class="fb${o&&l>0?' par2':''}${d?' done':''}${c?' cur':''}" data-done="${s.id}" aria-pressed="${d}" aria-label="${esc(s.title)}. ${esc(s.detail||'')} ${fm(s.minutes)}, from minute ${s.start}. ${d?'Done, tap to mark as open':'Tap to check off'}" style="grid-column:${l+2};grid-row:${R(s.start)}/${R(s.end)};background:${CATS[s.category]};animation-delay:${Math.round(150+s.start*18)}ms">${d?`<span class="fk">${s.id===S.just?ICON.check.replace('<svg','<svg class="pop"'):ICON.check}</span>`:c?'<span class="fn" aria-hidden="true"></span>':''}<b>${esc(s.title)}</b>${s.detail?`<span class="fd">${esc(s.detail)}</span>`:''}<small>${fm(s.minutes)}</small></button>`}).join('');
   const leg=Object.entries(CATS).map(([k,v])=>`<span style="background:${v}">${k}</span>`).join('');
-  return `<div class="flow up"><div class="fl"><div class="axis" style="height:${H+28}px"><div style="position:relative;top:28px">${axis}</div></div>
-  <div class="lanes" style="grid-template-columns:repeat(${p.lanes},minmax(120px,1fr))">${lanes}</div></div>
+  return `<div class="flow up"><div class="fg" style="grid-template-columns:${cols};grid-template-rows:${rows}">${heads}${bgs}${ticks}${boxes}</div>
   <div class="legend">${leg}</div><p class="note" style="padding-left:52px;margin:8px 0 0">Time runs downward, in minutes. Left is everything you do yourself; next to it is what runs by itself at the same time. Tap a box to check it off.</p></div>`;
 }
 
@@ -904,7 +898,7 @@ document.addEventListener('dragover',e=>{const d=e.target.closest&&e.target.clos
 document.addEventListener('dragleave',e=>{const d=e.target.closest&&e.target.closest('#drop');if(d)d.classList.remove('over')});
 document.addEventListener('drop',e=>{const d=e.target.closest&&e.target.closest('#drop');if(d){e.preventDefault();const f=e.dataTransfer.files[0];if(f&&f.type.startsWith('image/')){if(S.fileUrl)URL.revokeObjectURL(S.fileUrl);S.file=f;S.fileUrl=URL.createObjectURL(f);S.err='';render()}}});
 
-const BUILD='20261217101654';
+const BUILD='20261217131212';
 /* live version: reload once when a newer build is online (GitHub Pages lets browsers cache pages for 10 minutes) */
 if(typeof window.claude==='undefined'&&BUILD!=='dev'){fetch(location.pathname,{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/BUILD\x3d'(\w+)'/);
   if(m&&m[1]!==BUILD){let seen='';try{seen=sessionStorage.getItem('rf-build')}catch(e){}if(seen!==m[1]){try{sessionStorage.setItem('rf-build',m[1])}catch(e){}location.reload()}}}).catch(()=>{})}
