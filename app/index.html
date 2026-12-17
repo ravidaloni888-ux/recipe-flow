@@ -164,6 +164,9 @@ textarea.box{min-height:220px;resize:vertical;line-height:1.5}
 .track i{position:absolute;inset:0 auto 0 0;border-radius:999px;animation:wipe 1s cubic-bezier(.65,0,.35,1) both}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
 .kpis div{background:var(--card);border-radius:20px;padding:14px 16px;font-size:13px;color:var(--mut)}
+.macros{margin-top:10px;background:var(--card);border-radius:20px;padding:14px 16px;display:grid;gap:10px}.macros .mh{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:13px;color:var(--mut)}.macros .mh b{color:var(--ink);font-weight:600}
+.mbar{display:flex;gap:3px;height:10px;border-radius:999px;overflow:hidden}.mbar i{display:block;min-width:4px}
+.macros ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px 22px;font-size:14px;color:var(--mut)}.macros li{display:flex;align-items:center;gap:7px}.macros li>i{width:10px;height:10px;border-radius:3px}.macros li b{color:var(--ink);font-weight:700}.macros li span{font-size:12px}
 .kpis b{display:block;font:700 24px var(--hd);color:var(--ink);letter-spacing:-.02em}
 .views{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;background:var(--soft);border-radius:18px;padding:4px}
 .views button{height:44px;border:0;border-radius:14px;background:transparent;font-weight:600;font-size:15px;transition:background .25s,color .25s}
@@ -278,6 +281,12 @@ const CATS={Prep:'#E6E3FF',Cook:'#FFD9CC',Wait:'#E4E4DE',Assemble:'#D4F0FF',Garn
 const DE={Vorbereiten:'Prep',Kochen:'Cook',Warten:'Wait',Zusammenbauen:'Assemble',Verzieren:'Garnish'};
 const legacy=r=>({...r,unit:r.unit==='Stück'?'pieces':r.unit==='Portionen'?'servings':r.unit,difficulty:{einfach:'easy',mittel:'medium',schwer:'hard'}[r.difficulty]||r.difficulty,steps:(r.steps||[]).map(x=>({...x,category:DE[x.category]||x.category}))});
 const per=r=>r.unit==='pieces'?'piece':'serving';
+function macros(r){const P=+r.protein||0,F=+r.fat||0,C=+r.carbs||0;if(!(P||F||C))return'';
+  const e=[F*9,P*4,C*4],sum=e[0]+e[1]+e[2]||1,pc=e.map(x=>Math.round(x/sum*100));
+  const it=[['Fat',F,'var(--org)'],['Protein',P,'var(--dark)'],['Carbs',C,'var(--lime)']];
+  return `<section class="macros up" style="animation-delay:150ms" aria-label="Nutrition per ${per(r)}"><div class="mh"><b>Nutrition per ${per(r)}</b><span>${r.nutriSrc?'From the original recipe':'Estimated from the ingredients'}</span></div>
+  <div class="mbar" role="img" aria-label="Share of energy: ${pc[0]}% fat, ${pc[1]}% protein, ${pc[2]}% carbs">${it.map((x,i)=>`<i style="flex:${e[i]||0.001};background:${x[2]}"></i>`).join('')}</div>
+  <ul>${it.map((x,i)=>`<li><i style="background:${x[2]}"></i>${x[0]} <b>${x[1]} g</b><span>${pc[i]}%</span></li>`).join('')}</ul></section>`}
 const THUMBS=[['#2B1A12','#FFD9CC'],['#F25C2E','#16241C'],['#E6E3FF','#2A2366'],['#D4F0FF','#0C3B52'],['#C8F169','#16241C']];
 const EXAMPLE=`Chocolate tart with vanilla custard (8 pieces)
 
@@ -360,6 +369,7 @@ function clean(j){
   return {title:String(j.title||'Recipe').slice(0,80),tags:(Array.isArray(j.tags)?j.tags:[]).slice(0,3).map(t=>String(t).slice(0,20)),
     servings:Math.max(1,Math.round(Number(j.servings)||4)),unit:j.servingUnit==='pieces'?'pieces':'servings',difficulty:diff,
     kcal:Math.max(0,Math.round(Number(j.kcalPerServing)||0)),
+    protein:Math.max(0,Math.round(Number(j.proteinG)||0)),fat:Math.max(0,Math.round(Number(j.fatG)||0)),carbs:Math.max(0,Math.round(Number(j.carbsG)||0)),nutriSrc:!!j.nutritionFromRecipe,
     ingredients:(Array.isArray(j.ingredients)?j.ingredients:[]).slice(0,40).map(x=>({name:String(x.name||'').slice(0,60),amount:String(x.amount||'').slice(0,30),cost:Math.max(0,Number(x.costEur)||0)})),
     equipment:(Array.isArray(j.equipment)?j.equipment:[]).slice(0,15).map(x=>String(x).slice(0,40)),steps:st};
 }
@@ -696,10 +706,10 @@ function viewAdd(){
 }
 
 const PROMPT=`You are the recipe parser of the app "Recipe Flow". Read the recipe and answer ONLY with JSON in exactly this shape:
-{"title":string,"tags":[up to 2 short keywords],"servings":number,"servingUnit":"pieces"|"servings","difficulty":"easy"|"medium"|"hard","kcalPerServing":number,
+{"title":string,"tags":[up to 2 short keywords],"servings":number,"servingUnit":"pieces"|"servings","difficulty":"easy"|"medium"|"hard","kcalPerServing":number,"proteinG":number,"fatG":number,"carbsG":number,"nutritionFromRecipe":boolean,
 "ingredients":[{"name":string,"amount":string,"costEur":number}],"equipment":[string],
 "steps":[{"id":"s1","title":string,"detail":string,"minutes":number,"category":"Prep"|"Cook"|"Wait"|"Assemble"|"Garnish","handsFree":boolean,"after":["s.."]}]}
-Rules: Write everything in English, translating if the recipe is in another language. Split the method into single work steps (title max. 5 words, detail 1 to 2 sentences with the amounts). minutes = realistic duration. handsFree = true only when nobody has to work actively (e.g. baking in the oven, chilling, proving, cooling, steeping, simmering without stirring). Wait steps are always handsFree. after = IDs of the steps that MUST be finished first because this step needs their result; only real dependencies, not the order in the text; an empty list if the step can start right away. costEur = estimated price in a typical supermarket for the amount used, in euros. kcalPerServing = estimate per piece or serving. equipment = kitchen tools needed. If details are missing, make sensible estimates. If there is no recipe, answer {"error":"short reason"}.`;
+Rules: Write everything in English, translating if the recipe is in another language. Split the method into single work steps (title max. 5 words, detail 1 to 2 sentences with the amounts). minutes = realistic duration. handsFree = true only when nobody has to work actively (e.g. baking in the oven, chilling, proving, cooling, steeping, simmering without stirring). Wait steps are always handsFree. after = IDs of the steps that MUST be finished first because this step needs their result; only real dependencies, not the order in the text; an empty list if the step can start right away. costEur = estimated price in a typical supermarket for the amount used, in euros. kcalPerServing = estimate per piece or serving. proteinG, fatG and carbsG = grams per serving (or per piece), carbs without fibre. If the recipe itself states nutrition values, use those and set nutritionFromRecipe to true; otherwise estimate them from the ingredients and set it to false. equipment = kitchen tools needed. If details are missing, make sensible estimates. If there is no recipe, answer {"error":"short reason"}.`;
 
 async function analyze(){
   if(S.busy||!sample)return;
@@ -761,7 +771,8 @@ function viewRecipe(r,lib){
   <div class="save up" style="animation-delay:60ms"><div class="hd"><span>Time you save</span><span class="gain">${p.saved?fm(p.saved)+' saved':'Already optimal'}</span></div>
   <div class="bar"><div><span style="color:#B9CDBF">Original, step by step</span><span style="color:#B9CDBF">${fm(p.original)}</span></div><div class="track"><i style="width:100%;background:#4B7360;animation-delay:.2s"></i></div></div>
   <div class="bar"><div><strong>With Recipe Flow</strong><strong style="color:var(--lime)">${fm(p.total)}</strong></div><div class="track"><i style="width:${pct}%;background:var(--lime);animation-delay:.5s"></i></div></div></div>
-  <div class="kpis up" style="animation-delay:120ms"><div><b>${r.kcal?r.kcal+' kcal':'n/a'}</b>per ${per(r)}, estimated</div><div><b>${eur(cost/r.servings)}</b>per ${per(r)}, estimated</div><div><b>${r.servings} ${esc(r.unit)}</b>Yield</div><div><b style="text-transform:capitalize">${esc(r.difficulty)}</b>Difficulty</div></div>
+  <div class="kpis up" style="animation-delay:120ms"><div><b>${r.kcal?r.kcal+' kcal':'n/a'}</b>per ${per(r)}, ${r.nutriSrc?'from the recipe':'estimated'}</div><div><b>${eur(cost/r.servings)}</b>per ${per(r)}, estimated</div><div><b>${r.servings} ${esc(r.unit)}</b>Yield</div><div><b style="text-transform:capitalize">${esc(r.difficulty)}</b>Difficulty</div></div>
+  ${macros(r)}
   ${tabs}${body}</div>
   <aside class="side">
   <section class="panel up" style="animation-delay:180ms"><div class="ph"><h2>Ingredients</h2><span class="note">for ${r.servings} ${esc(r.unit)}</span></div>
@@ -871,7 +882,7 @@ document.addEventListener('dragover',e=>{const d=e.target.closest&&e.target.clos
 document.addEventListener('dragleave',e=>{const d=e.target.closest&&e.target.closest('#drop');if(d)d.classList.remove('over')});
 document.addEventListener('drop',e=>{const d=e.target.closest&&e.target.closest('#drop');if(d){e.preventDefault();const f=e.dataTransfer.files[0];if(f&&f.type.startsWith('image/')){if(S.fileUrl)URL.revokeObjectURL(S.fileUrl);S.file=f;S.fileUrl=URL.createObjectURL(f);S.err='';render()}}});
 
-const BUILD='20261216205037';
+const BUILD='20261217084511';
 /* live version: reload once when a newer build is online (GitHub Pages lets browsers cache pages for 10 minutes) */
 if(typeof window.claude==='undefined'&&BUILD!=='dev'){fetch(location.pathname,{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/BUILD\x3d'(\w+)'/);
   if(m&&m[1]!==BUILD){let seen='';try{seen=sessionStorage.getItem('rf-build')}catch(e){}if(seen!==m[1]){try{sessionStorage.setItem('rf-build',m[1])}catch(e){}location.reload()}}}).catch(()=>{})}
