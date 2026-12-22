@@ -139,8 +139,6 @@ textarea.box{min-height:220px;resize:vertical;line-height:1.5}
 .shot{display:grid;gap:12px;justify-items:center}.shot img{max-width:100%;max-height:360px;border-radius:18px;border:1px solid var(--line);object-fit:contain;background:var(--card)}
 .go{height:58px;border-radius:999px;border:0;background:var(--lime);color:#16241C;font-weight:700;font-size:17px;display:flex;align-items:center;justify-content:center;gap:10px;transition:transform .12s}
 .go svg{transition:transform .2s}.go:hover svg{transform:translateX(5px)}.go:disabled{opacity:.5;cursor:wait}
-.how{background:var(--dark);color:#fff;border-radius:24px;padding:18px 20px;display:grid;gap:12px;font-size:14px}
-.how div{display:flex;gap:12px;align-items:center}.how i{font-style:normal;width:28px;height:28px;flex:none;border-radius:50%;background:var(--lime);color:#16241C;display:grid;place-items:center;font:700 14px var(--hd)}
 .busy{display:flex;gap:12px;align-items:center;background:var(--card);border-radius:18px;padding:14px 16px;font-size:15px}
 .spin{width:22px;height:22px;flex:none;border-radius:50%;border:3px solid var(--soft);border-top-color:var(--org);animation:spin .8s linear infinite}
 .err{background:color-mix(in srgb,var(--org) 18%,var(--card));border-radius:16px;padding:12px 16px;font-size:14px}
@@ -715,9 +713,7 @@ function viewAdd(){
   ${S.err?`<div class="err" role="alert">${esc(S.err)}</div>`:''}
   ${S.busy?`<div class="busy" role="status"><div class="spin"></div><span>${S.ai||'Claude'} is reading the recipe and planning the flow … <span id="secs">0</span> s</span></div>`:
   `<button class="go up" id="go" style="animation-delay:160ms" ${off?'disabled':''}>Create flow ${ICON.arrow}</button>`}
-  ${off?(FB.ready?'<p class="note">Sign in with Google to read recipes. <button class="pill lime bb" data-gsign="1" style="margin-left:6px">Sign in with Google</button></p>':'<p class="note">Recipe analysis needs Claude and is not available in this view.</p>'):''}
-  <div class="how up" style="animation-delay:220ms"><span style="font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#B9CDBF">What happens next</span>
-  <div><i>1</i>Ingredients, amounts and steps are read</div><div><i>2</i>Each step gets a duration, category and dependencies</div><div><i style="background:var(--org)">3</i>The plan overlaps waiting time with active work</div></div></section>`;
+  ${off?(FB.ready?'<p class="note">Sign in with Google to read recipes. <button class="pill lime bb" data-gsign="1" style="margin-left:6px">Sign in with Google</button></p>':'<p class="note">Recipe analysis needs Claude and is not available in this view.</p>'):''}</section>`;
 }
 
 const PROMPT=`You are the recipe parser of the app "Recipe Flow". Read the recipe and answer ONLY with JSON in exactly this shape:
@@ -897,7 +893,7 @@ document.addEventListener('dragover',e=>{const d=e.target.closest&&e.target.clos
 document.addEventListener('dragleave',e=>{const d=e.target.closest&&e.target.closest('#drop');if(d)d.classList.remove('over')});
 document.addEventListener('drop',e=>{const d=e.target.closest&&e.target.closest('#drop');if(d){e.preventDefault();const f=e.dataTransfer.files[0];if(f&&f.type.startsWith('image/')){if(S.fileUrl)URL.revokeObjectURL(S.fileUrl);S.file=f;S.fileUrl=URL.createObjectURL(f);S.err='';render()}}});
 
-const BUILD='20261217133923';
+const BUILD='20261222212304';
 /* live version: reload once when a newer build is online (GitHub Pages lets browsers cache pages for 10 minutes) */
 if(typeof window.claude==='undefined'&&BUILD!=='dev'){fetch(location.pathname,{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/BUILD\x3d'(\w+)'/);
   if(m&&m[1]!==BUILD){let seen='';try{seen=sessionStorage.getItem('rf-build')}catch(e){}if(seen!==m[1]){try{sessionStorage.setItem('rf-build',m[1])}catch(e){}location.reload()}}}).catch(()=>{})}
