@@ -250,10 +250,6 @@ button.fb:hover{filter:brightness(.97)}
 .gear i{width:44px;height:44px;flex:none;border-radius:12px;display:grid;place-items:center;color:#16241C;transition:transform .2s}
 .gear li:hover i{transform:rotate(-8deg) scale(1.06)}
 .still .gear li{animation:none}
-.asst{background:var(--lime);color:#16241C;border-radius:24px;padding:20px 22px;display:grid;gap:12px}
-.asst .q{display:flex;gap:8px;flex-wrap:wrap}
-.asst .q button{border:1.5px solid #16241C;border-radius:999px;background:transparent;color:#16241C;padding:8px 12px;font-size:13px;font-weight:600;min-height:40px}
-.asst .open{height:48px;border-radius:999px;border:0;background:#16241C;color:#fff;font-weight:600}
 .fab{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:15;height:58px;padding:0 24px 0 14px;border-radius:999px;border:0;background:var(--dark);color:#fff;display:flex;align-items:center;gap:12px;font-weight:600;font-size:16px;box-shadow:0 12px 30px rgba(0,0,0,.25)}
 .fab span{width:32px;height:32px;border-radius:50%;background:var(--lime);display:grid;place-items:center}
 @media(min-width:1000px){.fab{display:none}}
@@ -847,8 +843,6 @@ function viewRecipe(r,lib){
   <tfoot><tr><th scope="row">Total</th><td></td><td>${eur(cost)}</td></tr><tr><th scope="row" style="font-weight:500;color:var(--mut)">per ${per(r)}</th><td></td><td><span class="hl">${eur(cost/r.servings)}</span></td></tr></tfoot></table>
   <span class="note">${lib?'Prices are estimates; amounts are from the original recipe.':'Prices and calories are estimates by Claude.'}</span></section>
   ${(r.equipment||[]).length?`<section class="panel up" style="animation-delay:240ms"><h2>Equipment</h2><ul class="gear">${r.equipment.map((g,i)=>`<li style="animation-delay:${300+i*60}ms"><i style="background:${GEAR_TINTS[i%GEAR_TINTS.length]}">${gearIcon(g)}</i><span>${esc(g)}</span></li>`).join('')}</ul></section>`:''}
-  ${sample?`<section class="asst up" style="animation-delay:300ms"><h2 style="font-size:21px">Stuck right now?</h2><p style="margin:0;font-size:14px">The assistant knows this recipe and your current step.</p>
-  <div class="q">${suggestions(r).slice(0,2).map(q=>`<button data-ask="${esc(q)}">${esc(q)}</button>`).join('')}</div><button class="open" data-chat="1">Open assistant</button></section>`:''}
   </aside></div>
   ${sample?`<button class="fab" data-chat="1"><span aria-hidden="true">${ICON.chat}</span>Ask the cooking assistant</button>`:''}`;
 }
@@ -952,7 +946,7 @@ document.addEventListener('dragover',e=>{const d=e.target.closest&&e.target.clos
 document.addEventListener('dragleave',e=>{const d=e.target.closest&&e.target.closest('#drop');if(d)d.classList.remove('over')});
 document.addEventListener('drop',e=>{const d=e.target.closest&&e.target.closest('#drop');if(d){e.preventDefault();const f=e.dataTransfer.files[0];if(f&&f.type.startsWith('image/')){if(S.fileUrl)URL.revokeObjectURL(S.fileUrl);S.file=f;S.fileUrl=URL.createObjectURL(f);S.err='';render()}}});
 
-const BUILD='20261222221406';
+const BUILD='20261222222039';
 /* live version: reload once when a newer build is online (GitHub Pages lets browsers cache pages for 10 minutes) */
 if(typeof window.claude==='undefined'&&BUILD!=='dev'){fetch(location.pathname,{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/BUILD\x3d'(\w+)'/);
   if(m&&m[1]!==BUILD){let seen='';try{seen=sessionStorage.getItem('rf-build')}catch(e){}if(seen!==m[1]){try{sessionStorage.setItem('rf-build',m[1])}catch(e){}location.reload()}}}).catch(()=>{})}
