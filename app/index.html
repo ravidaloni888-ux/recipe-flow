@@ -495,12 +495,13 @@ async function initGemini(){
   const ai=AI.getAI(FB.m.app,{backend:new AI.GoogleAIBackend()});
   let mi=0;
   const model=(tools)=>AI.getGenerativeModel(ai,{model:GEM_MODELS[mi],...(tools?{tools}:{})});
-  const gerr=e=>{const m=String(e&&(e.message||e)||'');const err=new Error(
-      /quota|429|RESOURCE_EXHAUSTED|rate/i.test(m)?'Too many requests right now. Try again in a minute.':
+  /* Judge by HTTP status and the server's own text. The SDK message also contains the request URL, and ":generateContent" must not match "rate". */
+  const gerr=e=>{const raw=String(e&&(e.message||e)||''),st=Number(e&&e.customErrorData&&e.customErrorData.status)||Number((raw.match(/: \[(\d{3})\b/)||[])[1])||0,m=raw.replace(/https?:\/\/\S+/g,'');const err=new Error(
+      st===429||/RESOURCE_EXHAUSTED|\bquota\b|\brate.?limit/i.test(m)?'Too many requests right now. Try again in a minute.':
       /app[- ]?check/i.test(m)?'The AI service is protected and not ready for this site yet.':
-      /API has not been used|SERVICE_DISABLED|api-not-enabled|PERMISSION_DENIED|403/i.test(m)?'The AI service is not switched on for this project yet.':
-      "That didn't work. Please try again.");err.raw=m;err.retry=/not found|404|is not supported|unsupported model/i.test(m);return err};
-  async function withModel(fn){for(;;){try{return await fn()}catch(e){const g=gerr(e);if(g.retry&&mi<GEM_MODELS.length-1){mi++;continue}throw g}}}
+      st===403||/API has not been used|SERVICE_DISABLED|api-not-enabled|PERMISSION_DENIED/i.test(m)?'The AI service is not switched on for this project yet.':
+      "That didn't work. Please try again.");err.raw=raw;err.retry=st===404||/not found|is not supported|unsupported model/i.test(m);return err};
+  async function withModel(fn){for(;;){try{return await fn()}catch(e){if(e&&(e.final||e.name==='AbortError'))throw e;const g=gerr(e);if(g.retry&&mi<GEM_MODELS.length-1){mi++;continue}throw g}}}
   const b64=f=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]);r.onerror=no;r.readAsDataURL(f)});
   const fn=async(hist,opts={})=>withModel(async()=>{
     const contents=hist.map(x=>({role:x.role==='assistant'?'model':'user',parts:[{text:String(x.content)}]}));
@@ -893,7 +894,7 @@ document.addEventListener('dragover',e=>{const d=e.target.closest&&e.target.clos
 document.addEventListener('dragleave',e=>{const d=e.target.closest&&e.target.closest('#drop');if(d)d.classList.remove('over')});
 document.addEventListener('drop',e=>{const d=e.target.closest&&e.target.closest('#drop');if(d){e.preventDefault();const f=e.dataTransfer.files[0];if(f&&f.type.startsWith('image/')){if(S.fileUrl)URL.revokeObjectURL(S.fileUrl);S.file=f;S.fileUrl=URL.createObjectURL(f);S.err='';render()}}});
 
-const BUILD='20261222212304';
+const BUILD='20261222212924';
 /* live version: reload once when a newer build is online (GitHub Pages lets browsers cache pages for 10 minutes) */
 if(typeof window.claude==='undefined'&&BUILD!=='dev'){fetch(location.pathname,{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/BUILD\x3d'(\w+)'/);
   if(m&&m[1]!==BUILD){let seen='';try{seen=sessionStorage.getItem('rf-build')}catch(e){}if(seen!==m[1]){try{sessionStorage.setItem('rf-build',m[1])}catch(e){}location.reload()}}}).catch(()=>{})}
