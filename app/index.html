@@ -327,7 +327,7 @@ backA:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="curre
 par:'<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#16241C" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M8 4v16M16 4v16"/></svg>',
 chat:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#16241C" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 18l-1 3 4-2h9a3 3 0 0 0 3-3V7a3 3 0 0 0-3-3H7a3 3 0 0 0-3 3v9"/></svg>'};
 
-let lastKey='',library=[],recipes=[],loaded=false,store=null,sample=null,limits={},S={libDone:{},nut:{},q:'',sort:'saved',mode:'text',view:'flow',busy:false,err:'',confirm:null,file:null};
+let lastKey='',library=[],recipes=[],loaded=false,store=null,sample=null,limits={},S={libDone:{},nut:{},q:'',sort:'saved',mode:'link',view:'flow',busy:false,err:'',confirm:null,file:null};
 
 /* ---------- planning: one cook, hands-free steps run alongside ---------- */
 const PLANS=new Map();
@@ -894,7 +894,7 @@ document.addEventListener('dragover',e=>{const d=e.target.closest&&e.target.clos
 document.addEventListener('dragleave',e=>{const d=e.target.closest&&e.target.closest('#drop');if(d)d.classList.remove('over')});
 document.addEventListener('drop',e=>{const d=e.target.closest&&e.target.closest('#drop');if(d){e.preventDefault();const f=e.dataTransfer.files[0];if(f&&f.type.startsWith('image/')){if(S.fileUrl)URL.revokeObjectURL(S.fileUrl);S.file=f;S.fileUrl=URL.createObjectURL(f);S.err='';render()}}});
 
-const BUILD='20261222214737';
+const BUILD='20261222215402';
 /* live version: reload once when a newer build is online (GitHub Pages lets browsers cache pages for 10 minutes) */
 if(typeof window.claude==='undefined'&&BUILD!=='dev'){fetch(location.pathname,{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/BUILD\x3d'(\w+)'/);
   if(m&&m[1]!==BUILD){let seen='';try{seen=sessionStorage.getItem('rf-build')}catch(e){}if(seen!==m[1]){try{sessionStorage.setItem('rf-build',m[1])}catch(e){}location.reload()}}}).catch(()=>{})}
