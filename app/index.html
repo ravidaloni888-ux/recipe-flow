@@ -139,8 +139,31 @@ textarea.box{min-height:220px;resize:vertical;line-height:1.5}
 .shot{display:grid;gap:12px;justify-items:center}.shot img{max-width:100%;max-height:360px;border-radius:18px;border:1px solid var(--line);object-fit:contain;background:var(--card)}
 .go{height:58px;border-radius:999px;border:0;background:var(--lime);color:#16241C;font-weight:700;font-size:17px;display:flex;align-items:center;justify-content:center;gap:10px;transition:transform .12s}
 .go svg{transition:transform .2s}.go:hover svg{transform:translateX(5px)}.go:disabled{opacity:.5;cursor:wait}
-.busy{display:flex;gap:12px;align-items:center;background:var(--card);border-radius:18px;padding:14px 16px;font-size:15px}
-.spin{width:22px;height:22px;flex:none;border-radius:50%;border:3px solid var(--soft);border-top-color:var(--org);animation:spin .8s linear infinite}
+/* loading: ingredients drop into the pot, parallel steps come out */
+.cook{background:var(--dark);color:#fff;border-radius:24px;padding:16px 20px 18px;display:grid;gap:12px;overflow:hidden}
+.cook svg{display:block;width:100%;max-width:460px;margin:0 auto;height:auto}
+.cook .ct{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.cook .cl{font:700 clamp(18px,5vw,21px)/1.2 var(--hd);letter-spacing:-.02em}
+.cook .cl.in{animation:up .45s cubic-bezier(.2,.8,.2,1) both}
+.cook .cs{font-size:14px;color:rgba(255,255,255,.78);font-variant-numeric:tabular-nums;white-space:nowrap}
+.cook .cn{margin:-6px 0 0;font-size:14px;color:rgba(255,255,255,.78)}
+.cook g,.cook path,.cook rect,.cook circle{transform-box:fill-box;transform-origin:center}
+.cook .ing{animation:ckdrop 6s cubic-bezier(.5,.05,.7,.6) infinite both}
+@keyframes ckdrop{0%{transform:translateY(-92px) rotate(-50deg);opacity:0}4%{opacity:1}15%{transform:translateY(0) rotate(25deg)}19%{transform:translateY(-7px) rotate(40deg)}25%{transform:translateY(0) rotate(30deg);opacity:1}36%,100%{transform:translateY(24px) rotate(70deg);opacity:1}}
+.cook .spoon{transform-box:view-box;transform-origin:104px 104px;animation:ckstir 1.8s ease-in-out infinite alternate}
+@keyframes ckstir{from{transform:translateX(-13px) rotate(-7deg)}to{transform:translateX(15px) rotate(9deg)}}
+.cook .bub{animation:ckbub 1.5s ease-out infinite both}
+@keyframes ckbub{0%{transform:scale(.2);opacity:0}35%{opacity:1}80%{transform:translateY(-5px) scale(1);opacity:1}100%{transform:translateY(-6px) scale(1.5);opacity:0}}
+.cook .stm{opacity:.35;animation:ckstm 3s ease-in-out infinite both}
+@keyframes ckstm{0%{transform:translateY(12px) scaleY(.6);opacity:0}45%{opacity:.5}100%{transform:translateY(-14px) scaleY(1.1);opacity:0}}
+.cook .fl{transform-origin:50% 100%;animation:ckfl .5s ease-in-out infinite alternate}
+@keyframes ckfl{from{transform:scale(1,.72)}to{transform:scale(.9,1.12)}}
+.cook .pot{transform-origin:50% 100%;animation:ckpot .9s ease-in-out infinite}
+@keyframes ckpot{0%,100%{transform:rotate(-.5deg)}50%{transform:rotate(.5deg) translateY(-1px)}}
+.cook .pipe{stroke-dasharray:3 8;animation:ckpipe .7s linear infinite}
+@keyframes ckpipe{to{stroke-dashoffset:-11}}
+.cook .bar{transform-origin:0 50%;animation:ckbar 6s cubic-bezier(.2,.8,.2,1) infinite both}
+@keyframes ckbar{0%{transform:scaleX(0);opacity:1}14%,72%{transform:scaleX(1);opacity:1}80%,100%{transform:scaleX(1);opacity:0}}
 .err{background:color-mix(in srgb,var(--org) 18%,var(--card));border-radius:16px;padding:12px 16px;font-size:14px}
 .linkbtn{background:none;border:0;padding:0;text-decoration:underline;font-weight:600}
 </style>
@@ -696,6 +719,39 @@ function libSection(){
 }
 
 /* ---------- add ---------- */
+/* Texts follow elapsed time, not real progress: the AI call reports none. */
+const COOK=[[0,'Reading the recipe'],[4,'Gathering the ingredients'],[9,'Chopping it into steps'],[15,'Finding what can cook in parallel'],[22,'Letting the plan simmer'],[32,'Tasting and adjusting'],[45,'Still simmering, almost any minute now']];
+const cookSecs=()=>Math.max(0,Math.round((Date.now()-(S.t0||Date.now()))/1000));
+const cookLine=s=>COOK.filter(c=>s>=c[0]).pop()[1];
+function cookTick(){
+  const n=cookSecs(),s=$('#secs'),l=$('#cookLine');if(s)s.textContent=n;
+  if(l&&l.textContent!==cookLine(n)){l.textContent=cookLine(n);l.classList.remove('in');void l.offsetWidth;l.classList.add('in')}
+}
+function cookLoader(){
+  const n=cookSecs(),d=t=>`style="animation-delay:${t}s"`;
+  const ing=[
+    '<path d="M62 92l22-7c5-1 7 6 3 9l-21 8c-5 1-8-8-4-10z" fill="#F25C2E"/><path d="M87 88l8-6M88 91l10-1" stroke="#C8F169" stroke-width="3" stroke-linecap="round"/>',
+    '<circle cx="124" cy="94" r="10" fill="#FF7A5C"/><path d="M124 85l-5-3M124 85l5-3M124 85v-5" stroke="#C8F169" stroke-width="2.5" stroke-linecap="round"/>',
+    '<path d="M90 98c0-14 10-20 24-20 0 14-9 22-24 20z" fill="#8FD14F"/><path d="M92 96l14-12" stroke="#1E4632" stroke-width="1.8" stroke-linecap="round"/>',
+    '<path d="M132 82c6 0 10 8 10 13s-4 9-10 9-10-4-10-9 4-13 10-13z" fill="#FFF3DC"/>'];
+  const bars=[[238,40,50,'#C8F169',.6],[294,40,40,'#F25C2E',2.1],[238,72,88,'#E6E3FF',1],[238,104,34,'#FBE3C9',1.4],[278,104,62,'#C8F169',2.5]];
+  return `<div class="cook"><svg viewBox="0 0 360 184" aria-hidden="true" fill="none">
+  ${[80,104,128].map((x,i)=>`<path class="stm" ${d(-i)} d="M${x} 66c-7-9 7-15 0-24s7-14 0-22" stroke="#fff" stroke-width="4" stroke-linecap="round"/>`).join('')}
+  ${[40,72,104].map(y=>`<path class="pipe" d="M176 106C206 106 200 ${y+10} 230 ${y+10}" stroke="#C8F169" stroke-width="3" stroke-linecap="round"/><rect x="238" y="${y}" width="106" height="20" rx="7" fill="#fff" fill-opacity=".09"/>`).join('')}
+  ${bars.map(([x,y,w,c,t])=>`<rect class="bar" ${d(t)} x="${x}" y="${y}" width="${w}" height="20" rx="7" fill="${c}"/>`).join('')}
+  ${[66,85,104,123,142].map((x,i)=>`<path class="fl" ${d(-i*.17)} d="M${x} 150c8 7 9 12 8 16a8 8 0 0 1-16 0c-1-4 3-8 8-16z" fill="${i%2?'#FFC24B':'#F25C2E'}"/>`).join('')}
+  <path d="M34 176h140" stroke="#fff" stroke-opacity=".3" stroke-width="5" stroke-linecap="round"/>
+  <g class="pot"><ellipse cx="104" cy="94" rx="60" ry="13" fill="#0F1612"/><ellipse cx="104" cy="98" rx="54" ry="9" fill="#FFC24B"/>
+  ${[[74,97,4],[98,100,5],[120,96,3.5],[138,99,4.5]].map(([x,y,q],i)=>`<circle class="bub" ${d(-i*.4)} cx="${x}" cy="${y}" r="${q}" fill="#FFE3A3"/>`).join('')}
+  <g class="spoon"><path d="M108 112L134 34" stroke="#D9A066" stroke-width="7" stroke-linecap="round"/></g>
+  ${ing.map((g,i)=>`<g class="ing" ${d(i*1.5-6)}>${g}</g>`).join('')}
+  <path d="M44 94c0 7 27 13 60 13s60-6 60-13v44c0 10-8 16-18 16H62c-10 0-18-6-18-16z" fill="#F4F1E6"/>
+  <path d="M44 94c0 7 27 13 60 13s60-6 60-13" stroke="#C9C3AE" stroke-width="3"/>
+  <path d="M43 112H33a6 6 0 0 0 0 12h10M165 112h10a6 6 0 0 1 0 12h-10" stroke="#F4F1E6" stroke-width="6" stroke-linecap="round"/>
+  <path d="M84 124h12a7 7 0 0 1 7 7 7 7 0 0 0 7 7h12M84 138h12a7 7 0 0 0 6-4" stroke="#1E4632" stroke-width="4" stroke-linecap="round"/></g></svg>
+  <div class="ct"><span class="cl" id="cookLine" role="status">${cookLine(n)}</span><span class="cs"><span id="secs">${n}</span> s</span></div>
+  <p class="cn">${S.ai||'Claude'} is cooking up your flow.</p></div>`;
+}
 function viewAdd(){
   const tabs=[['link','Link'],['text','Text'],['photo','Photo']].map(([k,l])=>`<button role="tab" aria-selected="${S.mode===k}" data-mode="${k}">${l}</button>`).join('');
   let body='';
@@ -712,7 +768,7 @@ function viewAdd(){
   return `<section class="add"><h1 class="up">Drop in your recipe.</h1><p class="note up" style="font-size:16px;margin:0;animation-delay:60ms">The app reads it and builds a cooking plan where you do steps in parallel.</p>
   <div class="seg up" role="tablist" aria-label="Input type" style="animation-delay:100ms">${tabs}</div>${body}
   ${S.err?`<div class="err" role="alert">${esc(S.err)}</div>`:''}
-  ${S.busy?`<div class="busy" role="status"><div class="spin"></div><span>${S.ai||'Claude'} is reading the recipe and planning the flow … <span id="secs">0</span> s</span></div>`:
+  ${S.busy?`${cookLoader()}`:
   `<button class="go up" id="go" style="animation-delay:160ms" ${off?'disabled':''}>Create flow ${ICON.arrow}</button>`}
   ${off?(FB.ready?'<p class="note">Sign in with Google to read recipes. <button class="pill lime bb" data-gsign="1" style="margin-left:6px">Sign in with Google</button></p>':'<p class="note">Recipe analysis needs Claude and is not available in this view.</p>'):''}</section>`;
 }
@@ -736,8 +792,9 @@ async function analyze(){
       else if(f.type==='application/pdf'||/\.pdf$/i.test(f.name)){input=PROMPT+'\n\nRECIPE:\n'+(await pdfText(f)).slice(0,20000)}
       else{input=PROMPT+'\n\nRECIPE:\n'+(await f.text()).slice(0,20000)}}
   }catch(e){S.err=e.message;render();return}
-  S.err='';S.busy=true;render();
-  const t0=Date.now(),tick=setInterval(()=>{const s=$('#secs');if(s)s.textContent=Math.round((Date.now()-t0)/1000)},1000);
+  S.err='';S.busy=true;S.t0=Date.now();render();
+  const ck=$('.cook');if(ck)ck.scrollIntoView({block:'nearest'});
+  const tick=setInterval(cookTick,1000);
   try{
     const j=await sample.json(input,opts);const c=clean(j);
     const rec={...c,id:'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),createdAt:Date.now(),done:[],source:S.mode==='link'?S.url:''};
@@ -894,7 +951,7 @@ document.addEventListener('dragover',e=>{const d=e.target.closest&&e.target.clos
 document.addEventListener('dragleave',e=>{const d=e.target.closest&&e.target.closest('#drop');if(d)d.classList.remove('over')});
 document.addEventListener('drop',e=>{const d=e.target.closest&&e.target.closest('#drop');if(d){e.preventDefault();const f=e.dataTransfer.files[0];if(f&&f.type.startsWith('image/')){if(S.fileUrl)URL.revokeObjectURL(S.fileUrl);S.file=f;S.fileUrl=URL.createObjectURL(f);S.err='';render()}}});
 
-const BUILD='20261222215402';
+const BUILD='20261222220110';
 /* live version: reload once when a newer build is online (GitHub Pages lets browsers cache pages for 10 minutes) */
 if(typeof window.claude==='undefined'&&BUILD!=='dev'){fetch(location.pathname,{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/BUILD\x3d'(\w+)'/);
   if(m&&m[1]!==BUILD){let seen='';try{seen=sessionStorage.getItem('rf-build')}catch(e){}if(seen!==m[1]){try{sessionStorage.setItem('rf-build',m[1])}catch(e){}location.reload()}}}).catch(()=>{})}
