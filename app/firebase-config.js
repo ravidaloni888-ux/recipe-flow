@@ -5,5 +5,7 @@ window.RF_FIREBASE = {
   projectId: "recipe-flow-4a086",
   storageBucket: "recipe-flow-4a086.firebasestorage.app",
   messagingSenderId: "667868453066",
-  appId: "1:667868453066:web:de3666ea0d1326d052fc33"
+  appId: "1:667868453066:web:de3666ea0d1326d052fc33",
+  recaptchaKey: "6Lf-I0kuAAAAAFsdGfg-McA34mxNLgOVmJ4zUrmv",
+  recaptchaEnterprise: true
 };
