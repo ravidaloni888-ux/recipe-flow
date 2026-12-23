@@ -122,6 +122,7 @@ main{max-width:1240px;margin:0 auto;padding:28px clamp(16px,4vw,40px) 120px}
 .empty{background:var(--card);border-radius:28px;padding:clamp(24px,5vw,48px);display:grid;gap:14px;justify-items:start}
 .empty h2{font-size:clamp(26px,4vw,36px)}
 </style>
+<p class="sr" id="tmsay" role="status"></p>
 <main id="app" aria-live="polite"><p class="note">Loading recipes …</p></main>
 
 <style>
@@ -264,8 +265,7 @@ button.fb:hover{filter:brightness(.97)}
 .ov h1{font-size:clamp(32px,4.6vw,54px)}
 .facts{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:16px 0 0;padding:0;list-style:none;font-size:16px;font-weight:500}
 .ova{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:22px}
-.pill.go2{height:56px;padding:0 26px;font-size:17px;font-weight:700;background:var(--lime);color:#16241C;border-color:var(--lime)}
-.ova .pill:not(.go2){background:var(--card)}
+.ova .pill{background:var(--card)}
 /* the path: add recipe, view recipe, cook. Green is always the next step */
 .way{display:flex;align-items:center;gap:10px;margin:0 0 16px}
 .way .ba{width:44px;height:44px;flex:none;border-radius:50%;background:var(--card);display:grid;place-items:center;text-decoration:none}
@@ -282,8 +282,20 @@ button.fb:hover{filter:brightness(.97)}
 @media(max-width:480px){.path .w{display:none}}@media(max-width:350px){.path,.path li{gap:6px}.path li>*{gap:5px}}
 .ready{display:flex;align-items:center;gap:10px;margin:0 0 14px;font-size:15px;font-weight:500}
 .ready i{width:24px;height:24px;flex:none;border-radius:50%;background:var(--lime);display:grid;place-items:center}.ready svg{width:15px;height:15px}
-.gobar a{height:52px;padding:0 22px;border-radius:18px;background:var(--lime);color:#16241C;font-weight:700;font-size:16px;flex:none;display:inline-flex;align-items:center;gap:8px;text-decoration:none}
-.gobar[hidden]{display:none}.gobar>span{min-width:0}.gobar strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nowbar .nx{height:52px;padding:0 22px;border:0;border-radius:18px;background:var(--lime);color:#16241C;font-weight:700;font-size:16px;flex:none;display:inline-flex;align-items:center;gap:8px;text-decoration:none}
+.nowbar .nx:disabled{opacity:.5}
+.gobar>span{min-width:0}.gobar strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* timers for steps that run by themselves */
+.nowbar.ckbar{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;padding-left:10px}.ckbar .mn{display:flex;align-items:center;gap:8px;padding-left:10px}.ckbar .mn>span:first-child{flex:1;min-width:0;font-size:13px;color:#B9CDBF}
+.tms{list-style:none;margin:0;padding:0;display:grid;gap:6px;max-height:34vh;overflow:auto}
+.tms li{display:flex;align-items:center;gap:8px;min-height:48px;padding:2px 2px 2px 12px;border-radius:16px;background:#285A41;font-size:14px}
+.tms li>span{flex:1;min-width:0;font-weight:600}.tms b,.mn b{font:700 18px var(--hd);font-variant-numeric:tabular-nums;color:#fff}
+.nowbar .gh{height:44px;padding:0 14px;border:1.5px solid #6E9480;border-radius:14px;background:transparent;color:#fff;font-weight:600;font-size:14px;white-space:nowrap}
+.nowbar .gh.x{width:44px;padding:0;font-size:20px;border-color:transparent}
+.mn .act{display:grid;gap:6px;justify-items:stretch;flex:none}.mn .act .nx{justify-content:center}.mn .act:has(.x){grid-auto-flow:column}
+@media(max-width:360px){.gobar>span{display:none}.gobar .nx{flex:1;justify-content:center}.nowbar.gobar{padding-left:10px}}
+.tms li.end{background:var(--org);color:#16241C}.tms li.end b{color:inherit}.tms li.end .gh{background:var(--lime);border-color:var(--lime);color:#16241C;font-weight:700}
+main:has(.ckbar){padding-bottom:220px}
 .ov .src{margin-top:18px;font-size:14px}
 .ovg{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:16px;align-items:start;margin-bottom:16px}
 .need{list-style:none;margin:0;padding:0;columns:2;column-gap:36px;font-size:15px}
@@ -291,7 +303,7 @@ button.fb:hover{filter:brightness(.97)}
 .need b{font-weight:600;text-align:right;flex:none;max-width:55%}
 .costs summary{cursor:pointer;font-size:14px;font-weight:600;padding:12px 0}.costs .zt{max-width:460px}
 @media(max-width:760px){.ov,.ovg{grid-template-columns:minmax(0,1fr)}.ov .dish{height:180px}.need{columns:1}
-.ova{gap:8px}.ova .go2{flex:1 0 100%}.ova .pill{justify-content:center}.ova .pill:not(.go2){flex:1 1 auto;padding:0 10px;font-size:14px}}
+.ova{gap:8px}.ova .pill{justify-content:center;flex:1 1 auto;padding:0 10px;font-size:14px}}
 /* cooking: only the flow chart and the current step */
 .ckh{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
 .ckh>div:last-child{display:flex;gap:8px}.ckt{font-size:clamp(24px,3.4vw,36px);margin-bottom:14px}
@@ -301,7 +313,6 @@ button.fb:hover{filter:brightness(.97)}
 .nowbar>span{flex:1;font-size:13px;color:#B9CDBF}.nowbar strong{display:block;font:700 18px/1.2 var(--hd);color:#fff}
 .nowbar .wd{display:block;margin-top:4px;font-size:15px;line-height:1.4;color:#fff}.nowbar .wb{display:block;border:0;height:44px;padding:0;margin:0 0 -8px;background:none;color:#fff;font-size:14px;font-weight:600;text-decoration:underline}
 .nowbar .ws{display:block;margin-top:3px;color:#FFD9CC}
-.nowbar button:not(.wb){height:52px;padding:0 24px;border:0;border-radius:18px;background:var(--lime);color:#16241C;font-weight:700;font-size:16px;flex:none}
 .ingd{border:0;border-radius:24px;background:var(--card);color:var(--ink);padding:20px 22px;width:min(480px,calc(100% - 32px));max-height:80vh;overflow:auto}
 .ingd::backdrop{background:rgba(15,22,18,.55)}.ingd .need{columns:1}.ingd .ph{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
 </style>
@@ -496,8 +507,8 @@ function sctx(){if(!SFX.on)return null;try{if(!SFX.ctx){const C=window.AudioCont
 function tone(c,f,{type='sine',at=0,a=.005,d=.18,peak=.15,to=null}={}){const t=c.currentTime+at,o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+a+d);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(peak,t+a);g.gain.exponentialRampToValueAtTime(.0001,t+a+d);o.connect(g);g.connect(SFX.bus||SFX.out);o.start(t);o.stop(t+a+d+.05)}
 function bell(c,f,at=0,peak=.12){tone(c,f,{at,d:.9,peak});tone(c,f*2.01,{at,d:.5,peak:peak*.35});tone(c,f*3.02,{at,d:.25,peak:peak*.12})}
 function whoosh(c){const n=c.sampleRate*.7,b=c.createBuffer(1,n,c.sampleRate),ch=b.getChannelData(0);for(let i=0;i<n;i++)ch[i]=Math.random()*2-1;const src=c.createBufferSource(),fl=c.createBiquadFilter(),g=c.createGain(),t=c.currentTime;src.buffer=b;fl.type='bandpass';fl.Q.value=1.2;fl.frequency.setValueAtTime(300,t);fl.frequency.exponentialRampToValueAtTime(2600,t+.55);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.07,t+.2);g.gain.exponentialRampToValueAtTime(.0001,t+.65);src.connect(fl);fl.connect(g);g.connect(SFX.bus||SFX.out);src.start(t);src.stop(t+.7)}
-const PRI={play:3,hover:0,hoverCard:0,tick:1,tap:1,check:2,uncheck:2,open:2,blip:2,remove:2,save:3,ding:3,whoosh:3,finish:4};
-const DUR={play:.35,hover:.07,hoverCard:.09,tick:.15,tap:.08,check:.22,uncheck:.16,open:.17,blip:.2,remove:.26,save:1,ding:.9,whoosh:.7,finish:1.4};
+const PRI={play:3,hover:0,hoverCard:0,tick:1,tap:1,check:2,uncheck:2,open:2,blip:2,remove:2,save:3,ding:3,alarm:4,whoosh:3,finish:4};
+const DUR={play:.35,hover:.07,hoverCard:.09,tick:.15,tap:.08,check:.22,uncheck:.16,open:.17,blip:.2,remove:.26,save:1,ding:.9,alarm:2.3,whoosh:.7,finish:1.4};
 function play(name){const c=sctx();if(!c)return;const now=c.currentTime,pr=PRI[name]??1,cur=SFX.cur;
   if(cur&&now<cur.until){if(pr===0||pr<cur.pr)return;try{cur.bus.gain.setTargetAtTime(0,now,.012);const old=cur.bus;setTimeout(()=>{try{old.disconnect()}catch(e){}},300)}catch(e){}}
   const bus=c.createGain();bus.connect(SFX.out);SFX.bus=bus;SFX.cur={bus,pr,until:now+(DUR[name]||.3)};
@@ -511,6 +522,7 @@ function play(name){const c=sctx();if(!c)return;const now=c.currentTime,pr=PRI[n
   remove:()=>tone(c,220,{to:90,d:.22,peak:.16}),
   whoosh:()=>whoosh(c),
   ding:()=>bell(c,1047,0,.1),
+  alarm:()=>{[0,.7,1.4].forEach(a=>{bell(c,1047,a,.16);bell(c,1319,a+.16,.16)})},
   blip:()=>{tone(c,988,{d:.08,peak:.07});tone(c,1319,{at:.07,d:.12,peak:.06})},
   open:()=>{tone(c,660,{d:.06,peak:.07});tone(c,990,{at:.05,d:.1,peak:.06})},
   hover:()=>{tone(c,1568,{d:.05,peak:.018});tone(c,2349,{at:.012,d:.04,peak:.008})},
@@ -677,7 +689,6 @@ function render(){
   app.innerHTML=html;
   if(ov){const nv=$('.hvid video');if(nv){try{nv.currentTime=vt}catch(e){}if(!ov.paused&&!ov.ended){nv.play().catch(()=>{});nv.closest('.hvid').classList.add('playing')}}}
   if(keep){const el=document.getElementById(keep);if(el&&el!==document.body){el.focus();try{if(pos!=null)el.setSelectionRange(pos,pos)}catch(e){}}}
-  goBar();
   if(r.cook)fitFlow();
   /* keep the current or tapped step in sight, above the bar */
   if(r.cook&&S.follow){S.follow=false;const el=$('.fb.sel')||$('.fb.cur'),bar=$('.nowbar');if(el){const t=el.getBoundingClientRect().top;if(t<76||t>bar.getBoundingClientRect().top-50)el.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}}
@@ -691,9 +702,8 @@ function pathNav(at,{lib,base='',cookable}={}){
   return `<div class="way"><a class="ba" href="${at>2?base:'#'}" aria-label="${at>2?'Back to the recipe':'Back to all recipes'}">${ICON.backA}</a><ol class="path" aria-label="Your way to cooking">${st.map(([l,h],i)=>{const n=i+1,in_=`<i aria-hidden="true">${n<at?ICON.check:n}</i><span>${l}</span>${n<at?'<span class="sr">, done</span>':''}`;
     return `<li class="${n<at?'ok':n===at?'on':''}"${n===at?' aria-current="step"':''}>${h?`<a href="${h}">${in_}</a>`:`<span>${in_}</span>`}</li>`}).join('')}</ol></div>`;
 }
-/* recipe page: keep "Start cooking" in reach whenever the main button is off screen */
-function goBar(){const g=$('#gobar'),m=$('.ova .go2');if(!g||!m)return;const b=m.getBoundingClientRect();g.hidden=b.bottom>60&&b.bottom<=innerHeight}
-addEventListener('scroll',goBar,{passive:true});addEventListener('resize',goBar);
+/* the bar at the bottom of every page of the path: always the next step, always in the same place */
+const nextBar=(label,title,btn)=>`<div class="nowbar gobar"><span>${label}<strong>${title}</strong></span>${btn}</div>`;
 
 /* ---------- dish illustrations ---------- */
 const DBG={pasta:'#FFD9CC',stew:'#FBE3C9',cake:'#E6E3FF',muffin:'#D4F0FF',soup:'#F1FFB8',salad:'#DFF3C9',plate:'#E4E4DE'};
@@ -857,10 +867,10 @@ function viewAdd(){
   return `<section class="add">${pathNav(1)}<h1 class="up">Drop in your recipe.</h1><p class="note up" style="font-size:16px;margin:0;animation-delay:60ms">The app reads it and builds a cooking plan where you do steps in parallel.</p>
   <div class="seg up" role="tablist" aria-label="Input type" style="animation-delay:100ms">${tabs}</div>${body}
   ${S.err?`<div class="err" role="alert">${esc(S.err)}</div>`:''}
-  ${S.busy?`${cookLoader()}`:
-  `<button class="go up" id="go" style="animation-delay:160ms" ${off?'disabled':''}>Show my recipe ${ICON.arrow}</button>`}
+  ${S.busy?cookLoader():''}
   ${off?({wait:'<p class="note" role="status">Getting ready …</p>',fail:'<p class="note" role="alert">Recipe reading could not be loaded. Check your connection and reload the page.</p>'}[aiGate()]||'<p class="note">Recipe analysis needs Claude and is not available in this view.</p>'):''}
-  ${isGuest()&&!S.busy?`<p class="note">You're not signed in, so your recipe won't be saved. <button class="linkbtn" data-gsign="1">Sign in with Google</button> if you want to keep it.</p>`:''}</section>`;
+  ${isGuest()&&!S.busy?`<p class="note">You're not signed in, so your recipe won't be saved. <button class="linkbtn" data-gsign="1">Sign in with Google</button> if you want to keep it.</p>`:''}</section>
+  ${S.busy?'':nextBar('Next step','View recipe',`<button class="nx" id="go" ${off?'disabled':''}>Show my recipe ${ICON.arrow}</button>`)}`;
 }
 
 const PROMPT=`You are the recipe parser of the app "Recipe Flow". Read the recipe and answer ONLY with JSON in exactly this shape:
@@ -909,34 +919,73 @@ async function pdfText(f){
 /* ---------- recipe ---------- */
 /* what the cook does now: the next open step for the hands; a hands-free step only when nothing else can go on */
 const ready=(p,done)=>p.items.filter(x=>!done.has(x.id)&&(x.after||[]).every(a=>done.has(a)));
-function curStep(p,done){const o=ready(p,done);return o.find(x=>!x.handsFree)||o[0]||p.items.find(x=>!done.has(x.id))}
-/* the bar at the bottom of the cooking view: the current step, or the one that was tapped, with its full instruction */
-function cookBar({p,done,cur,sel,side}){
-  const s=sel||cur;if(!s)return `<div class="nowbar"><span>All steps done<strong>Enjoy your meal!</strong></span><button id="nowdone" data-reset="1">Start over</button></div>`;
-  const d=done.has(s.id),now=s===cur;
-  const head=d?'Done':now?(s.handsFree?'Runs by itself':'Now'):`Step ${p.items.indexOf(s)+1} of ${p.items.length}${s.handsFree?', runs by itself':''}`;
-  return `<div class="nowbar"><span><span aria-live="polite">${head}, ${fm(s.minutes)}<strong>${esc(s.title)}</strong>${s.detail?`<span class="wd">${esc(s.detail)}</span>`:''}</span>${now&&side.length?`<span class="ws">At the same time: ${side.map(x=>esc(x.title)).join(', ')}</span>`:''}${sel&&!now?`<button class="wb" data-step="">${cur?'Back to current step':'Close'}</button>`:''}</span><button id="nowdone" data-done="${esc(s.id)}"${now?' data-follow="1"':''} aria-label="${d?'Mark as open':'Done'}: ${esc(s.title)}">${d?'Undo':'Done'}</button></div>`}
+/* when only hands-free steps are left: first one whose time is up, then one to start, then the one that ends soonest */
+function curStep(p,done,rid){const o=ready(p,done),T=TM[rid]||{},rank=x=>{const t=T[x.id];return !t?1:t.end<=Date.now()?0:t.end};
+  return o.find(x=>!x.handsFree)||o.sort((a,b)=>rank(a)-rank(b))[0]||p.items.find(x=>!done.has(x.id))}
+
+/* ---------- timers for hands-free steps ---------- */
+/* {recipeId:{stepId:{end,title,rung}}}; end is a clock time, so a reload or a locked phone does not lose any */
+const TKEY='recipeflow-timers';
+const TM=(()=>{try{const t=JSON.parse(localStorage.getItem(TKEY)||'{}');for(const k in t){for(const i in t[k])if(!(t[k][i].end>Date.now()-864e5))delete t[k][i];if(!Object.keys(t[k]).length)delete t[k]}return t}catch(e){return{}}})();
+const tmSave=()=>{try{localStorage.setItem(TKEY,JSON.stringify(TM))}catch(e){}keepAwake()};
+const tmText=t=>{const s=Math.ceil((t.end-Date.now())/1000);if(s<=0)return "Time's up";const h=Math.floor(s/3600),m=Math.floor(s%3600/60),z=n=>String(n).padStart(2,'0');return (h?h+':'+z(m):m)+':'+z(s%60)};
+const nextTimer=rid=>Object.entries(TM[rid]||{}).map(([sid,t])=>({sid,...t})).sort((a,b)=>a.end-b.end)[0];
+function tmStart(rid,s){(TM[rid]=TM[rid]||{})[s.id]={end:Date.now()+s.minutes*60000,title:s.title,rung:false};tmSave()}
+function tmClear(rid,sid){if(!TM[rid])return;if(sid)delete TM[rid][sid];if(!sid||!Object.keys(TM[rid]).length)delete TM[rid];tmSave()}
+/* a sleeping phone cannot ring, so the screen stays on while a timer runs (where the browser allows it) */
+let lock=null;
+async function keepAwake(){const run=Object.values(TM).some(o=>Object.values(o).some(t=>!t.rung));
+  try{if(run&&!lock&&document.visibilityState==='visible'&&navigator.wakeLock){lock=await navigator.wakeLock.request('screen');lock.addEventListener('release',()=>{lock=null})}else if(!run&&lock)await lock.release()}catch(e){lock=null}}
+document.addEventListener('visibilitychange',()=>{keepAwake();tmTick()});
+function tmTick(){
+  const ring=[];let up='';
+  for(const k in TM)for(const i in TM[k]){const t=TM[k][i];if(t.end>Date.now())continue;if(!t.rung){t.rung=true;ring.push(t.title)}up=up||t.title}
+  document.title=up?"Time's up: "+up:'Recipe Flow';
+  if(ring.length){tmSave();play('alarm');try{navigator.vibrate&&navigator.vibrate([300,150,300,150,300])}catch(e){}
+    const say=$('#tmsay');if(say)say.textContent="Time's up: "+ring.join(', ');
+    if(route().v==='r'||route().v==='l'){const g=$('#ingd'),open=g&&g.open;render();if(open)$('#ingd').showModal()}}
+  document.querySelectorAll('[data-tm]').forEach(e=>{const [k,i]=e.dataset.tm.split('|'),t=TM[k]&&TM[k][i];if(t){const x=tmText(t);if(e.textContent!==x)e.textContent=x}});
+  const l=$('#left'),r=l&&getCur();if(r&&TM[r.id]){const x=leftText(r,route().v==='l');if(l.textContent!==x)l.textContent=x}
+}
+setInterval(tmTick,500);
+/* time left: re-plan only the steps that are still open; a running timer counts with what is left on it */
+function timeLeft(r,done){const T=TM[r.id]||{},o=(r.steps||[]).filter(x=>!done.has(x.id)).map(x=>({...x,minutes:T[x.id]?Math.max(1,Math.ceil((T[x.id].end-Date.now())/60000)):x.minutes,after:(x.after||[]).filter(a=>!done.has(a))}));
+  return o.length?Math.max(1,plan(o).total):0}
+const leftText=(r,lib)=>{const v=timeLeft(r,new Set(lib?(S.libDone[r.id]||[]):(r.done||[])));return v?'about '+fm(v)+' left':'Done!'};
+/* bottom bar while cooking: hands-free steps with their timers on top, below them the current step or the one that was tapped, with its full instruction */
+function cookBar(r,p,done,cur,sel){
+  const s=sel||cur;if(!s)return `<div class="nowbar"><span>All steps done<strong>Enjoy your meal!</strong></span><button class="nx" id="nowdone" data-reset="1">Start over</button></div>`;
+  const T=TM[r.id]||{},open=ready(p,done),st=x=>!x.handsFree||!open.includes(x)?'':!T[x.id]?'new':T[x.id].end<=Date.now()?'end':'run',clock=x=>`<b role="timer" data-tm="${esc(r.id)}|${esc(x.id)}">${tmText(T[x.id])}</b>`;
+  const stop=x=>`<button class="gh x" id="ts-${esc(x.id)}" data-tstop="${esc(x.id)}" aria-label="Stop timer: ${esc(x.title)}">×</button>`;
+  const start=(x,c,t)=>`<button class="${c}" id="tb-${esc(x.id)}" data-tstart="${esc(x.id)}" aria-label="Start timer: ${esc(x.title)}, ${fm(x.minutes)}">${t}</button>`;
+  const end=x=>T[x.id]?T[x.id].end:Infinity;
+  const side=open.filter(x=>x!==s&&x.handsFree&&(T[x.id]||cur&&x!==cur&&x.start<cur.end)).sort((a,b)=>end(a)-end(b)||a.start-b.start);
+  const rows=side.map(x=>{const k=st(x);return `<li class="${k}"><span>${esc(x.title)}</span>${k==='new'?start(x,'gh','Start '+fm(x.minutes)):k==='run'?clock(x)+stop(x):`${clock(x)}<button class="gh" id="td-${esc(x.id)}" data-done="${esc(x.id)}" aria-label="Done: ${esc(x.title)}">Done</button>`}</li>`}).join('');
+  const k=st(s),d=done.has(s.id),now=s===cur;
+  const head=d?'Done, '+fm(s.minutes):k==='run'?(now?'Nothing to do for ':'Still running, ')+clock(s):k==='end'?clock(s):(now?(s.handsFree?'Runs by itself':'Now'):`Step ${p.items.indexOf(s)+1} of ${p.items.length}${s.handsFree?', runs by itself':''}`)+', '+fm(s.minutes);
+  const did=c=>`<button class="${c}" id="nowdone" data-done="${esc(s.id)}"${now?' data-follow="1"':''} aria-label="${d?'Mark as open':'Done'}: ${esc(s.title)}">${d?'Undo':'Done'}</button>`;
+  return `<div class="nowbar ckbar">${rows?`<ul class="tms" aria-label="Runs by itself">${rows}</ul>`:''}<div class="mn"><span>${head}<strong>${esc(s.title)}</strong>${s.detail?`<span class="wd">${esc(s.detail)}</span>`:''}${sel&&!now?`<button class="wb" data-step="">${cur?'Back to current step':'Close'}</button>`:''}</span><span class="act">${k==='new'?start(s,'nx','Start')+did('gh'):k==='run'?stop(s)+did('gh'):did('nx')}</span></div></div>`;
+}
+
 function viewRecipe(r,lib){
   if(!lib){const r0=r;setTimeout(()=>fillNut(r0),0);r=withNut(r)}
-  const p=plan(r.steps),done=new Set(lib?(S.libDone[r.id]||[]):(r.done||[])),cur=curStep(p,done);
-  /* time left: re-plan only the steps that are still open, so every check-off updates the estimate */
-  const openSteps=(r.steps||[]).filter(x=>!done.has(x.id)).map(x=>({...x,after:(x.after||[]).filter(a=>!done.has(a))}));
-  const left=cur&&openSteps.length?Math.max(1,plan(openSteps).total):0;
+  const p=plan(r.steps),done=new Set(lib?(S.libDone[r.id]||[]):(r.done||[])),cur=curStep(p,done,r.id);
+  const left=cur?timeLeft(r,done):0;
   const cook=route().cook,base='#'+(lib?'l-':'r-')+esc(r.id),n=p.items.length,all=!cur&&n>0;
   const need=`<ul class="need">${(r.ingredients||[]).map(i=>`<li><span>${esc(i.name)}</span><b>${esc(i.amount)}</b></li>`).join('')}</ul>`;
   if(cook){
     const bump=S.lastLeft&&S.lastLeft.id===r.id&&S.lastLeft.v!==left;S.lastLeft={id:r.id,v:left};
-    const side=cur?ready(p,done).filter(x=>x!==cur&&x.handsFree&&x.start<cur.end):[];
     /* a tapped step is shown in the bar instead of the current one, until it is closed or checked off */
     const sel=S.sel&&S.sel.r===r.id&&p.items.find(x=>x.id===S.sel.s)||null;
     return `<div class="ckh">${pathNav(3,{lib,base})}<div>${(r.ingredients||[]).length?'<button class="pill" data-ing="1">Ingredients</button>':''}${canAsk()?`<button class="pill" data-chat="1" aria-label="Ask the assistant">${ICON.chat}Ask</button>`:''}</div></div>
   <h1 class="ckt">${esc(r.title)}</h1>
-  <div id="vbody"><div class="prog"><div><strong>${done.size} of ${n} done</strong><span class="note${bump?' bump':''}">${cur?'about '+fm(left)+' left':'Done!'}</span></div><div class="tr"><i style="width:${Math.round(done.size/n*100)}%"></i></div></div>${flowView(p,done,cur,sel?sel.id:'')}</div>
-  ${cookBar({p,done,cur,sel,side})}
+  <div id="vbody"><div class="prog"><div><strong>${done.size} of ${n} done</strong><span id="left" class="note${bump?' bump':''}">${cur?'about '+fm(left)+' left':'Done!'}</span></div><div class="tr"><i style="width:${Math.round(done.size/n*100)}%"></i></div></div>${flowView(p,done,cur,sel?sel.id:'')}</div>
+  ${cookBar(r,p,done,cur,sel)}
   <dialog class="ingd" id="ingd" aria-labelledby="ingt"><div class="ph"><h2 id="ingt">Ingredients</h2><button class="pill" data-ingclose="1">Close</button></div>${need}</dialog>`}
   const cost=(r.ingredients||[]).reduce((a,i)=>a+i.cost,0),pct=p.original?Math.round(p.total/p.original*100):100;
   const rows=(r.ingredients||[]).map(i=>`<tr><th scope="row">${esc(i.name)}</th><td>${eur(i.cost)}</td></tr>`).join('');
-  const start=all?`<button class="pill go2" data-reset="1">Cook again ${ICON.arrow}</button>`:`<a class="pill go2" href="${base}-cook">${done.size?`Continue cooking, ${done.size} of ${n} done`:'Start cooking'} ${ICON.arrow}</a>`;
+  const tm=nextTimer(r.id),bar=nextBar(all?'All steps done':tm?`${esc(tm.title)}: <b role="timer" data-tm="${esc(r.id)}|${esc(tm.sid)}">${tmText(tm)}</b>`:done.size?`${done.size} of ${n} done`:'Next step',esc(r.title),
+    all?`<button class="nx" data-reset="1">Cook again ${ICON.arrow}</button>`:`<a class="nx" href="${base}-cook">${done.size||tm?'Continue':'Start cooking'} ${ICON.arrow}</a>`);
   const mine=lib&&recipes.find(x=>x.libId===r.id);
   const save=lib?(mine?`<a class="pill" href="#r-${esc(mine.id)}">In your recipes</a>`:`<button class="pill" data-savelib="${esc(r.id)}">Save to my recipes</button>`)
     :`<button class="ib${S.confirm===r.id?' warn':''}" data-del="${esc(r.id)}" data-back="1" aria-label="${S.confirm===r.id?'Confirm delete':'Delete recipe'}" style="${S.confirm===r.id?'':'background:var(--card)'}">${S.confirm===r.id?'Really delete?':ICON.trash}</button>`;
@@ -945,7 +994,7 @@ function viewRecipe(r,lib){
   <div class="ov up"><div class="dish" style="background:${DBG[dishType(r)]}" role="img" aria-label="Illustration of ${esc(r.title)}"><i class="dot d1"></i><i class="dot d2"></i><i class="dot d3"></i>${dishSVG(r)}</div>
   <div><h1>${esc(r.title)}</h1>
   <ul class="facts"><li>${fm(p.total)}</li>${p.saved?`<li class="gain">${fm(p.saved)} saved</li>`:''}<li>${r.servings} ${esc(r.unit)}</li><li style="text-transform:capitalize">${esc(r.difficulty)}</li></ul>
-  <div class="ova">${start}${save}${canAsk()?`<button class="pill" data-chat="1">${ICON.chat}Ask the assistant</button>`:''}</div>
+  <div class="ova">${save}${canAsk()?`<button class="pill" data-chat="1">${ICON.chat}Ask the assistant</button>`:''}</div>
   ${r.source&&/^https:\/\//.test(r.source)?`<a class="src" href="${esc(r.source)}" target="_blank" rel="noopener">${ISRC}Original recipe on ${esc(host(r.source))}</a>`:''}</div></div>
   <div class="ovg"><section class="panel up" style="animation-delay:80ms"><div class="ph"><h2>Ingredients</h2><span class="note">for ${r.servings} ${esc(r.unit)}</span></div>${need}
   ${rows?`<details class="costs"><summary>What it costs: about ${eur(cost)}</summary><table class="zt"><thead><tr><th scope="col">Ingredient</th><th scope="col">Est. cost</th></tr></thead><tbody>${rows}</tbody><tfoot><tr><th scope="row">Total</th><td>${eur(cost)}</td></tr></tfoot></table><p class="note">${lib?'Prices are estimates; amounts are from the original recipe.':'Prices and calories are estimates by Claude.'}</p></details>`:''}</section>
@@ -953,7 +1002,7 @@ function viewRecipe(r,lib){
   <div class="kwrap"><div class="kpis up" style="animation-delay:200ms"><div class="save"><div class="hd"><span>Time you save</span><span class="gain">${p.saved?fm(p.saved)+' saved':'Already optimal'}</span></div>
   <div class="bar"><span style="color:#B9CDBF">Original, step by step</span><div class="track"><i style="width:100%;background:#4B7360;animation-delay:.2s"></i></div><span style="color:#B9CDBF">${fm(p.original)}</span></div>
   <div class="bar"><strong>With Recipe Flow</strong><div class="track"><i style="width:${pct}%;background:var(--lime);animation-delay:.5s"></i></div><strong style="color:var(--lime)">${fm(p.total)}</strong></div></div>${kcalCard(r)}<div class="kcost"><b>${eur(cost/r.servings)}</b>per ${per(r)}, estimated</div></div></div>
-  ${all?'':`<div class="nowbar gobar" id="gobar" hidden><span>${done.size?`${done.size} of ${n} done`:'Next step'}<strong>${esc(r.title)}</strong></span><a href="${base}-cook">${done.size?'Continue':'Start cooking'} ${ICON.arrow}</a></div>`}`;
+  ${bar}`;
 }
 
 /* The chart is a true time scale: top = start minute, height = minutes, the same pixels per minute for every box.
@@ -984,7 +1033,7 @@ function flowView(p,done=new Set(),cur=null,sel=''){
 /* ---------- chat ---------- */
 let chat={rid:null,msgs:[],busy:false,ctl:null};
 function suggestions(r){const q=["What if I'm missing an ingredient?","How do I know it's done?"];const t=(r.steps||[]).find(s=>/cream|custard|sauce|dough|batter|creme|teig/i.test(s.title));if(t)q.unshift(t.title+": what if it doesn't work?");return q}
-function ctxText(r){const p=plan(r.steps),done=new Set(route().v==='l'?(S.libDone[r.id]||[]):(r.done||[])),cur=curStep(p,done);
+function ctxText(r){const p=plan(r.steps),done=new Set(route().v==='l'?(S.libDone[r.id]||[]):(r.done||[])),cur=curStep(p,done,r.id);
   return `You are the cooking assistant in the app "Recipe Flow". Answer in English, friendly, concrete and short (at most 5 sentences), without Markdown or bullet points. Refer to this recipe and the current step. Be careful with food safety questions.
 Recipe: ${r.title} (${r.servings} ${r.unit}).
 Ingredients: ${(r.ingredients||[]).map(i=>i.amount+' '+i.name).join(', ')}.
@@ -994,7 +1043,7 @@ Current step: ${cur?cur.title:'all done'}.`}
 function openChat(q){
   const r=getCur();if(!r||!sample)return;
   if(chat.rid!==r.id){chat={rid:r.id,msgs:[],busy:false,ctl:null}}
-  const p=plan(r.steps),done=new Set(route().v==='l'?(S.libDone[r.id]||[]):(r.done||[])),cur=curStep(p,done),idx=cur?p.items.indexOf(cur)+1:p.items.length;
+  const p=plan(r.steps),done=new Set(route().v==='l'?(S.libDone[r.id]||[]):(r.done||[])),cur=curStep(p,done,r.id),idx=cur?p.items.indexOf(cur)+1:p.items.length;
   $('#ctx').innerHTML=`<i>${idx}</i><span><strong>${esc(cur?cur.title:'All done')}</strong><br><span style="color:#B9CDBF">${esc(r.title)} · Step ${idx} of ${p.items.length}</span></span>`;
   $('#sheet').classList.add('open');$('#sheet').setAttribute('aria-hidden','false');drawChat(r);
   if(q)send(q);else setTimeout(()=>$('#askIn').focus(),50);
@@ -1024,7 +1073,7 @@ document.addEventListener('pause',e=>{const h=e.target.closest&&e.target.closest
 document.addEventListener('ended',e=>{const h=e.target.closest&&e.target.closest('.hvid');if(h){h.classList.remove('playing');e.target.load()}},true);
 document.addEventListener('click',async e=>{
   const hv=e.target.closest('.hvid');if(hv){const v=hv.querySelector('video');if(v.paused||v.ended){v.muted=!SFX.on;play('play');v.play().then(()=>hv.classList.add('playing')).catch(()=>{})}else{v.pause()}return}
-  const t=e.target.closest('button,[data-chat]');if(!t)return;S.follow=!!t.dataset.follow;if(t.dataset.done)S.sel=null;
+  const t=e.target.closest('button,[data-chat]');if(!t)return;S.follow=!!t.dataset.follow;if(t.dataset.done){S.sel=null;tmClear(route().id,t.dataset.done)}
   if(t.id==='gin'||t.dataset.gsign){gSignIn();return}
   if(t.id==='uav'){if(!t.classList.contains('warn')){t.classList.add('warn');t.textContent='Sign out?';setTimeout(()=>{if(t.classList.contains('warn'))authUI()},4000)}else{FB.signOut()}return}
   if(t.id==='snd'){SFX.on=!SFX.on;try{localStorage.setItem(SND_KEY,SFX.on?'1':'0')}catch(err){}sndBtn();if(SFX.on)play('tick');return}
@@ -1041,11 +1090,13 @@ document.addEventListener('click',async e=>{
   else if(t.id==='go'){sctx();analyze()}
   else if(t.dataset.replay){const d=document.querySelector('.demo');if(d){$('#app').classList.remove('still');d.outerHTML=heroDemo();play('whoosh');clearTimeout(SFX.t);SFX.t=setTimeout(()=>play('ding'),2150)}}
   else if(t.dataset.del){const id=t.dataset.del;if(S.confirm!==id){S.confirm=id;render();setTimeout(()=>{if(S.confirm===id){S.confirm=null;render()}},4000);return}
-    S.confirm=null;play('remove');try{await store.del(id);if(t.dataset.back)location.hash=''}catch(err){banner("Couldn't delete.");render()}}
+    S.confirm=null;tmClear(id);play('remove');try{await store.del(id);if(t.dataset.back)location.hash=''}catch(err){banner("Couldn't delete.");render()}}
+  else if(t.dataset.tstart){const r=getCur(),x=r&&r.steps.find(x=>x.id===t.dataset.tstart);if(x){sctx();tmStart(r.id,x);play('save');render()}}
+  else if(t.dataset.tstop){tmClear(route().id,t.dataset.tstop);play('uncheck');render()}
   else if(t.dataset.ing){$('#ingd').showModal();play('tick')}
   else if(t.dataset.ingclose)$('#ingd').close();
   else if(t.dataset.step!==undefined){const id=t.dataset.step,o=S.sel&&S.sel.r===route().id&&S.sel.s===id;S.sel=id&&!o?{r:route().id,s:id}:null;S.follow=true;play('tick');render()}
-  else if(t.dataset.reset){S.sel=null;const ro=route();play('whoosh');if(ro.v==='l')S.libDone[ro.id]=[];else{const r=recipes.find(x=>x.id===ro.id);if(!r)return;r.done=[];try{await store.upd(r.id,{done:[]})}catch(err){banner("Couldn't save the check-off.")}}
+  else if(t.dataset.reset){S.sel=null;const ro=route();tmClear(ro.id);play('whoosh');if(ro.v==='l')S.libDone[ro.id]=[];else{const r=recipes.find(x=>x.id===ro.id);if(!r)return;r.done=[];try{await store.upd(r.id,{done:[]})}catch(err){banner("Couldn't save the check-off.")}}
     const h='#'+ro.v+'-'+ro.id+'-cook';if(location.hash===h){render();scrollTo(0,0)}else location.hash=h}
   else if(t.dataset.done&&route().v==='l'){const id=route().id,d=new Set(S.libDone[id]||[]);const lr=library.find(x=>x.id===id),was=d.has(t.dataset.done);was?d.delete(t.dataset.done):d.add(t.dataset.done);play(was?'uncheck':lr&&d.size===lr.steps.length?'finish':'check');S.libDone[id]=[...d];S.just=t.dataset.done;setTimeout(()=>{S.just=null},600);render()}
   else if(t.dataset.savelib){const r=library.find(x=>x.id===t.dataset.savelib);if(!r||!store)return;t.disabled=true;
@@ -1071,7 +1122,7 @@ document.addEventListener('dragover',e=>{const d=e.target.closest&&e.target.clos
 document.addEventListener('dragleave',e=>{const d=e.target.closest&&e.target.closest('#drop');if(d)d.classList.remove('over')});
 document.addEventListener('drop',e=>{const d=e.target.closest&&e.target.closest('#drop');if(d){e.preventDefault();const f=e.dataTransfer.files[0];if(f&&f.type.startsWith('image/')){if(S.fileUrl)URL.revokeObjectURL(S.fileUrl);S.file=f;S.fileUrl=URL.createObjectURL(f);S.err='';render()}}});
 
-const BUILD='20261223151000';
+const BUILD='20261223150040';
 /* live version: reload once when a newer build is online (GitHub Pages lets browsers cache pages for 10 minutes) */
 if(typeof window.claude==='undefined'&&BUILD!=='dev'){fetch(location.pathname,{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/BUILD\x3d'(\w+)'/);
   if(m&&m[1]!==BUILD){let seen='';try{seen=sessionStorage.getItem('rf-build')}catch(e){}if(seen!==m[1]){try{sessionStorage.setItem('rf-build',m[1])}catch(e){}location.reload()}}}).catch(()=>{})}
