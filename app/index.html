@@ -189,7 +189,7 @@ textarea.box{min-height:220px;resize:vertical;line-height:1.5}
 .kmeta{display:block;margin-top:8px;font-size:13px;color:var(--ink);font-weight:600}
 @container (min-width:560px){.kpis{grid-template-columns:1.25fr 1fr!important}.kpis>.save{grid-column:1/-1}}
 @container (min-width:740px){.kpis{grid-template-columns:1.35fr 1.15fr .75fr!important}.kpis>.save{grid-column:auto}.kpis .bar{grid-template-columns:1fr auto;row-gap:4px}.kpis .bar .track{grid-column:1/-1;grid-row:2}.kpis .kcal .kleg{flex-direction:column}}.kpis .kpie,.kpis .ktxt{padding:0;border-radius:50%}.kpis .ktxt{border-radius:0;background:none}
-@media(max-width:520px){.bar{grid-template-columns:128px 1fr 44px;gap:8px;font-size:12px}.bar>:first-child{white-space:nowrap}}
+@media(max-width:520px){.bar{grid-template-columns:128px 1fr auto;gap:8px;font-size:12px}.bar>:first-child{white-space:nowrap}}
 .kpie{flex:none;width:88px;height:88px;border-radius:50%;-webkit-mask:radial-gradient(circle,transparent 46%,#000 47%);mask:radial-gradient(circle,transparent 46%,#000 47%)}
 .kleg{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:2px 14px}.kleg li{display:flex;align-items:center;gap:6px;white-space:nowrap}.kleg li>i{width:9px;height:9px;border-radius:3px}.kleg b{display:inline!important;font:700 13px Inter,sans-serif!important;color:var(--ink)}.kleg span{font-size:12px}
 .kmsg{display:block;margin-top:6px;font-size:12px}
@@ -253,6 +253,39 @@ button.fb:hover{filter:brightness(.97)}
 .fab{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:15;height:58px;padding:0 24px 0 14px;border-radius:999px;border:0;background:var(--dark);color:#fff;display:flex;align-items:center;gap:12px;font-weight:600;font-size:16px;box-shadow:0 12px 30px rgba(0,0,0,.25)}
 .fab span{width:32px;height:32px;border-radius:50%;background:var(--lime);display:grid;place-items:center}
 @media(min-width:1000px){.fab{display:none}}
+/* recipe overview: decide and gather */
+.ov{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(20px,4vw,48px);align-items:center;margin-bottom:28px}
+.ov .dish{height:clamp(260px,34vw,420px)}
+.ov h1{font-size:clamp(32px,4.6vw,54px)}
+.facts{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:16px 0 0;padding:0;list-style:none;font-size:16px;font-weight:500}
+.ova{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:22px}
+.pill.go2{height:56px;padding:0 26px;font-size:17px;background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.ov .src{margin-top:18px;font-size:14px}
+.ovg{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:16px;align-items:start;margin-bottom:16px}
+.need{list-style:none;margin:0;padding:0;columns:2;column-gap:36px;font-size:15px}
+.need li{display:flex;justify-content:space-between;gap:14px;padding:10px 0;border-bottom:1px solid var(--soft);break-inside:avoid}
+.need b{font-weight:600;text-align:right;flex:none;max-width:55%}
+.costs summary{cursor:pointer;font-size:14px;font-weight:600;padding:12px 0}.costs .zt{max-width:460px}
+@media(max-width:760px){.ov,.ovg{grid-template-columns:minmax(0,1fr)}.ov .dish{height:210px}.need{columns:1}
+.ova{gap:8px}.ova .go2{flex:1 0 100%}.ova .pill{justify-content:center}.ova .pill:not(.go2){flex:1 1 auto;padding:0 10px;font-size:14px}}
+/* cooking: only the flow chart and the current step */
+.ckh{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}.ckh .back{margin:0;min-height:44px}
+.ckh>div{display:flex;gap:8px}.ckt{font-size:clamp(24px,3.4vw,36px);margin-bottom:14px}
+#vbody .flow{margin-top:14px}
+.lh.bg::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--org);margin-right:6px}
+.fb .fo{position:absolute;top:8px;right:8px;width:20px;height:20px;border-radius:50%;border:2px solid rgba(22,36,28,.6);background:rgba(255,255,255,.5)}
+.fb.cur .fo{border-color:#16241C;animation:pulse 1.8s ease-in-out infinite}
+.fl1{display:grid;column-gap:6px;row-gap:8px}.fl1 .tm{grid-column:1;transform:none;padding-top:10px}
+.fl1 .fb{margin:0;padding:12px 44px 12px 14px;font-size:15px;line-height:1.45;hyphens:manual;border-radius:16px}
+.fl1 .fb b{font-size:16px}.fl1 .fb small{font-size:13px;padding:3px 10px}
+.fl1 .fb .fo,.fl1 .fb .fk{top:12px;right:12px;width:24px;height:24px}
+.rail{border-radius:999px;background:var(--org)}.rail.done{opacity:.3}
+.nowbar{position:fixed;z-index:15;left:50%;bottom:16px;transform:translateX(-50%);width:min(680px,calc(100% - 24px));background:var(--dark);color:#fff;border-radius:24px;padding:10px 10px 10px 20px;display:flex;align-items:center;gap:14px;box-shadow:0 12px 30px rgba(0,0,0,.25)}
+.nowbar>span{flex:1;font-size:13px;color:#B9CDBF}.nowbar strong{display:block;font:700 18px/1.2 var(--hd);color:#fff}
+.nowbar .ws{display:block;margin-top:3px;color:#FFD9CC}
+.nowbar button{height:52px;padding:0 24px;border:0;border-radius:18px;background:var(--lime);color:#16241C;font-weight:700;font-size:16px;flex:none}
+.ingd{border:0;border-radius:24px;background:var(--card);color:var(--ink);padding:20px 22px;width:min(480px,calc(100% - 32px));max-height:80vh;overflow:auto}
+.ingd::backdrop{background:rgba(15,22,18,.55)}.ingd .need{columns:1}.ingd .ph{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
 </style>
 
 <style>
@@ -590,7 +623,8 @@ const GEAR=[
  [/bowl|schüssel/i,'<path d="M3 10.5h18a9 8 0 0 1-18 0z"/><path d="M9 19.6h6"/><path d="M8 7.5c0-1.4 1.2-1.4 1.2-2.8M12 7.5c0-1.4 1.2-1.4 1.2-2.8"/>']];
 const GEAR_TINTS=['#E6E3FF','#FFD9CC','#D4F0FF','#F1FFB8','#E4E4DE','#C8F169'];
 const gearIcon=n=>GI((GEAR.find(([re])=>re.test(n))||[0,'<path d="M7 2v8M5 2v5a2 2 0 0 0 4 0V2M7 10v12"/><path d="M17 2c-2.2 2.2-2.2 7.5 0 9.5V22"/>'])[1]);
-const route=()=>{const h=location.hash.slice(1);if(h==='new')return{v:'add'};if(h.startsWith('r-'))return{v:'r',id:h.slice(2)};if(h.startsWith('l-'))return{v:'l',id:h.slice(2)};return{v:'home'}};
+const NARROW=matchMedia('(max-width:640px)');NARROW.addEventListener('change',()=>{if(route().cook)render()});
+const route=()=>{const h=location.hash.slice(1);if(h==='new')return{v:'add'};const cook=h.endsWith('-cook'),id=h.slice(2).replace(/-cook$/,'');if(h.startsWith('r-'))return{v:'r',id,cook};if(h.startsWith('l-'))return{v:'l',id,cook};return{v:'home'}};
 window.addEventListener('hashchange',()=>{S.confirm=null;S.err='';closeChat();render();scrollTo(0,0)});
 
 function render(){
@@ -598,7 +632,7 @@ function render(){
   $('#navHome').classList.toggle('on',r.v==='home');
   authUI();
   /* Add recipe has its own sign-in button, so it gets no second one in the header or banner */
-  const showBanner=S.bannerText&&!(r.v==='home'&&!recipes.length)&&!(S.bannerText===LOCAL_MSG&&(aiGate()==='wait'||(r.v==='add'&&aiGate()==='out')));
+  const showBanner=S.bannerText&&!(r.v==='home'&&!recipes.length)&&!(S.bannerText===LOCAL_MSG&&(aiGate()==='wait'||(r.v==='add'&&aiGate()==='out')||r.cook));
   let html=`<div class="banner${showBanner?' show':''}" id="banner">${esc(S.bannerText||'')}${FB.known&&!FB.user&&r.v!=='add'?`<button class="pill lime bb" data-gsign="1">Sign in with Google</button>`:''}</div>`;
   if(r.v==='add')html+=viewAdd();
   else if(r.v==='r'){const rec=recipes.find(x=>x.id===r.id);html+=rec?viewRecipe(rec):(loaded?`<div class="empty up"><h2>Recipe not found</h2><a class="pill" href="#">Back to collection</a></div>`:'<p class="note">Loading …</p>')}
@@ -610,6 +644,7 @@ function render(){
   app.innerHTML=html;
   if(ov){const nv=$('.hvid video');if(nv){try{nv.currentTime=vt}catch(e){}if(!ov.paused&&!ov.ended){nv.play().catch(()=>{});nv.closest('.hvid').classList.add('playing')}}}
   if(keep){const el=document.getElementById(keep);if(el&&el!==document.body){el.focus();try{if(pos!=null)el.setSelectionRange(pos,pos)}catch(e){}}}
+  if(r.cook&&S.follow){S.follow=false;const el=$('.fb.cur');if(el){const b=el.getBoundingClientRect();if(b.top<80||b.bottom>innerHeight-110)el.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}}
   if(r.v==='add'&&S.mode==='text'){const t=$('#txt');if(t&&S.text!==undefined&&t.value!==S.text)t.value=S.text}
 }
 
@@ -825,37 +860,56 @@ async function pdfText(f){
 }
 
 /* ---------- recipe ---------- */
+/* what the cook does now: the next open step for the hands; a hands-free step only when nothing else can go on */
+const ready=(p,done)=>p.items.filter(x=>!done.has(x.id)&&(x.after||[]).every(a=>done.has(a)));
+function curStep(p,done){const o=ready(p,done);return o.find(x=>!x.handsFree)||o[0]||p.items.find(x=>!done.has(x.id))}
 function viewRecipe(r,lib){
   if(!lib){const r0=r;setTimeout(()=>fillNut(r0),0);r=withNut(r)}
-  const p=plan(r.steps),done=new Set(lib?(S.libDone[r.id]||[]):(r.done||[])),cur=p.items.find(x=>!done.has(x.id));
+  const p=plan(r.steps),done=new Set(lib?(S.libDone[r.id]||[]):(r.done||[])),cur=curStep(p,done);
   /* time left: re-plan only the steps that are still open, so every check-off updates the estimate */
   const openSteps=(r.steps||[]).filter(x=>!done.has(x.id)).map(x=>({...x,after:(x.after||[]).filter(a=>!done.has(a))}));
   const left=cur&&openSteps.length?Math.max(1,plan(openSteps).total):0;
+  const cook=route().cook,base='#'+(lib?'l-':'r-')+esc(r.id),n=p.items.length,all=!cur&&n>0;
+  const need=`<ul class="need">${(r.ingredients||[]).map(i=>`<li><span>${esc(i.name)}</span><b>${esc(i.amount)}</b></li>`).join('')}</ul>`;
+  if(cook){
+    const bump=S.lastLeft&&S.lastLeft.id===r.id&&S.lastLeft.v!==left;S.lastLeft={id:r.id,v:left};
+    const side=cur?ready(p,done).filter(x=>x!==cur&&x.handsFree&&x.start<cur.end):[];
+    return `<div class="ckh"><a class="back" href="${base}">${ICON.backA}Overview</a><div>${(r.ingredients||[]).length?'<button class="pill" data-ing="1">Ingredients</button>':''}${sample?`<button class="pill lime" data-chat="1" aria-label="Ask the assistant">${ICON.chat}Ask</button>`:''}</div></div>
+  <h1 class="ckt">${esc(r.title)}</h1>
+  <div id="vbody"><div class="prog"><div><strong>${done.size} of ${n} done</strong><span class="note${bump?' bump':''}">${cur?'about '+fm(left)+' left':'Done!'}</span></div><div class="tr"><i style="width:${Math.round(done.size/n*100)}%"></i></div></div>${NARROW.matches?flowNarrow(p,done,cur):flowView(p,done,cur)}</div>
+  <div class="nowbar">${cur?`<span>${cur.handsFree?'Runs by itself':'Now'}, ${fm(cur.minutes)}<strong>${esc(cur.title)}</strong>${side.length?`<span class="ws">At the same time: ${side.map(x=>esc(x.title)).join(', ')}</span>`:''}</span><button id="nowdone" data-done="${esc(cur.id)}" data-follow="1" aria-label="Done: ${esc(cur.title)}">Done</button>`:`<span>All steps done<strong>Enjoy your meal!</strong></span><button id="nowdone" data-reset="1">Start over</button>`}</div>
+  <dialog class="ingd" id="ingd" aria-labelledby="ingt"><div class="ph"><h2 id="ingt">Ingredients</h2><button class="pill" data-ingclose="1">Close</button></div>${need}</dialog>`}
   const cost=(r.ingredients||[]).reduce((a,i)=>a+i.cost,0),pct=p.original?Math.round(p.total/p.original*100):100;
-  const tabs='';
-  const prog=`<div class="prog"><div><strong>${done.size} of ${p.items.length} done</strong><span class="note${S.lastLeft&&S.lastLeft.id===r.id&&S.lastLeft.v!==left?' bump':''}">${cur?'about '+fm(left)+' left':'Done!'}</span></div><div class="tr"><i style="width:${Math.round(done.size/p.items.length*100)}%"></i></div></div>`;
-  S.lastLeft={id:r.id,v:left};
-  const body=prog+flowView(p,done,cur);
-  const ing=(r.ingredients||[]).map(i=>`<tr><th scope="row">${esc(i.name)}</th><td>${esc(i.amount)}</td><td>${eur(i.cost)}</td></tr>`).join('');
+  const rows=(r.ingredients||[]).map(i=>`<tr><th scope="row">${esc(i.name)}</th><td>${eur(i.cost)}</td></tr>`).join('');
+  const start=all?`<button class="pill go2" data-reset="1">Cook again ${ICON.arrow}</button>`:`<a class="pill go2" href="${base}-cook">${done.size?`Continue cooking, ${done.size} of ${n} done`:'Start cooking'} ${ICON.arrow}</a>`;
+  const mine=lib&&recipes.find(x=>x.libId===r.id);
+  const save=lib?(mine?`<a class="pill" href="#r-${esc(mine.id)}">In your recipes</a>`:`<button class="pill" data-savelib="${esc(r.id)}">Save to my recipes</button>`)
+    :`<button class="ib${S.confirm===r.id?' warn':''}" data-del="${esc(r.id)}" data-back="1" aria-label="${S.confirm===r.id?'Confirm delete':'Delete recipe'}" style="${S.confirm===r.id?'':'background:var(--card)'}">${S.confirm===r.id?'Really delete?':ICON.trash}</button>`;
   return `<a class="back" href="#">${ICON.backA}All recipes</a>
-  <div class="rhead up"><div>${(lib?[r.category]:[]).concat(r.tags||[]).filter((t,i,a)=>t&&a.indexOf(t)===i).length?`<div class="tags">${(lib?[r.category]:[]).concat(r.tags||[]).filter((t,i,a)=>t&&a.indexOf(t)===i).slice(0,3).map(t=>`<span>${esc(t)}</span>`).join('')}</div>`:''}<h1>${esc(r.title)}</h1>
-  ${r.source&&/^https:\/\//.test(r.source)?`<a class="src" href="${esc(r.source)}" target="_blank" rel="noopener">${ISRC}Original recipe on ${esc(host(r.source))}</a>`:''}</div>
-  <div style="display:flex;gap:8px;flex-wrap:wrap">${lib?(()=>{const mine=recipes.find(x=>x.libId===r.id);return mine?`<a class="pill" href="#r-${esc(mine.id)}">In your recipes ${ICON.arrow}</a>`:`<button class="pill on" data-savelib="${esc(r.id)}">Save to my recipes</button>`})():`<button class="ib${S.confirm===r.id?' warn':''}" data-del="${esc(r.id)}" data-back="1" aria-label="${S.confirm===r.id?'Confirm delete':'Delete recipe'}" style="${S.confirm===r.id?'':'background:var(--card)'}">${S.confirm===r.id?'Really delete?':ICON.trash}</button>`}
-  ${sample?`<button class="pill lime" data-chat="1">${ICON.chat}Ask the assistant</button>`:''}</div></div>
-  <div class="lay"><div class="mainc">
-  <div class="dish up" style="background:${DBG[dishType(r)]}" role="img" aria-label="Illustration of ${esc(r.title)}"><i class="dot d1"></i><i class="dot d2"></i><i class="dot d3"></i>${dishSVG(r)}<span class="ill">Illustration</span></div>
-<div class="kwrap"><div class="kpis up" style="animation-delay:60ms"><div class="save"><div class="hd"><span>Time you save</span><span class="gain">${p.saved?fm(p.saved)+' saved':'Already optimal'}</span></div>
+  <div class="ov up"><div class="dish" style="background:${DBG[dishType(r)]}" role="img" aria-label="Illustration of ${esc(r.title)}"><i class="dot d1"></i><i class="dot d2"></i><i class="dot d3"></i>${dishSVG(r)}</div>
+  <div><h1>${esc(r.title)}</h1>
+  <ul class="facts"><li>${fm(p.total)}</li>${p.saved?`<li class="gain">${fm(p.saved)} saved</li>`:''}<li>${r.servings} ${esc(r.unit)}</li><li style="text-transform:capitalize">${esc(r.difficulty)}</li></ul>
+  <div class="ova">${start}${save}${sample?`<button class="pill lime" data-chat="1">${ICON.chat}Ask the assistant</button>`:''}</div>
+  ${r.source&&/^https:\/\//.test(r.source)?`<a class="src" href="${esc(r.source)}" target="_blank" rel="noopener">${ISRC}Original recipe on ${esc(host(r.source))}</a>`:''}</div></div>
+  <div class="ovg"><section class="panel up" style="animation-delay:80ms"><div class="ph"><h2>Ingredients</h2><span class="note">for ${r.servings} ${esc(r.unit)}</span></div>${need}
+  ${rows?`<details class="costs"><summary>What it costs: about ${eur(cost)}</summary><table class="zt"><thead><tr><th scope="col">Ingredient</th><th scope="col">Est. cost</th></tr></thead><tbody>${rows}</tbody><tfoot><tr><th scope="row">Total</th><td>${eur(cost)}</td></tr></tfoot></table><p class="note">${lib?'Prices are estimates; amounts are from the original recipe.':'Prices and calories are estimates by Claude.'}</p></details>`:''}</section>
+  ${(r.equipment||[]).length?`<section class="panel up" style="animation-delay:140ms"><h2>Equipment</h2><ul class="gear">${r.equipment.map((g,i)=>`<li style="animation-delay:${200+i*60}ms"><i style="background:${GEAR_TINTS[i%GEAR_TINTS.length]}">${gearIcon(g)}</i><span>${esc(g)}</span></li>`).join('')}</ul></section>`:''}</div>
+  <div class="kwrap"><div class="kpis up" style="animation-delay:200ms"><div class="save"><div class="hd"><span>Time you save</span><span class="gain">${p.saved?fm(p.saved)+' saved':'Already optimal'}</span></div>
   <div class="bar"><span style="color:#B9CDBF">Original, step by step</span><div class="track"><i style="width:100%;background:#4B7360;animation-delay:.2s"></i></div><span style="color:#B9CDBF">${fm(p.original)}</span></div>
-  <div class="bar"><strong>With Recipe Flow</strong><div class="track"><i style="width:${pct}%;background:var(--lime);animation-delay:.5s"></i></div><strong style="color:var(--lime)">${fm(p.total)}</strong></div></div>${kcalCard(r)}<div class="kcost"><b>${eur(cost/r.servings)}</b>per ${per(r)}, estimated<span class="kmeta">${r.servings} ${esc(r.unit)} · <span style="text-transform:capitalize">${esc(r.difficulty)}</span></span></div></div></div>
-  <div id="vbody">${tabs}${body}</div></div>
-  <aside class="side">
-  <section class="panel up" style="animation-delay:180ms"><div class="ph"><h2>Ingredients</h2><span class="note">for ${r.servings} ${esc(r.unit)}</span></div>
-  <table class="zt"><thead><tr><th scope="col" style="width:50%">Ingredient</th><th scope="col" style="width:25%">Amount</th><th scope="col" style="width:25%">Est. cost</th></tr></thead><tbody>${ing}</tbody>
-  <tfoot><tr><th scope="row">Total</th><td></td><td>${eur(cost)}</td></tr><tr><th scope="row" style="font-weight:500;color:var(--mut)">per ${per(r)}</th><td></td><td><span class="hl">${eur(cost/r.servings)}</span></td></tr></tfoot></table>
-  <span class="note">${lib?'Prices are estimates; amounts are from the original recipe.':'Prices and calories are estimates by Claude.'}</span></section>
-  ${(r.equipment||[]).length?`<section class="panel up" style="animation-delay:240ms"><h2>Equipment</h2><ul class="gear">${r.equipment.map((g,i)=>`<li style="animation-delay:${300+i*60}ms"><i style="background:${GEAR_TINTS[i%GEAR_TINTS.length]}">${gearIcon(g)}</i><span>${esc(g)}</span></li>`).join('')}</ul></section>`:''}
-  </aside></div>
-  ${sample?`<button class="fab" data-chat="1"><span aria-hidden="true">${ICON.chat}</span>Ask the cooking assistant</button>`:''}`;
+  <div class="bar"><strong>With Recipe Flow</strong><div class="track"><i style="width:${pct}%;background:var(--lime);animation-delay:.5s"></i></div><strong style="color:var(--lime)">${fm(p.total)}</strong></div></div>${kcalCard(r)}<div class="kcost"><b>${eur(cost/r.servings)}</b>per ${per(r)}, estimated</div></div></div>`;
+}
+
+/* one step = one box, shared by both chart layouts */
+function flowBox(s,{done,cur,style,par,extra=''}){const d=done.has(s.id),c=cur&&cur.id===s.id;
+  return `<button class="fb${par?' par2':''}${d?' done':''}${c?' cur':''}" id="fb-${esc(s.id)}" data-done="${esc(s.id)}" aria-pressed="${d}" aria-label="${esc(s.title)}. ${esc(s.detail||'')} ${fm(s.minutes)}, from minute ${s.start}.${s.handsFree?' Runs by itself.':''} ${d?'Done, tap to mark as open':'Tap to check off'}" style="${style};background:${CATS[s.category]}">${d?`<span class="fk">${s.id===S.just?ICON.check.replace('<svg','<svg class="pop"'):ICON.check}</span>`:'<span class="fo" aria-hidden="true"></span>'}<b>${esc(s.title)}</b>${s.detail?`<span class="fd">${esc(s.detail)}</span>`:''}<small>${fm(s.minutes)}${extra}</small></button>`}
+const flowLegend=p=>`<div class="legend" style="padding-left:${NARROW.matches?40:52}px">${Object.entries(CATS).filter(([k])=>p.items.some(x=>x.category===k)).map(([k,v])=>`<span style="background:${v}">${k}</span>`).join('')}</div>`;
+
+/* phone: boxes use the full width; an orange rail marks how long a hands-free step keeps running next to the others */
+function flowNarrow(p,done,cur){
+  const it=p.items,cols=`34px minmax(0,1fr)${p.lanes>1?` repeat(${p.lanes-1},8px)`:''}`;
+  const g=it.map((s,i)=>{const row=i+1;let last=i;it.forEach((x,k)=>{if(k>i&&x.start<s.end)last=k});
+    return `${i&&it[i-1].start===s.start?'':`<span class="tm" style="grid-row:${row}">${s.start}</span>`}${flowBox(s,{done,cur,par:s.handsFree,extra:s.handsFree?', runs by itself':'',style:`grid-column:2;grid-row:${row};animation-delay:${100+i*50}ms`})}${s.handsFree?`<i class="rail${done.has(s.id)?' done':''}" style="grid-column:${s.lane+2};grid-row:${row}/${last+2}"></i>`:''}`}).join('');
+  return `<div class="flow up"><div class="fl1" style="grid-template-columns:${cols}">${g}</div>${flowLegend(p)}<p class="note" style="padding-left:40px;margin:8px 0 0">The number is the start minute. An orange line shows what keeps running by itself while you do the next steps.</p></div>`;
 }
 
 function flowView(p,done=new Set(),cur=null){
@@ -863,20 +917,18 @@ function flowView(p,done=new Set(),cur=null){
   const T=[...new Set(p.items.flatMap(x=>[x.start,x.end]).concat([0,p.total]))].sort((a,b)=>a-b),R=t=>T.indexOf(t)+2,n=T.length-1;
   const rows='auto '+T.slice(1).map((t,i)=>`minmax(${Math.max(26,Math.round((t-T[i])*3))}px,auto)`).join(' ')+' 0px';
   const cols=`40px minmax(120px,1.6fr)${p.lanes>1?` repeat(${p.lanes-1},minmax(92px,1fr))`:''}`;
-  const heads=[...Array(p.lanes)].map((_,l)=>`<div class="lh" style="grid-column:${l+2}${l>0?';color:var(--org)':''}">${l===0?'Your hands':p.lanes>2?'Runs by itself '+l:'Runs by itself'}</div>`).join('');
+  const heads=[...Array(p.lanes)].map((_,l)=>`<div class="lh${l>0?' bg':''}" style="grid-column:${l+2}">${l===0?'Your hands':p.lanes>2?'Runs by itself '+l:'Runs by itself'}</div>`).join('');
   const bgs=[...Array(p.lanes)].map((_,l)=>`<i class="lbg${l>0?' b':''}" style="grid-column:${l+2};grid-row:2/${n+2}"></i>`).join('');
   const ticks=T.map(t=>`<span class="tm" style="grid-row:${R(t)}">${t}</span><i class="rl" style="grid-column:2/-1;grid-row:${R(t)}"></i>`).join('');
-  const boxes=p.items.map(s=>{const l=s.lane,o=p.items.some(x=>x!==s&&x.start<s.end&&s.start<x.end),d=done.has(s.id),c=cur&&cur.id===s.id;
-    return `<button class="fb${o&&l>0?' par2':''}${d?' done':''}${c?' cur':''}" data-done="${s.id}" aria-pressed="${d}" aria-label="${esc(s.title)}. ${esc(s.detail||'')} ${fm(s.minutes)}, from minute ${s.start}. ${d?'Done, tap to mark as open':'Tap to check off'}" style="grid-column:${l+2};grid-row:${R(s.start)}/${R(s.end)};background:${CATS[s.category]};animation-delay:${Math.round(150+s.start*18)}ms">${d?`<span class="fk">${s.id===S.just?ICON.check.replace('<svg','<svg class="pop"'):ICON.check}</span>`:c?'<span class="fn" aria-hidden="true"></span>':''}<b>${esc(s.title)}</b>${s.detail?`<span class="fd">${esc(s.detail)}</span>`:''}<small>${fm(s.minutes)}</small></button>`}).join('');
-  const leg=Object.entries(CATS).map(([k,v])=>`<span style="background:${v}">${k}</span>`).join('');
+  const boxes=p.items.map(s=>flowBox(s,{done,cur,par:s.lane>0&&p.items.some(x=>x!==s&&x.start<s.end&&s.start<x.end),style:`grid-column:${s.lane+2};grid-row:${R(s.start)}/${R(s.end)};animation-delay:${Math.round(150+s.start*18)}ms`})).join('');
   return `<div class="flow up"><div class="fg" style="grid-template-columns:${cols};grid-template-rows:${rows}">${heads}${bgs}${ticks}${boxes}</div>
-  <div class="legend">${leg}</div><p class="note" style="padding-left:52px;margin:8px 0 0">Time runs downward, in minutes. Left is everything you do yourself; next to it is what runs by itself at the same time. Tap a box to check it off.</p></div>`;
+  ${flowLegend(p)}<p class="note" style="padding-left:52px;margin:8px 0 0">Time runs downward, in minutes. Left is everything you do yourself; next to it is what runs by itself at the same time. Tap a box to check it off.</p></div>`;
 }
 
 /* ---------- chat ---------- */
 let chat={rid:null,msgs:[],busy:false,ctl:null};
 function suggestions(r){const q=["What if I'm missing an ingredient?","How do I know it's done?"];const t=(r.steps||[]).find(s=>/cream|custard|sauce|dough|batter|creme|teig/i.test(s.title));if(t)q.unshift(t.title+": what if it doesn't work?");return q}
-function ctxText(r){const p=plan(r.steps),done=new Set(route().v==='l'?(S.libDone[r.id]||[]):(r.done||[])),cur=p.items.find(x=>!done.has(x.id));
+function ctxText(r){const p=plan(r.steps),done=new Set(route().v==='l'?(S.libDone[r.id]||[]):(r.done||[])),cur=curStep(p,done);
   return `You are the cooking assistant in the app "Recipe Flow". Answer in English, friendly, concrete and short (at most 5 sentences), without Markdown or bullet points. Refer to this recipe and the current step. Be careful with food safety questions.
 Recipe: ${r.title} (${r.servings} ${r.unit}).
 Ingredients: ${(r.ingredients||[]).map(i=>i.amount+' '+i.name).join(', ')}.
@@ -886,7 +938,7 @@ Current step: ${cur?cur.title:'all done'}.`}
 function openChat(q){
   const r=getCur();if(!r||!sample)return;
   if(chat.rid!==r.id){chat={rid:r.id,msgs:[],busy:false,ctl:null}}
-  const p=plan(r.steps),done=new Set(route().v==='l'?(S.libDone[r.id]||[]):(r.done||[])),cur=p.items.find(x=>!done.has(x.id)),idx=cur?p.items.indexOf(cur)+1:p.items.length;
+  const p=plan(r.steps),done=new Set(route().v==='l'?(S.libDone[r.id]||[]):(r.done||[])),cur=curStep(p,done),idx=cur?p.items.indexOf(cur)+1:p.items.length;
   $('#ctx').innerHTML=`<i>${idx}</i><span><strong>${esc(cur?cur.title:'All done')}</strong><br><span style="color:#B9CDBF">${esc(r.title)} · Step ${idx} of ${p.items.length}</span></span>`;
   $('#sheet').classList.add('open');$('#sheet').setAttribute('aria-hidden','false');drawChat(r);
   if(q)send(q);else setTimeout(()=>$('#askIn').focus(),50);
@@ -916,7 +968,7 @@ document.addEventListener('pause',e=>{const h=e.target.closest&&e.target.closest
 document.addEventListener('ended',e=>{const h=e.target.closest&&e.target.closest('.hvid');if(h){h.classList.remove('playing');e.target.load()}},true);
 document.addEventListener('click',async e=>{
   const hv=e.target.closest('.hvid');if(hv){const v=hv.querySelector('video');if(v.paused||v.ended){v.muted=!SFX.on;play('play');v.play().then(()=>hv.classList.add('playing')).catch(()=>{})}else{v.pause()}return}
-  const t=e.target.closest('button,[data-chat]');if(!t)return;
+  const t=e.target.closest('button,[data-chat]');if(!t)return;S.follow=!!t.dataset.follow;
   if(t.id==='gin'||t.dataset.gsign){gSignIn();return}
   if(t.id==='uav'){if(!t.classList.contains('warn')){t.classList.add('warn');t.textContent='Sign out?';setTimeout(()=>{if(t.classList.contains('warn'))authUI()},4000)}else{FB.signOut()}return}
   if(t.id==='snd'){SFX.on=!SFX.on;try{localStorage.setItem(SND_KEY,SFX.on?'1':'0')}catch(err){}sndBtn();if(SFX.on)play('tick');return}
@@ -934,6 +986,10 @@ document.addEventListener('click',async e=>{
   else if(t.dataset.replay){const d=document.querySelector('.demo');if(d){$('#app').classList.remove('still');d.outerHTML=heroDemo();play('whoosh');clearTimeout(SFX.t);SFX.t=setTimeout(()=>play('ding'),2150)}}
   else if(t.dataset.del){const id=t.dataset.del;if(S.confirm!==id){S.confirm=id;render();setTimeout(()=>{if(S.confirm===id){S.confirm=null;render()}},4000);return}
     S.confirm=null;play('remove');try{await store.del(id);if(t.dataset.back)location.hash=''}catch(err){banner("Couldn't delete.");render()}}
+  else if(t.dataset.ing){$('#ingd').showModal();play('tick')}
+  else if(t.dataset.ingclose)$('#ingd').close();
+  else if(t.dataset.reset){const ro=route();play('whoosh');if(ro.v==='l')S.libDone[ro.id]=[];else{const r=recipes.find(x=>x.id===ro.id);if(!r)return;r.done=[];try{await store.upd(r.id,{done:[]})}catch(err){banner("Couldn't save the check-off.")}}
+    const h='#'+ro.v+'-'+ro.id+'-cook';if(location.hash===h){render();scrollTo(0,0)}else location.hash=h}
   else if(t.dataset.done&&route().v==='l'){const id=route().id,d=new Set(S.libDone[id]||[]);const lr=library.find(x=>x.id===id),was=d.has(t.dataset.done);was?d.delete(t.dataset.done):d.add(t.dataset.done);play(was?'uncheck':lr&&d.size===lr.steps.length?'finish':'check');S.libDone[id]=[...d];S.just=t.dataset.done;setTimeout(()=>{S.just=null},600);render()}
   else if(t.dataset.savelib){const r=library.find(x=>x.id===t.dataset.savelib);if(!r||!store)return;t.disabled=true;
     const copy={...r,id:'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),createdAt:Date.now(),done:[],libId:r.id,tags:[r.category].concat(r.tags||[]).filter((x,i,a)=>x&&a.indexOf(x)===i).slice(0,3)};delete copy.order;
@@ -957,7 +1013,7 @@ document.addEventListener('dragover',e=>{const d=e.target.closest&&e.target.clos
 document.addEventListener('dragleave',e=>{const d=e.target.closest&&e.target.closest('#drop');if(d)d.classList.remove('over')});
 document.addEventListener('drop',e=>{const d=e.target.closest&&e.target.closest('#drop');if(d){e.preventDefault();const f=e.dataTransfer.files[0];if(f&&f.type.startsWith('image/')){if(S.fileUrl)URL.revokeObjectURL(S.fileUrl);S.file=f;S.fileUrl=URL.createObjectURL(f);S.err='';render()}}});
 
-const BUILD='20261223075113';
+const BUILD='20261223080104';
 /* live version: reload once when a newer build is online (GitHub Pages lets browsers cache pages for 10 minutes) */
 if(typeof window.claude==='undefined'&&BUILD!=='dev'){fetch(location.pathname,{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/BUILD\x3d'(\w+)'/);
   if(m&&m[1]!==BUILD){let seen='';try{seen=sessionStorage.getItem('rf-build')}catch(e){}if(seen!==m[1]){try{sessionStorage.setItem('rf-build',m[1])}catch(e){}location.reload()}}}).catch(()=>{})}
