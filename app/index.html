@@ -312,7 +312,7 @@ function fillNut(r){if(hasNut(r)||!store||S.nut[r.id])return;const f=withNut(r);
 const nutLine=r=>{r=withNut(r);return hasNut(r)?`<span class="m nl">${[r.kcal?r.kcal+' kcal':'','Fat '+r.fat+' g','Protein '+r.protein+' g','Carbs '+r.carbs+' g'].filter(Boolean).map(x=>x.replace(/ /g,'&nbsp;')).join(' · ')}</span>`:''};
 function kcalCard(r){const P=+r.protein||0,F=+r.fat||0,C=+r.carbs||0,src=r.nutriSrc?'from the recipe':'estimated';
   const head=`<b>${r.kcal?r.kcal+' kcal':'n/a'}</b>per ${per(r)}, ${src}`;
-  if(!(P||F||C)){const st=S.nut[r.id];const msg=st==='busy'?'Estimating fat, protein and carbs …':st==='fail'?"Couldn't estimate fat, protein and carbs.":sample?'':FB.ready?'Sign in to see fat, protein and carbs.':'';
+  if(!(P||F||C)){const st=S.nut[r.id];const msg=st==='busy'?'Estimating fat, protein and carbs …':st==='fail'?"Couldn't estimate fat, protein and carbs.":sample?'':aiGate()==='out'?'Sign in to see fat, protein and carbs.':'';
     return `<div>${head}${msg?`<span class="kmsg">${msg}</span>`:''}</div>`}
   const e=[F*9,P*4,C*4],sum=e[0]+e[1]+e[2]||1,pc=e.map(x=>Math.round(x/sum*100)),col=['var(--org)','var(--dark)','var(--lime)'];
   let a=0;const stops=e.map((x,k)=>{const from=a;a+=x/sum*100;return `${col[k]} ${from.toFixed(2)}% ${a.toFixed(2)}%`}).join(',');
@@ -425,7 +425,7 @@ async function initStore(){
       del:async id=>{recipes=recipes.filter(x=>x.id!==id);local.put(recipes);render()},
       upd:async(id,d)=>{recipes=recipes.map(x=>x.id===id?{...x,...d}:x);local.put(recipes);render()}};
     recipes=local.all().map(legacy);loaded=true;
-    fetch('../data/recipe-ideas.json').then(r=>r.ok?r.json():[]).then(L=>{if(Array.isArray(L)&&L.length){library=L.map(legacy).sort((x,y)=>(x.order||0)-(y.order||0));render()}}).catch(()=>{});banner('Your recipes are only saved in this browser.');render();
+    fetch('../data/recipe-ideas.json').then(r=>r.ok?r.json():[]).then(L=>{if(Array.isArray(L)&&L.length){library=L.map(legacy).sort((x,y)=>(x.order||0)-(y.order||0));render()}}).catch(()=>{});S.bannerText=LOCAL_MSG;render();
     if(typeof window.claude==='undefined')initFirebase();
   }
 }
@@ -477,13 +477,20 @@ document.addEventListener('pointerdown',e=>{const el=e.target.closest('a,button'
 
 /* ---------- Google login + Gemini (live version, Firebase) ---------- */
 const FBV='13.5.0',FBB='https://www.gstatic.com/firebasejs/'+FBV+'/';
-const FB={ready:false,user:null,unsub:null,m:null,signOut:()=>{}};
+const FB={loading:false,ready:false,known:false,aiErr:false,user:null,unsub:null,m:null,signOut:()=>{}};
+/* What stands between the visitor and recipe reading: '' nothing, 'out' not signed in, 'wait' still restoring the sign-in or loading, 'fail' loading failed, 'none' not offered here */
+const aiGate=()=>sample?'':FB.known&&!FB.user?'out':FB.user&&FB.aiErr?'fail':FB.loading||FB.ready?'wait':'none';
+const LOCAL_MSG='Your recipes are only saved in this browser.';
 const loadJS=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(new Error('load '+src));document.head.appendChild(s)});
 const localStore=()=>({kind:'local',save:async r=>{recipes=[r,...recipes.filter(x=>x.id!==r.id)];local.put(recipes);render()},
   del:async id=>{recipes=recipes.filter(x=>x.id!==id);local.put(recipes);render()},
   upd:async(id,d)=>{recipes=recipes.map(x=>x.id===id?{...x,...d}:x);local.put(recipes);render()}});
 const plain=o=>JSON.parse(JSON.stringify(o));
 async function initFirebase(){
+  FB.loading=true;render();
+  try{await startFirebase()}finally{FB.loading=false;render()}
+}
+async function startFirebase(){
   try{await loadJS('firebase-config.js')}catch(e){return}
   const cfg=window.RF_FIREBASE;if(!cfg||!cfg.apiKey)return;
   let A,AU,FS;
@@ -494,8 +501,8 @@ async function initFirebase(){
   FB.m={app,AU,FS,auth,db};FB.signOut=()=>AU.signOut(auth);FB.ready=true;authUI();render();
   AU.onAuthStateChanged(auth,async u=>{
     if(FB.unsub){FB.unsub();FB.unsub=null}
-    FB.user=u;authUI();
-    if(!u){store=localStore();recipes=local.all().map(legacy);sample=null;limits={};S.bannerText='Your recipes are only saved in this browser.';render();return}
+    FB.user=u;FB.known=true;authUI();
+    if(!u){store=localStore();recipes=local.all().map(legacy);sample=null;limits={};S.bannerText=LOCAL_MSG;render();return}
     initGemini();
     const col=FS.collection(db,'users',u.uid,'recipes');
     const mine=local.all();
@@ -511,7 +518,9 @@ async function initFirebase(){
 const GEM_MODELS=['gemini-4-hydrogen','gemini-3.5-flash-lite','gemini-3.8-flash'];
 async function initGemini(){
   if(sample)return;
-  let AI;try{AI=await import(FBB+'firebase-ai.js')}catch(e){return}
+  FB.aiErr=false;
+  let AI;try{AI=await import(FBB+'firebase-ai.js')}catch(e){FB.aiErr=true;render();return}
+  if(!FB.user)return;
   const ai=AI.getAI(FB.m.app,{backend:new AI.GoogleAIBackend()});
   let mi=0;
   const model=(tools)=>AI.getGenerativeModel(ai,{model:GEM_MODELS[mi],...(tools?{tools}:{})});
@@ -546,7 +555,7 @@ async function initGemini(){
   sample=fn;limits={webSearch:true,images:true};S.ai='Gemini';render();
 }
 function authUI(){const gin=$('#gin'),uav=$('#uav');if(!gin||!uav)return;
-  gin.hidden=!(FB.ready&&!FB.user);uav.hidden=!FB.user;uav.classList.remove('warn');
+  gin.hidden=!(FB.known&&!FB.user)||route().v==='add';uav.hidden=!FB.user;uav.classList.remove('warn');
   if(FB.user){const n=FB.user.displayName||FB.user.email||'?';uav.title=n+' · tap to sign out';uav.setAttribute('aria-label','Signed in as '+n+', tap to sign out');
     if(FB.user.photoURL&&/^https:\/\//.test(FB.user.photoURL)){uav.innerHTML='';const im=document.createElement('img');im.alt='';im.referrerPolicy='no-referrer';im.src=FB.user.photoURL;uav.appendChild(im)}else uav.textContent=n.trim()[0].toUpperCase()}}
 async function gSignIn(){if(!FB.ready)return;const {AU,auth}=FB.m;try{await AU.signInWithPopup(auth,new AU.GoogleAuthProvider());play('save')}catch(e){if(e&&e.code!=='auth/popup-closed-by-user'&&e.code!=='auth/cancelled-popup-request'){banner(e.code==='auth/popup-blocked'?'Your browser blocked the sign-in window. Allow pop-ups for this site and try again.':e.code==='auth/operation-not-allowed'?'Google sign-in is not switched on for this project yet.':"Sign-in didn't work. Please try again.");render()}}}
@@ -587,8 +596,10 @@ window.addEventListener('hashchange',()=>{S.confirm=null;S.err='';closeChat();re
 function render(){
   const r=route(),app=$('#app');
   $('#navHome').classList.toggle('on',r.v==='home');
-  const showBanner=S.bannerText&&!(r.v==='home'&&!recipes.length);
-  let html=`<div class="banner${showBanner?' show':''}" id="banner">${esc(S.bannerText||'')}${FB.ready&&!FB.user?`<button class="pill lime bb" data-gsign="1">Sign in with Google</button>`:''}</div>`;
+  authUI();
+  /* Add recipe has its own sign-in button, so it gets no second one in the header or banner */
+  const showBanner=S.bannerText&&!(r.v==='home'&&!recipes.length)&&!(S.bannerText===LOCAL_MSG&&(aiGate()==='wait'||(r.v==='add'&&aiGate()==='out')));
+  let html=`<div class="banner${showBanner?' show':''}" id="banner">${esc(S.bannerText||'')}${FB.known&&!FB.user&&r.v!=='add'?`<button class="pill lime bb" data-gsign="1">Sign in with Google</button>`:''}</div>`;
   if(r.v==='add')html+=viewAdd();
   else if(r.v==='r'){const rec=recipes.find(x=>x.id===r.id);html+=rec?viewRecipe(rec):(loaded?`<div class="empty up"><h2>Recipe not found</h2><a class="pill" href="#">Back to collection</a></div>`:'<p class="note">Loading …</p>')}
   else if(r.v==='l'){const rec=library.find(x=>x.id===r.id);html+=rec?viewRecipe(rec,true):'<p class="note">Loading …</p>'}
@@ -688,7 +699,7 @@ function viewHome(){
   <h1>Cook while you wait.</h1>
   <p class="lead">Every recipe has waiting time: the water boils, the pasta cooks, the oven heats up. Recipe Flow fills those gaps with your next steps, so you finish sooner.</p>
   <div class="ctas">${addBtn}${ex?`<a class="pill big" href="#l-${esc(ex.id)}" style="background:var(--card)">Show example</a>`:''}</div>
-  ${sample?'':FB.ready?'<p class="note" style="margin:10px 0 0">Sign in with Google to add your own recipes.</p>':'<p class="note" style="margin:10px 0 0">Adding your own recipes needs Claude; the examples work everywhere.</p>'}
+  ${aiGate()==='out'?'<p class="note" style="margin:10px 0 0">Sign in with Google to add your own recipes.</p>':aiGate()!=='none'?'':'<p class="note" style="margin:10px 0 0">Adding your own recipes needs Claude; the examples work everywhere.</p>'}
   
   <ul class="feat" aria-label="What you get"><li><i><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2"/><path d="M10 2h4"/></svg></i>Time saved per recipe</li><li><i><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 6.5A7 7 0 1 0 17 17.5"/><path d="M4 10h9M4 14h9"/></svg></i>Price per serving</li><li><i><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c1 3 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5 0 2 1 3 2 3 0-3-1-5 1-8.5z"/></svg></i>kcal per serving</li></ul>
   </div><figure class="hvid up" style="animation-delay:120ms"><video src="media/how-it-works-v4.mp4" poster="media/how-it-works-v4.jpg" playsinline preload="metadata" aria-label="Video: Recipe Flow turns a recipe into a clear plan with ingredients, tools and steps, cooks steps in parallel to save 20 minutes, and shows calories, nutrition and cost per serving."></video><button class="vplay" data-vplay="1" aria-label="Play the explainer video with sound"><svg width="30" height="30" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.2-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z" fill="currentColor"/></svg></button></figure></section>`;
@@ -753,7 +764,7 @@ function viewAdd(){
   const tabs=[['link','Link'],['text','Text'],['photo','Photo']].map(([k,l])=>`<button role="tab" aria-selected="${S.mode===k}" data-mode="${k}">${l}</button>`).join('');
   let body='';
   if(S.mode==='link')body=`<div class="fld up"><label for="url">Link to the recipe page</label><input class="box" id="url" type="url" inputmode="url" placeholder="https://…" value="${esc(S.url||'')}">
-    <span class="note">${limits.webSearch?(S.ai||'Claude')+(S.ai?' opens the link and reads the recipe.':' looks up the recipe for this link on the web.')+' The result may differ slightly from the page, so give it a quick check.':FB.ready?'Sign in with Google to read recipes from a link.':"Opening links isn't possible here right now. Paste the recipe text into the Text tab."}</span></div>`;
+    <span class="note">${limits.webSearch?(S.ai||'Claude')+(S.ai?' opens the link and reads the recipe.':' looks up the recipe for this link on the web.')+' The result may differ slightly from the page, so give it a quick check.':!sample&&aiGate()!=='none'?'':"Opening links isn't possible here right now. Paste the recipe text into the Text tab."}</span></div>`;
   if(S.mode==='text')body=`<div class="fld up"><label for="txt">Recipe text</label><textarea class="box" id="txt" placeholder="Paste ingredients and method here …">${esc(S.text||'')}</textarea>
     <span class="note">No recipe at hand? <button class="linkbtn" id="ex">Insert example</button></span></div>`;
   if(S.mode==='photo')body=!limits.images&&sample?`<div class="note up">Photos can't be read here right now. Paste the recipe text into the Text tab.</div>`:
@@ -767,7 +778,7 @@ function viewAdd(){
   ${S.err?`<div class="err" role="alert">${esc(S.err)}</div>`:''}
   ${S.busy?`${cookLoader()}`:
   `<button class="go up" id="go" style="animation-delay:160ms" ${off?'disabled':''}>Create flow ${ICON.arrow}</button>`}
-  ${off?(FB.ready?'<p class="note">Sign in with Google to read recipes. <button class="pill lime bb" data-gsign="1" style="margin-left:6px">Sign in with Google</button></p>':'<p class="note">Recipe analysis needs Claude and is not available in this view.</p>'):''}</section>`;
+  ${off?({wait:'<p class="note" role="status">Getting ready …</p>',fail:'<p class="note" role="alert">Recipe reading could not be loaded. Check your connection and reload the page.</p>',out:'<p class="note">Sign in with Google to read recipes. <button class="pill lime bb" data-gsign="1" style="margin-left:6px">Sign in with Google</button></p>'}[aiGate()]||'<p class="note">Recipe analysis needs Claude and is not available in this view.</p>'):''}</section>`;
 }
 
 const PROMPT=`You are the recipe parser of the app "Recipe Flow". Read the recipe and answer ONLY with JSON in exactly this shape:
@@ -946,7 +957,7 @@ document.addEventListener('dragover',e=>{const d=e.target.closest&&e.target.clos
 document.addEventListener('dragleave',e=>{const d=e.target.closest&&e.target.closest('#drop');if(d)d.classList.remove('over')});
 document.addEventListener('drop',e=>{const d=e.target.closest&&e.target.closest('#drop');if(d){e.preventDefault();const f=e.dataTransfer.files[0];if(f&&f.type.startsWith('image/')){if(S.fileUrl)URL.revokeObjectURL(S.fileUrl);S.file=f;S.fileUrl=URL.createObjectURL(f);S.err='';render()}}});
 
-const BUILD='20261222222039';
+const BUILD='20261223075113';
 /* live version: reload once when a newer build is online (GitHub Pages lets browsers cache pages for 10 minutes) */
 if(typeof window.claude==='undefined'&&BUILD!=='dev'){fetch(location.pathname,{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/BUILD\x3d'(\w+)'/);
   if(m&&m[1]!==BUILD){let seen='';try{seen=sessionStorage.getItem('rf-build')}catch(e){}if(seen!==m[1]){try{sessionStorage.setItem('rf-build',m[1])}catch(e){}location.reload()}}}).catch(()=>{})}
