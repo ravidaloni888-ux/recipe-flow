@@ -47,7 +47,7 @@ claude-share{--claude-height:38px;--claude-radius:999px}
 <a class="logo" href="#" aria-label="Recipe Flow, back to collection"><span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#16241C" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h7a4 4 0 0 1 4 4 4 4 0 0 0 4 4h1"/><path d="M4 18h7a4 4 0 0 0 4-4"/></svg></span>recipe flow</a>
 <nav class="nav" aria-label="Main navigation">
 <a class="pill" id="navHome" href="#" hidden>Recipes</a>
-<a class="pill lime" id="navAdd" href="#new" aria-label="Add recipe" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span class="lbl">Add recipe</span></a>
+<a class="pill" id="navAdd" href="#new" aria-label="Add recipe" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span class="lbl">Add recipe</span></a>
 <button class="pill gbtn" id="gin" hidden><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.4h6.5a5.6 5.6 0 0 1-2.4 3.6v3h3.9c2.3-2.1 3.5-5.2 3.5-8.7z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-2.9l-3.9-3c-1.1.7-2.5 1.2-4.1 1.2-3.1 0-5.8-2.1-6.7-5H1.3v3.1A12 12 0 0 0 12 24z"/><path fill="#FBBC05" d="M5.3 14.3a7.2 7.2 0 0 1 0-4.6V6.6h-4a12 12 0 0 0 0 10.8z"/><path fill="#EA4335" d="M12 4.8c1.8 0 3.3.6 4.6 1.8l3.4-3.4A12 12 0 0 0 1.3 6.6l4 3.1c.9-2.9 3.6-4.9 6.7-4.9z"/></svg><span class="lbl">Sign in</span></button>
 <button class="pill uav" id="uav" hidden aria-label="Signed in, tap to sign out"></button>
 <button class="pill snd" id="snd" aria-pressed="true" aria-label="Sound on" title="Sound on"></button>
@@ -259,18 +259,37 @@ button.fb:hover{filter:brightness(.97)}
 .ov h1{font-size:clamp(32px,4.6vw,54px)}
 .facts{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:16px 0 0;padding:0;list-style:none;font-size:16px;font-weight:500}
 .ova{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:22px}
-.pill.go2{height:56px;padding:0 26px;font-size:17px;background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.pill.go2{height:56px;padding:0 26px;font-size:17px;font-weight:700;background:var(--lime);color:#16241C;border-color:var(--lime)}
+.ova .pill:not(.go2){background:var(--card)}
+/* the path: add recipe, view recipe, cook. Green is always the next step */
+.way{display:flex;align-items:center;gap:10px;margin:0 0 16px}
+.way .ba{width:44px;height:44px;flex:none;border-radius:50%;background:var(--card);display:grid;place-items:center;text-decoration:none}
+.path{list-style:none;display:flex;align-items:center;gap:10px;margin:0;padding:0;font-size:14px;font-weight:600;color:var(--mut)}
+.path li{display:flex;align-items:center;gap:10px;white-space:nowrap}
+.path li+li::before{content:"";width:clamp(10px,4vw,44px);height:2px;border-radius:2px;background:var(--line)}
+.path li>*{display:inline-flex;align-items:center;gap:8px;min-height:44px;text-decoration:none;color:inherit}
+.path a:hover{text-decoration:underline}
+.path i{width:26px;height:26px;flex:none;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;font:700 13px var(--hd)}
+.path i svg{width:14px;height:14px}
+.path .ok{color:var(--ink)}.path .ok i{background:var(--soft);border-color:var(--soft)}.path .ok i svg path{stroke:var(--ink)}
+.path .on{color:var(--ink)}.path .on i{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.add .way{margin-bottom:0}.ckh{flex-wrap:wrap}.ckh .way{margin:0}
+@media(max-width:480px){.path .w{display:none}}@media(max-width:350px){.path,.path li{gap:6px}.path li>*{gap:5px}}
+.ready{display:flex;align-items:center;gap:10px;margin:0 0 14px;font-size:15px;font-weight:500}
+.ready i{width:24px;height:24px;flex:none;border-radius:50%;background:var(--lime);display:grid;place-items:center}.ready svg{width:15px;height:15px}
+.gobar a{height:52px;padding:0 22px;border-radius:18px;background:var(--lime);color:#16241C;font-weight:700;font-size:16px;flex:none;display:inline-flex;align-items:center;gap:8px;text-decoration:none}
+.gobar[hidden]{display:none}.gobar>span{min-width:0}.gobar strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ov .src{margin-top:18px;font-size:14px}
 .ovg{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:16px;align-items:start;margin-bottom:16px}
 .need{list-style:none;margin:0;padding:0;columns:2;column-gap:36px;font-size:15px}
 .need li{display:flex;justify-content:space-between;gap:14px;padding:10px 0;border-bottom:1px solid var(--soft);break-inside:avoid}
 .need b{font-weight:600;text-align:right;flex:none;max-width:55%}
 .costs summary{cursor:pointer;font-size:14px;font-weight:600;padding:12px 0}.costs .zt{max-width:460px}
-@media(max-width:760px){.ov,.ovg{grid-template-columns:minmax(0,1fr)}.ov .dish{height:210px}.need{columns:1}
+@media(max-width:760px){.ov,.ovg{grid-template-columns:minmax(0,1fr)}.ov .dish{height:180px}.need{columns:1}
 .ova{gap:8px}.ova .go2{flex:1 0 100%}.ova .pill{justify-content:center}.ova .pill:not(.go2){flex:1 1 auto;padding:0 10px;font-size:14px}}
 /* cooking: only the flow chart and the current step */
-.ckh{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}.ckh .back{margin:0;min-height:44px}
-.ckh>div{display:flex;gap:8px}.ckt{font-size:clamp(24px,3.4vw,36px);margin-bottom:14px}
+.ckh{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.ckh>div:last-child{display:flex;gap:8px}.ckt{font-size:clamp(24px,3.4vw,36px);margin-bottom:14px}
 #vbody .flow{margin-top:14px}
 .lh.bg::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--org);margin-right:6px}
 .fb .fo{position:absolute;top:8px;right:8px;width:20px;height:20px;border-radius:50%;border:2px solid rgba(22,36,28,.6);background:rgba(255,255,255,.5)}
@@ -625,12 +644,12 @@ const GEAR_TINTS=['#E6E3FF','#FFD9CC','#D4F0FF','#F1FFB8','#E4E4DE','#C8F169'];
 const gearIcon=n=>GI((GEAR.find(([re])=>re.test(n))||[0,'<path d="M7 2v8M5 2v5a2 2 0 0 0 4 0V2M7 10v12"/><path d="M17 2c-2.2 2.2-2.2 7.5 0 9.5V22"/>'])[1]);
 const NARROW=matchMedia('(max-width:640px)');NARROW.addEventListener('change',()=>{if(route().cook)render()});
 const route=()=>{const h=location.hash.slice(1);if(h==='new')return{v:'add'};const cook=h.endsWith('-cook'),id=h.slice(2).replace(/-cook$/,'');if(h.startsWith('r-'))return{v:'r',id,cook};if(h.startsWith('l-'))return{v:'l',id,cook};return{v:'home'}};
-window.addEventListener('hashchange',()=>{S.confirm=null;S.err='';closeChat();render();scrollTo(0,0)});
+window.addEventListener('hashchange',()=>{S.confirm=null;S.err='';if(S.fresh&&(route().cook||route().id!==S.fresh))S.fresh='';closeChat();render();scrollTo(0,0)});
 
 function render(){
   const r=route(),app=$('#app');
   /* the start page has its own add buttons and is the collection itself, so both links only show elsewhere */
-  $('#navHome').hidden=$('#navAdd').hidden=r.v==='home';
+  $('#navHome').hidden=r.v==='home';$('#navAdd').hidden=r.v==='home'||r.v==='add';
   authUI();
   /* Add recipe has its own sign-in button, so it gets no second one in the header or banner */
   const showBanner=S.bannerText&&!(r.v==='home'&&!recipes.length)&&!(S.bannerText===LOCAL_MSG&&(aiGate()==='wait'||(r.v==='add'&&aiGate()==='out')||r.cook));
@@ -645,10 +664,21 @@ function render(){
   app.innerHTML=html;
   if(ov){const nv=$('.hvid video');if(nv){try{nv.currentTime=vt}catch(e){}if(!ov.paused&&!ov.ended){nv.play().catch(()=>{});nv.closest('.hvid').classList.add('playing')}}}
   if(keep){const el=document.getElementById(keep);if(el&&el!==document.body){el.focus();try{if(pos!=null)el.setSelectionRange(pos,pos)}catch(e){}}}
+  goBar();
   if(r.cook&&S.follow){S.follow=false;const el=$('.fb.cur');if(el){const b=el.getBoundingClientRect();if(b.top<80||b.bottom>innerHeight-110)el.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}}
   if(r.v==='add'&&S.mode==='text'){const t=$('#txt');if(t&&S.text!==undefined&&t.value!==S.text)t.value=S.text}
 }
 
+
+/* the way through the app, shown on every page of it; finished steps lead back, "Cook" leads on */
+function pathNav(at,{lib,base='',cookable}={}){
+  const st=[[(lib?'Pick':'Add')+'<span class="w"> recipe</span>',lib&&at>1?'#':''],['View<span class="w"> recipe</span>',at>2?base:''],['Cook',at===2&&cookable?base+'-cook':'']];
+  return `<div class="way"><a class="ba" href="${at>2?base:'#'}" aria-label="${at>2?'Back to the recipe':'Back to all recipes'}">${ICON.backA}</a><ol class="path" aria-label="Your way to cooking">${st.map(([l,h],i)=>{const n=i+1,in_=`<i aria-hidden="true">${n<at?ICON.check:n}</i><span>${l}</span>${n<at?'<span class="sr">, done</span>':''}`;
+    return `<li class="${n<at?'ok':n===at?'on':''}"${n===at?' aria-current="step"':''}>${h?`<a href="${h}">${in_}</a>`:`<span>${in_}</span>`}</li>`}).join('')}</ol></div>`;
+}
+/* recipe page: keep "Start cooking" in reach whenever the main button is off screen */
+function goBar(){const g=$('#gobar'),m=$('.ova .go2');if(!g||!m)return;const b=m.getBoundingClientRect();g.hidden=b.bottom>60&&b.bottom<=innerHeight}
+addEventListener('scroll',goBar,{passive:true});addEventListener('resize',goBar);
 
 /* ---------- dish illustrations ---------- */
 const DBG={pasta:'#FFD9CC',stew:'#FBE3C9',cake:'#E6E3FF',muffin:'#D4F0FF',soup:'#F1FFB8',salad:'#DFF3C9',plate:'#E4E4DE'};
@@ -809,12 +839,13 @@ function viewAdd(){
     <input id="cam" type="file" class="sr" accept="image/*" capture="environment"></label>
     <p class="note" style="text-align:center;margin:10px 0 0">or <label for="pick" class="linkbtn" style="cursor:pointer">choose a photo you already have</label><input id="pick" type="file" class="sr" accept="image/*"></p>`;
   const off=!sample;
-  return `<section class="add"><h1 class="up">Drop in your recipe.</h1><p class="note up" style="font-size:16px;margin:0;animation-delay:60ms">The app reads it and builds a cooking plan where you do steps in parallel.</p>
+  return `<section class="add">${pathNav(1)}<h1 class="up">Drop in your recipe.</h1><p class="note up" style="font-size:16px;margin:0;animation-delay:60ms">The app reads it and builds a cooking plan where you do steps in parallel.</p>
   <div class="seg up" role="tablist" aria-label="Input type" style="animation-delay:100ms">${tabs}</div>${body}
   ${S.err?`<div class="err" role="alert">${esc(S.err)}</div>`:''}
   ${S.busy?`${cookLoader()}`:
-  `<button class="go up" id="go" style="animation-delay:160ms" ${off?'disabled':''}>Create flow ${ICON.arrow}</button>`}
-  ${off?({wait:'<p class="note" role="status">Getting ready …</p>',fail:'<p class="note" role="alert">Recipe reading could not be loaded. Check your connection and reload the page.</p>',out:'<p class="note">Sign in with Google to read recipes. <button class="pill lime bb" data-gsign="1" style="margin-left:6px">Sign in with Google</button></p>'}[aiGate()]||'<p class="note">Recipe analysis needs Claude and is not available in this view.</p>'):''}</section>`;
+  aiGate()==='out'?`<button class="go up" data-gsign="1" style="animation-delay:160ms">Sign in with Google to continue</button>`:
+  `<button class="go up" id="go" style="animation-delay:160ms" ${off?'disabled':''}>Show my recipe ${ICON.arrow}</button>`}
+  ${off?({wait:'<p class="note" role="status">Getting ready …</p>',fail:'<p class="note" role="alert">Recipe reading could not be loaded. Check your connection and reload the page.</p>',out:'<p class="note">You only sign in once. What you entered stays here.</p>'}[aiGate()]||'<p class="note">Recipe analysis needs Claude and is not available in this view.</p>'):''}</section>`;
 }
 
 const PROMPT=`You are the recipe parser of the app "Recipe Flow". Read the recipe and answer ONLY with JSON in exactly this shape:
@@ -842,7 +873,7 @@ async function analyze(){
   try{
     const j=await sample.json(input,opts);const c=clean(j);
     const rec={...c,id:'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),createdAt:Date.now(),done:[],source:S.mode==='link'?S.url:''};
-    await store.save(rec);play('save');S.text='';S.url='';S.file=null;S.fileUrl='';location.hash='r-'+rec.id;
+    await store.save(rec);play('save');S.text='';S.url='';S.file=null;S.fileUrl='';S.fresh=rec.id;location.hash='r-'+rec.id;
   }catch(e){S.err=e&&e.code==='rate_limited'?'Too many requests right now. Try again in a minute.':e&&e.code==='not_granted'?'Recipe analysis was not allowed.':(e&&e.message)||"That didn't work. Please try again."}
   finally{clearInterval(tick);S.busy=false;render()}
 }
@@ -875,7 +906,7 @@ function viewRecipe(r,lib){
   if(cook){
     const bump=S.lastLeft&&S.lastLeft.id===r.id&&S.lastLeft.v!==left;S.lastLeft={id:r.id,v:left};
     const side=cur?ready(p,done).filter(x=>x!==cur&&x.handsFree&&x.start<cur.end):[];
-    return `<div class="ckh"><a class="back" href="${base}">${ICON.backA}Overview</a><div>${(r.ingredients||[]).length?'<button class="pill" data-ing="1">Ingredients</button>':''}${sample?`<button class="pill lime" data-chat="1" aria-label="Ask the assistant">${ICON.chat}Ask</button>`:''}</div></div>
+    return `<div class="ckh">${pathNav(3,{lib,base})}<div>${(r.ingredients||[]).length?'<button class="pill" data-ing="1">Ingredients</button>':''}${sample?`<button class="pill" data-chat="1" aria-label="Ask the assistant">${ICON.chat}Ask</button>`:''}</div></div>
   <h1 class="ckt">${esc(r.title)}</h1>
   <div id="vbody"><div class="prog"><div><strong>${done.size} of ${n} done</strong><span class="note${bump?' bump':''}">${cur?'about '+fm(left)+' left':'Done!'}</span></div><div class="tr"><i style="width:${Math.round(done.size/n*100)}%"></i></div></div>${NARROW.matches?flowNarrow(p,done,cur):flowView(p,done,cur)}</div>
   <div class="nowbar">${cur?`<span>${cur.handsFree?'Runs by itself':'Now'}, ${fm(cur.minutes)}<strong>${esc(cur.title)}</strong>${side.length?`<span class="ws">At the same time: ${side.map(x=>esc(x.title)).join(', ')}</span>`:''}</span><button id="nowdone" data-done="${esc(cur.id)}" data-follow="1" aria-label="Done: ${esc(cur.title)}">Done</button>`:`<span>All steps done<strong>Enjoy your meal!</strong></span><button id="nowdone" data-reset="1">Start over</button>`}</div>
@@ -886,18 +917,20 @@ function viewRecipe(r,lib){
   const mine=lib&&recipes.find(x=>x.libId===r.id);
   const save=lib?(mine?`<a class="pill" href="#r-${esc(mine.id)}">In your recipes</a>`:`<button class="pill" data-savelib="${esc(r.id)}">Save to my recipes</button>`)
     :`<button class="ib${S.confirm===r.id?' warn':''}" data-del="${esc(r.id)}" data-back="1" aria-label="${S.confirm===r.id?'Confirm delete':'Delete recipe'}" style="${S.confirm===r.id?'':'background:var(--card)'}">${S.confirm===r.id?'Really delete?':ICON.trash}</button>`;
-  return `<a class="back" href="#">${ICON.backA}All recipes</a>
+  return `${pathNav(2,{lib,base,cookable:!all})}
+  ${S.fresh===r.id?`<p class="ready up" role="status"><i>${ICON.check}</i>Your recipe is ready. Take a quick look, then start cooking.</p>`:''}
   <div class="ov up"><div class="dish" style="background:${DBG[dishType(r)]}" role="img" aria-label="Illustration of ${esc(r.title)}"><i class="dot d1"></i><i class="dot d2"></i><i class="dot d3"></i>${dishSVG(r)}</div>
   <div><h1>${esc(r.title)}</h1>
   <ul class="facts"><li>${fm(p.total)}</li>${p.saved?`<li class="gain">${fm(p.saved)} saved</li>`:''}<li>${r.servings} ${esc(r.unit)}</li><li style="text-transform:capitalize">${esc(r.difficulty)}</li></ul>
-  <div class="ova">${start}${save}${sample?`<button class="pill lime" data-chat="1">${ICON.chat}Ask the assistant</button>`:''}</div>
+  <div class="ova">${start}${save}${sample?`<button class="pill" data-chat="1">${ICON.chat}Ask the assistant</button>`:''}</div>
   ${r.source&&/^https:\/\//.test(r.source)?`<a class="src" href="${esc(r.source)}" target="_blank" rel="noopener">${ISRC}Original recipe on ${esc(host(r.source))}</a>`:''}</div></div>
   <div class="ovg"><section class="panel up" style="animation-delay:80ms"><div class="ph"><h2>Ingredients</h2><span class="note">for ${r.servings} ${esc(r.unit)}</span></div>${need}
   ${rows?`<details class="costs"><summary>What it costs: about ${eur(cost)}</summary><table class="zt"><thead><tr><th scope="col">Ingredient</th><th scope="col">Est. cost</th></tr></thead><tbody>${rows}</tbody><tfoot><tr><th scope="row">Total</th><td>${eur(cost)}</td></tr></tfoot></table><p class="note">${lib?'Prices are estimates; amounts are from the original recipe.':'Prices and calories are estimates by Claude.'}</p></details>`:''}</section>
   ${(r.equipment||[]).length?`<section class="panel up" style="animation-delay:140ms"><h2>Equipment</h2><ul class="gear">${r.equipment.map((g,i)=>`<li style="animation-delay:${200+i*60}ms"><i style="background:${GEAR_TINTS[i%GEAR_TINTS.length]}">${gearIcon(g)}</i><span>${esc(g)}</span></li>`).join('')}</ul></section>`:''}</div>
   <div class="kwrap"><div class="kpis up" style="animation-delay:200ms"><div class="save"><div class="hd"><span>Time you save</span><span class="gain">${p.saved?fm(p.saved)+' saved':'Already optimal'}</span></div>
   <div class="bar"><span style="color:#B9CDBF">Original, step by step</span><div class="track"><i style="width:100%;background:#4B7360;animation-delay:.2s"></i></div><span style="color:#B9CDBF">${fm(p.original)}</span></div>
-  <div class="bar"><strong>With Recipe Flow</strong><div class="track"><i style="width:${pct}%;background:var(--lime);animation-delay:.5s"></i></div><strong style="color:var(--lime)">${fm(p.total)}</strong></div></div>${kcalCard(r)}<div class="kcost"><b>${eur(cost/r.servings)}</b>per ${per(r)}, estimated</div></div></div>`;
+  <div class="bar"><strong>With Recipe Flow</strong><div class="track"><i style="width:${pct}%;background:var(--lime);animation-delay:.5s"></i></div><strong style="color:var(--lime)">${fm(p.total)}</strong></div></div>${kcalCard(r)}<div class="kcost"><b>${eur(cost/r.servings)}</b>per ${per(r)}, estimated</div></div></div>
+  ${all?'':`<div class="nowbar gobar" id="gobar" hidden><span>${done.size?`${done.size} of ${n} done`:'Next step'}<strong>${esc(r.title)}</strong></span><a href="${base}-cook">${done.size?'Continue':'Start cooking'} ${ICON.arrow}</a></div>`}`;
 }
 
 /* one step = one box, shared by both chart layouts */
@@ -1009,12 +1042,13 @@ document.addEventListener('input',e=>{
   else if(e.target.id==='txt')S.text=e.target.value;
   else if(e.target.id==='url')S.url=e.target.value;
 });
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='url'){e.preventDefault();const g=$('#go');if(g&&!g.disabled)g.click()}});
 document.addEventListener('change',e=>{if((e.target.id==='cam'||e.target.id==='pick')&&e.target.files[0]){const f=e.target.files[0];if(!f.type.startsWith('image/')){S.err='Please use a photo (JPG, PNG or WebP).';render();return}if(S.fileUrl)URL.revokeObjectURL(S.fileUrl);S.file=f;S.fileUrl=URL.createObjectURL(f);S.err='';play('save');render()}});
 document.addEventListener('dragover',e=>{const d=e.target.closest&&e.target.closest('#drop');if(d){e.preventDefault();d.classList.add('over')}});
 document.addEventListener('dragleave',e=>{const d=e.target.closest&&e.target.closest('#drop');if(d)d.classList.remove('over')});
 document.addEventListener('drop',e=>{const d=e.target.closest&&e.target.closest('#drop');if(d){e.preventDefault();const f=e.dataTransfer.files[0];if(f&&f.type.startsWith('image/')){if(S.fileUrl)URL.revokeObjectURL(S.fileUrl);S.file=f;S.fileUrl=URL.createObjectURL(f);S.err='';render()}}});
 
-const BUILD='20261223085422';
+const BUILD='20261223091147';
 /* live version: reload once when a newer build is online (GitHub Pages lets browsers cache pages for 10 minutes) */
 if(typeof window.claude==='undefined'&&BUILD!=='dev'){fetch(location.pathname,{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/BUILD\x3d'(\w+)'/);
   if(m&&m[1]!==BUILD){let seen='';try{seen=sessionStorage.getItem('rf-build')}catch(e){}if(seen!==m[1]){try{sessionStorage.setItem('rf-build',m[1])}catch(e){}location.reload()}}}).catch(()=>{})}
