@@ -51,7 +51,7 @@ Without that file the app runs as before and saves in the browser only. Recipes 
 
 ### Reading recipes on the live version (Gemini)
 
-After signing in, the live version reads recipes from a link, text, photo or PDF with Gemini through Firebase AI Logic (Gemini Developer API, no-cost Spark plan). The same model answers the cooking assistant. Turn it on in the Firebase console under AI Services > AI Logic > Get started > Gemini Developer API. If App Check is enforced for AI Logic, every request without a valid App Check token is refused (HTTP 401). Create a score-based reCAPTCHA Enterprise web key for `ravidaloni888-ux.github.io`, register it for the web app under Security > App Check, and add it to `app/firebase-config.js` as `recaptchaKey` together with `recaptchaEnterprise: true`.
+The live version reads recipes from a link, text, photo or PDF with Gemini through Firebase AI Logic (Gemini Developer API, no-cost Spark plan). No sign-in is needed to convert a recipe: without one, the recipe stays in memory only and is gone after closing or reloading the page (signing in while it is open saves it to the account). The same model answers the cooking assistant, for signed-in visitors only, because the free daily limit is shared by everyone. Turn it on in the Firebase console under AI Services > AI Logic > Get started > Gemini Developer API. If App Check is enforced for AI Logic, every request without a valid App Check token is refused (HTTP 401). Create a score-based reCAPTCHA Enterprise web key for `ravidaloni888-ux.github.io`, register it for the web app under Security > App Check, and add it to `app/firebase-config.js` as `recaptchaKey` together with `recaptchaEnterprise: true`.
 
 ## Credits
 
