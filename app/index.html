@@ -216,21 +216,28 @@ textarea.box{min-height:220px;resize:vertical;line-height:1.5}
 /* flow */
 .prog .bump{display:inline-block;animation:lbump .6s cubic-bezier(.2,.8,.2,1);font-weight:700;color:var(--ink)}@keyframes lbump{0%{transform:scale(1)}35%{transform:scale(1.18)}100%{transform:scale(1)}}
 .flow{background:var(--card);border-radius:24px;padding:18px 12px;overflow-x:auto}
-.fg{display:grid;column-gap:8px;position:relative}
-.lh{grid-row:1;font-size:12px;font-weight:700;text-align:center;padding-bottom:10px}
-.lbg{border-radius:14px;background:var(--bg)}
-.lbg.b{outline:1.5px dashed var(--org);outline-offset:-1.5px}
-.fb{position:relative;margin:3px 6px;border-radius:12px;padding:9px 30px 9px 11px;color:#16241C;font-size:13px;line-height:1.35;animation:up .5s cubic-bezier(.2,.8,.2,1) both;z-index:1}
-button.fb{border:0;text-align:left;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:4px;font:inherit;font-size:13px;line-height:1.35;cursor:pointer;transition:opacity .3s,box-shadow .3s,filter .3s}
+.fg{display:grid;column-gap:6px;position:relative}
+.lh{grid-row:1;font-size:12px;font-weight:700;text-align:center;padding-bottom:14px}
+.lbg,.tm,.rl,.fb{grid-row:2;align-self:start}
+.lbg{border-radius:8px;background:var(--bg)}
+.tm{grid-column:1;text-align:right;font-size:12px;line-height:16px;color:var(--mut);transform:translateY(-50%);font-variant-numeric:tabular-nums}
+.rl{grid-column:2/-1;border-top:1px dashed var(--line);height:0;pointer-events:none}
+/* the button is exactly as tall as its minutes; the inner box leaves a 1px line to its neighbours */
+button.fb{scroll-margin-top:110px;position:relative;z-index:1;display:block;min-width:0;margin:0;border:0;padding:1px 0;background:none;color:#16241C;font:inherit;text-align:left;cursor:pointer;animation:up .5s cubic-bezier(.2,.8,.2,1) both;transition:opacity .3s,filter .3s}
 button.fb:hover{filter:brightness(.97)}
-.fb b{display:block;font-weight:700;font-size:14px;line-height:1.25}.fb.par2{box-shadow:inset 0 0 0 2px var(--org)}
-.fb .fd{display:block;font-weight:400;opacity:.88}
-.fb small{display:inline-block;font-size:13px;font-weight:700;background:rgba(255,255,255,.55);border-radius:999px;padding:2px 8px;margin-top:2px}
+.fi{display:flex;align-items:center;gap:6px;height:100%;border-radius:6px;padding:0 8px;overflow:hidden;font-size:13px;line-height:18px}
+.fb.hf .fi{box-shadow:inset 0 0 0 2px var(--org)}
+.fi b{flex:1;min-width:0;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fi small{flex:none;font-size:12px;font-weight:700;font-variant-numeric:tabular-nums}
+.fb.tall .fi{display:block;border-radius:10px;padding:8px 10px}
+.fb.tall b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;white-space:normal;font-size:14px}
+.fb.tall small{display:block;line-height:18px;margin:2px 0 4px}
+.fi .fd{display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden;opacity:.88}
 .fb.done{opacity:.5}.fb.done b,.fb.done .fd{text-decoration:line-through}
-.fb.cur{box-shadow:0 0 0 3px var(--ink);z-index:2}.fb.cur.par2{box-shadow:0 0 0 3px var(--ink),inset 0 0 0 2px var(--org)}
-.fb .fk{position:absolute;top:8px;right:8px;width:20px;height:20px;border-radius:50%;background:var(--lime);display:grid;place-items:center}.fb .fk svg{width:13px;height:13px}.fb .fk svg.pop{animation:pop .4s cubic-bezier(.2,.8,.2,1) both}
-.fb .fn{position:absolute;top:12px;right:12px;width:9px;height:9px;border-radius:50%;background:var(--org);animation:pulse 1.8s ease-in-out infinite}
-@media(max-width:520px){.flow{padding:16px 8px}.fg{column-gap:5px}.lh{font-size:11px}.fb{margin:3px;padding:8px 22px 8px 8px;font-size:12.5px;hyphens:auto}.fb b{font-size:13px}.fb .fk{top:6px;right:5px}.fb .fn{top:10px;right:9px}}
+.fb.cur{z-index:2}.fb.cur .fi{box-shadow:inset 0 0 0 3px var(--ink)}
+.fb.sel{z-index:3}.fb.sel .fi{outline:3px solid var(--org);outline-offset:1px}
+.fk{display:inline-grid;place-items:center;vertical-align:-3px;width:16px;height:16px;margin-right:5px;border-radius:50%;background:var(--lime)}.fk svg{width:11px;height:11px}.fk.pop svg{animation:pop .4s cubic-bezier(.2,.8,.2,1) both}
+@media(max-width:520px){.flow{padding:16px 8px 16px 4px}.fg{column-gap:4px}.lh{font-size:11px}.fi{padding:0 6px;font-size:12px;gap:4px}.fi small{font-size:11px}.fb.tall .fi{padding:8px 7px}.fb.tall b{font-size:13px;hyphens:auto}}
 .legend{display:flex;gap:6px;flex-wrap:wrap;margin-top:14px;padding:0 6px}.fnote{padding:0 6px;margin:8px 0 0}
 .legend span{border-radius:999px;padding:4px 10px;font-size:12px;font-weight:600;color:#16241C}
 /* side */
@@ -288,19 +295,13 @@ button.fb:hover{filter:brightness(.97)}
 /* cooking: only the flow chart and the current step */
 .ckh{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
 .ckh>div:last-child{display:flex;gap:8px}.ckt{font-size:clamp(24px,3.4vw,36px);margin-bottom:14px}
-#vbody .flow{margin-top:14px}
+#vbody .flow{margin-top:14px}#vbody{padding-bottom:100px}
 .lh.bg::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--org);margin-right:6px}
-.fb .fo{position:absolute;top:8px;right:8px;width:20px;height:20px;border-radius:50%;border:2px solid rgba(22,36,28,.6);background:rgba(255,255,255,.5)}
-.fb.cur .fo{border-color:#16241C;animation:pulse 1.8s ease-in-out infinite}
-.fl1{display:grid;column-gap:6px;row-gap:8px}
-.fl1 .fb{margin:0;padding:12px 44px 12px 14px;font-size:15px;line-height:1.45;hyphens:manual;border-radius:16px}
-.fl1 .fb b{font-size:16px}.fl1 .fb small{font-size:13px;padding:3px 10px}
-.fl1 .fb .fo,.fl1 .fb .fk{top:12px;right:12px;width:24px;height:24px}
-.rail{border-radius:999px;background:var(--org)}.rail.done{opacity:.3}
 .nowbar{position:fixed;z-index:15;left:50%;bottom:16px;transform:translateX(-50%);width:min(680px,calc(100% - 24px));background:var(--dark);color:#fff;border-radius:24px;padding:10px 10px 10px 20px;display:flex;align-items:center;gap:14px;box-shadow:0 12px 30px rgba(0,0,0,.25)}
 .nowbar>span{flex:1;font-size:13px;color:#B9CDBF}.nowbar strong{display:block;font:700 18px/1.2 var(--hd);color:#fff}
+.nowbar .wd{display:block;margin-top:4px;font-size:15px;line-height:1.4;color:#fff}.nowbar .wb{display:block;border:0;height:44px;padding:0;margin:0 0 -8px;background:none;color:#fff;font-size:14px;font-weight:600;text-decoration:underline}
 .nowbar .ws{display:block;margin-top:3px;color:#FFD9CC}
-.nowbar button{height:52px;padding:0 24px;border:0;border-radius:18px;background:var(--lime);color:#16241C;font-weight:700;font-size:16px;flex:none}
+.nowbar button:not(.wb){height:52px;padding:0 24px;border:0;border-radius:18px;background:var(--lime);color:#16241C;font-weight:700;font-size:16px;flex:none}
 .ingd{border:0;border-radius:24px;background:var(--card);color:var(--ink);padding:20px 22px;width:min(480px,calc(100% - 32px));max-height:80vh;overflow:auto}
 .ingd::backdrop{background:rgba(15,22,18,.55)}.ingd .need{columns:1}.ingd .ph{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
 </style>
@@ -654,7 +655,6 @@ const GEAR=[
  [/bowl|schüssel/i,'<path d="M3 10.5h18a9 8 0 0 1-18 0z"/><path d="M9 19.6h6"/><path d="M8 7.5c0-1.4 1.2-1.4 1.2-2.8M12 7.5c0-1.4 1.2-1.4 1.2-2.8"/>']];
 const GEAR_TINTS=['#E6E3FF','#FFD9CC','#D4F0FF','#F1FFB8','#E4E4DE','#C8F169'];
 const gearIcon=n=>GI((GEAR.find(([re])=>re.test(n))||[0,'<path d="M7 2v8M5 2v5a2 2 0 0 0 4 0V2M7 10v12"/><path d="M17 2c-2.2 2.2-2.2 7.5 0 9.5V22"/>'])[1]);
-const NARROW=matchMedia('(max-width:640px)');NARROW.addEventListener('change',()=>{if(route().cook)render()});
 const route=()=>{const h=location.hash.slice(1);if(h==='new')return{v:'add'};const cook=h.endsWith('-cook'),id=h.slice(2).replace(/-cook$/,'');if(h.startsWith('r-'))return{v:'r',id,cook};if(h.startsWith('l-'))return{v:'l',id,cook};return{v:'home'}};
 window.addEventListener('hashchange',()=>{S.confirm=null;S.err='';if(S.fresh&&(route().cook||route().id!==S.fresh))S.fresh='';closeChat();render();scrollTo(0,0)});
 
@@ -678,7 +678,9 @@ function render(){
   if(ov){const nv=$('.hvid video');if(nv){try{nv.currentTime=vt}catch(e){}if(!ov.paused&&!ov.ended){nv.play().catch(()=>{});nv.closest('.hvid').classList.add('playing')}}}
   if(keep){const el=document.getElementById(keep);if(el&&el!==document.body){el.focus();try{if(pos!=null)el.setSelectionRange(pos,pos)}catch(e){}}}
   goBar();
-  if(r.cook&&S.follow){S.follow=false;const el=$('.fb.cur');if(el){const b=el.getBoundingClientRect();if(b.top<80||b.bottom>innerHeight-110)el.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}}
+  if(r.cook)fitFlow();
+  /* keep the current or tapped step in sight, above the bar */
+  if(r.cook&&S.follow){S.follow=false;const el=$('.fb.sel')||$('.fb.cur'),bar=$('.nowbar');if(el){const t=el.getBoundingClientRect().top;if(t<76||t>bar.getBoundingClientRect().top-50)el.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}}
   if(r.v==='add'&&S.mode==='text'){const t=$('#txt');if(t&&S.text!==undefined&&t.value!==S.text)t.value=S.text}
 }
 
@@ -908,6 +910,12 @@ async function pdfText(f){
 /* what the cook does now: the next open step for the hands; a hands-free step only when nothing else can go on */
 const ready=(p,done)=>p.items.filter(x=>!done.has(x.id)&&(x.after||[]).every(a=>done.has(a)));
 function curStep(p,done){const o=ready(p,done);return o.find(x=>!x.handsFree)||o[0]||p.items.find(x=>!done.has(x.id))}
+/* the bar at the bottom of the cooking view: the current step, or the one that was tapped, with its full instruction */
+function cookBar({p,done,cur,sel,side}){
+  const s=sel||cur;if(!s)return `<div class="nowbar"><span>All steps done<strong>Enjoy your meal!</strong></span><button id="nowdone" data-reset="1">Start over</button></div>`;
+  const d=done.has(s.id),now=s===cur;
+  const head=d?'Done':now?(s.handsFree?'Runs by itself':'Now'):`Step ${p.items.indexOf(s)+1} of ${p.items.length}${s.handsFree?', runs by itself':''}`;
+  return `<div class="nowbar"><span><span aria-live="polite">${head}, ${fm(s.minutes)}<strong>${esc(s.title)}</strong>${s.detail?`<span class="wd">${esc(s.detail)}</span>`:''}</span>${now&&side.length?`<span class="ws">At the same time: ${side.map(x=>esc(x.title)).join(', ')}</span>`:''}${sel&&!now?`<button class="wb" data-step="">${cur?'Back to current step':'Close'}</button>`:''}</span><button id="nowdone" data-done="${esc(s.id)}"${now?' data-follow="1"':''} aria-label="${d?'Mark as open':'Done'}: ${esc(s.title)}">${d?'Undo':'Done'}</button></div>`}
 function viewRecipe(r,lib){
   if(!lib){const r0=r;setTimeout(()=>fillNut(r0),0);r=withNut(r)}
   const p=plan(r.steps),done=new Set(lib?(S.libDone[r.id]||[]):(r.done||[])),cur=curStep(p,done);
@@ -919,10 +927,12 @@ function viewRecipe(r,lib){
   if(cook){
     const bump=S.lastLeft&&S.lastLeft.id===r.id&&S.lastLeft.v!==left;S.lastLeft={id:r.id,v:left};
     const side=cur?ready(p,done).filter(x=>x!==cur&&x.handsFree&&x.start<cur.end):[];
+    /* a tapped step is shown in the bar instead of the current one, until it is closed or checked off */
+    const sel=S.sel&&S.sel.r===r.id&&p.items.find(x=>x.id===S.sel.s)||null;
     return `<div class="ckh">${pathNav(3,{lib,base})}<div>${(r.ingredients||[]).length?'<button class="pill" data-ing="1">Ingredients</button>':''}${canAsk()?`<button class="pill" data-chat="1" aria-label="Ask the assistant">${ICON.chat}Ask</button>`:''}</div></div>
   <h1 class="ckt">${esc(r.title)}</h1>
-  <div id="vbody"><div class="prog"><div><strong>${done.size} of ${n} done</strong><span class="note${bump?' bump':''}">${cur?'about '+fm(left)+' left':'Done!'}</span></div><div class="tr"><i style="width:${Math.round(done.size/n*100)}%"></i></div></div>${NARROW.matches?flowNarrow(p,done,cur):flowView(p,done,cur)}</div>
-  <div class="nowbar">${cur?`<span>${cur.handsFree?'Runs by itself':'Now'}, ${fm(cur.minutes)}<strong>${esc(cur.title)}</strong>${side.length?`<span class="ws">At the same time: ${side.map(x=>esc(x.title)).join(', ')}</span>`:''}</span><button id="nowdone" data-done="${esc(cur.id)}" data-follow="1" aria-label="Done: ${esc(cur.title)}">Done</button>`:`<span>All steps done<strong>Enjoy your meal!</strong></span><button id="nowdone" data-reset="1">Start over</button>`}</div>
+  <div id="vbody"><div class="prog"><div><strong>${done.size} of ${n} done</strong><span class="note${bump?' bump':''}">${cur?'about '+fm(left)+' left':'Done!'}</span></div><div class="tr"><i style="width:${Math.round(done.size/n*100)}%"></i></div></div>${flowView(p,done,cur,sel?sel.id:'')}</div>
+  ${cookBar({p,done,cur,sel,side})}
   <dialog class="ingd" id="ingd" aria-labelledby="ingt"><div class="ph"><h2 id="ingt">Ingredients</h2><button class="pill" data-ingclose="1">Close</button></div>${need}</dialog>`}
   const cost=(r.ingredients||[]).reduce((a,i)=>a+i.cost,0),pct=p.original?Math.round(p.total/p.original*100):100;
   const rows=(r.ingredients||[]).map(i=>`<tr><th scope="row">${esc(i.name)}</th><td>${eur(i.cost)}</td></tr>`).join('');
@@ -946,30 +956,29 @@ function viewRecipe(r,lib){
   ${all?'':`<div class="nowbar gobar" id="gobar" hidden><span>${done.size?`${done.size} of ${n} done`:'Next step'}<strong>${esc(r.title)}</strong></span><a href="${base}-cook">${done.size?'Continue':'Start cooking'} ${ICON.arrow}</a></div>`}`;
 }
 
-/* one step = one box, shared by both chart layouts */
-function flowBox(s,{done,cur,style,par,extra=''}){const d=done.has(s.id),c=cur&&cur.id===s.id;
-  return `<button class="fb${par?' par2':''}${d?' done':''}${c?' cur':''}" id="fb-${esc(s.id)}" data-done="${esc(s.id)}" aria-pressed="${d}" aria-label="${esc(s.title)}. ${esc(s.detail||'')} ${fm(s.minutes)}, from minute ${s.start}.${s.handsFree?' Runs by itself.':''} ${d?'Done, tap to mark as open':'Tap to check off'}" style="${style};background:${CATS[s.category]}">${d?`<span class="fk">${s.id===S.just?ICON.check.replace('<svg','<svg class="pop"'):ICON.check}</span>`:'<span class="fo" aria-hidden="true"></span>'}<b>${esc(s.title)}</b>${s.detail?`<span class="fd">${esc(s.detail)}</span>`:''}<small>${fm(s.minutes)}${extra}</small></button>`}
+/* The chart is a true time scale: top = start minute, height = minutes, the same pixels per minute for every box.
+   So text never stretches a box: it shows as many whole lines as fit, and a tap opens the full instruction in the bar at the bottom.
+   The scale makes the shortest step just tall enough for its name, unless the whole chart would get longer than FLOW_MAX */
+const FLOW_ROW=26,FLOW_MIN=640,FLOW_MAX=3600;
+const flowScale=p=>Math.min(FLOW_MAX/p.total,Math.max(FLOW_ROW/Math.min(...p.items.map(x=>x.minutes)),FLOW_MIN/p.total));
+function flowBox(s,{done,cur,sel,k}){const d=done.has(s.id),c=cur&&cur.id===s.id,h=s.minutes*k,tall=h>=62;
+  return `<button class="fb${tall?' tall':h<18?' tiny':''}${s.handsFree?' hf':''}${d?' done':''}${c?' cur':''}${sel===s.id?' sel':''}" id="fb-${esc(s.id)}" data-step="${esc(s.id)}" aria-pressed="${sel===s.id}" aria-label="${esc(s.title)}. ${esc(s.detail||'')} ${fm(s.minutes)}, from minute ${s.start}.${s.handsFree?' Runs by itself.':''}${d?' Done.':''} Tap to read it below" style="grid-column:${s.lane+2};margin-top:${(s.start*k).toFixed(2)}px;height:${h.toFixed(2)}px;animation-delay:${Math.round(Math.min(900,150+s.start*18))}ms"><span class="fi" style="background-color:${CATS[s.category]}">${h<18?'':`<b>${d?`<span class="fk${s.id===S.just?' pop':''}">${ICON.check}</span>`:''}${esc(s.title)}</b><small>${fm(s.minutes)}</small>${tall&&s.detail?`<span class="fd">${esc(s.detail)}</span>`:''}`}</span></button>`}
 const flowLegend=p=>`<div class="legend">${Object.entries(CATS).filter(([k])=>p.items.some(x=>x.category===k)).map(([k,v])=>`<span style="background:${v}">${k}</span>`).join('')}</div>`;
 
-/* phone: boxes use the full width; an orange rail marks how long a hands-free step keeps running next to the others */
-function flowNarrow(p,done,cur){
-  const it=p.items,cols=`minmax(0,1fr)${p.lanes>1?` repeat(${p.lanes-1},8px)`:''}`;
-  const g=it.map((s,i)=>{const row=i+1;let last=i;it.forEach((x,k)=>{if(k>i&&x.start<s.end)last=k});
-    return `${flowBox(s,{done,cur,par:s.handsFree,extra:s.handsFree?', runs by itself':'',style:`grid-column:1;grid-row:${row};animation-delay:${100+i*50}ms`})}${s.handsFree?`<i class="rail${done.has(s.id)?' done':''}" style="grid-column:${s.lane+1};grid-row:${row}/${last+2}"></i>`:''}`}).join('');
-  return `<div class="flow up"><div class="fl1" style="grid-template-columns:${cols}">${g}</div>${flowLegend(p)}<p class="note fnote">Work from top to bottom. How long a step takes is written in its box. An orange line shows what keeps running by itself while you do the next steps.</p></div>`;
-}
-
-/* wide screens: rows are the order of the steps, not a time scale (a true scale would need 80 px per minute to fit the text of a 1 minute step).
-   A new row begins whenever a step starts, and a box spans every row that starts before it ends, so side by side always means at the same time */
-function flowView(p,done=new Set(),cur=null){
-  const T=[...new Set(p.items.map(x=>x.start))].sort((a,b)=>a-b),n=T.length;
-  const rows=s=>`${T.indexOf(s.start)+2}/${T.filter(t=>t<s.end).length+2}`;
-  const cols=`minmax(120px,1.6fr)${p.lanes>1?` repeat(${p.lanes-1},minmax(92px,1fr))`:''}`;
-  const heads=[...Array(p.lanes)].map((_,l)=>`<div class="lh${l>0?' bg':''}" style="grid-column:${l+1}">${l===0?'Your hands':p.lanes>2?'Runs by itself '+l:'Runs by itself'}</div>`).join('');
-  const bgs=[...Array(p.lanes)].map((_,l)=>`<i class="lbg${l>0?' b':''}" style="grid-column:${l+1};grid-row:2/${n+2}"></i>`).join('');
-  const boxes=p.items.map(s=>flowBox(s,{done,cur,par:s.lane>0&&p.items.some(x=>x!==s&&x.start<s.end&&s.start<x.end),style:`grid-column:${s.lane+1};grid-row:${rows(s)};animation-delay:${Math.round(150+s.start*18)}ms`})).join('');
-  return `<div class="flow up"><div class="fg" style="grid-template-columns:${cols}">${heads}${bgs}${boxes}</div>
-  ${flowLegend(p)}<p class="note fnote">Work from top to bottom. Boxes side by side run at the same time. The minutes in a box tell you how long it takes, not its height. Tap a box to check it off.</p></div>`;
+/* after drawing: give the instruction only the whole lines that are left in its box */
+function fitFlow(){for(const i of document.querySelectorAll('.fb.tall .fi')){const b=i.querySelector('b'),d=i.querySelector('.fd'),end=i.clientHeight-6;
+  b.style.webkitLineClamp='';if(d)d.style.display='none';if(i.scrollHeight>i.clientHeight)b.style.webkitLineClamp=1;if(!d)continue;
+  const m=i.querySelector('small'),n=Math.floor((end-(m.offsetTop+m.offsetHeight-i.offsetTop+4))/18);if(n>0){d.style.display='';d.style.webkitLineClamp=n}}}
+addEventListener('resize',fitFlow);if(document.fonts)document.fonts.ready.then(fitFlow);
+function flowView(p,done=new Set(),cur=null,sel=''){
+  const k=flowScale(p),H=(p.total*k).toFixed(2),every=[1,2,5,10,15,30,60,120,240].find(m=>m*k>=44)||240;
+  const cols=`26px minmax(0,1.5fr)${p.lanes>1?` repeat(${p.lanes-1},minmax(0,1fr))`:''}`;
+  const heads=[...Array(p.lanes)].map((_,l)=>`<div class="lh${l>0?' bg':''}" style="grid-column:${l+2}">${l===0?'Your hands':p.lanes>2?'By itself '+l:'Runs by itself'}</div>`).join('');
+  const bgs=[...Array(p.lanes)].map((_,l)=>`<i class="lbg${l>0?' b':''}" style="grid-column:${l+2};height:${H}px"></i>`).join('');
+  const T=[];for(let t=0;t<p.total;t+=every)if((p.total-t)*k>=18)T.push(t);T.push(p.total);
+  const ticks=T.map(t=>`<span class="tm" style="margin-top:${(t*k).toFixed(2)}px">${t}</span><i class="rl" style="margin-top:${(t*k).toFixed(2)}px"></i>`).join('');
+  return `<div class="flow up"><div class="fg" style="grid-template-columns:${cols}">${heads}${bgs}${ticks}${p.items.map(s=>flowBox(s,{done,cur,sel,k})).join('')}</div>
+  ${flowLegend(p)}<p class="note fnote">Time runs downward, in minutes, true to scale: a step that takes twice as long is twice as tall. Side by side means at the same time. Tap a step to read it in full below.</p></div>`;
 }
 
 /* ---------- chat ---------- */
@@ -1015,7 +1024,7 @@ document.addEventListener('pause',e=>{const h=e.target.closest&&e.target.closest
 document.addEventListener('ended',e=>{const h=e.target.closest&&e.target.closest('.hvid');if(h){h.classList.remove('playing');e.target.load()}},true);
 document.addEventListener('click',async e=>{
   const hv=e.target.closest('.hvid');if(hv){const v=hv.querySelector('video');if(v.paused||v.ended){v.muted=!SFX.on;play('play');v.play().then(()=>hv.classList.add('playing')).catch(()=>{})}else{v.pause()}return}
-  const t=e.target.closest('button,[data-chat]');if(!t)return;S.follow=!!t.dataset.follow;
+  const t=e.target.closest('button,[data-chat]');if(!t)return;S.follow=!!t.dataset.follow;if(t.dataset.done)S.sel=null;
   if(t.id==='gin'||t.dataset.gsign){gSignIn();return}
   if(t.id==='uav'){if(!t.classList.contains('warn')){t.classList.add('warn');t.textContent='Sign out?';setTimeout(()=>{if(t.classList.contains('warn'))authUI()},4000)}else{FB.signOut()}return}
   if(t.id==='snd'){SFX.on=!SFX.on;try{localStorage.setItem(SND_KEY,SFX.on?'1':'0')}catch(err){}sndBtn();if(SFX.on)play('tick');return}
@@ -1035,7 +1044,8 @@ document.addEventListener('click',async e=>{
     S.confirm=null;play('remove');try{await store.del(id);if(t.dataset.back)location.hash=''}catch(err){banner("Couldn't delete.");render()}}
   else if(t.dataset.ing){$('#ingd').showModal();play('tick')}
   else if(t.dataset.ingclose)$('#ingd').close();
-  else if(t.dataset.reset){const ro=route();play('whoosh');if(ro.v==='l')S.libDone[ro.id]=[];else{const r=recipes.find(x=>x.id===ro.id);if(!r)return;r.done=[];try{await store.upd(r.id,{done:[]})}catch(err){banner("Couldn't save the check-off.")}}
+  else if(t.dataset.step!==undefined){const id=t.dataset.step,o=S.sel&&S.sel.r===route().id&&S.sel.s===id;S.sel=id&&!o?{r:route().id,s:id}:null;S.follow=true;play('tick');render()}
+  else if(t.dataset.reset){S.sel=null;const ro=route();play('whoosh');if(ro.v==='l')S.libDone[ro.id]=[];else{const r=recipes.find(x=>x.id===ro.id);if(!r)return;r.done=[];try{await store.upd(r.id,{done:[]})}catch(err){banner("Couldn't save the check-off.")}}
     const h='#'+ro.v+'-'+ro.id+'-cook';if(location.hash===h){render();scrollTo(0,0)}else location.hash=h}
   else if(t.dataset.done&&route().v==='l'){const id=route().id,d=new Set(S.libDone[id]||[]);const lr=library.find(x=>x.id===id),was=d.has(t.dataset.done);was?d.delete(t.dataset.done):d.add(t.dataset.done);play(was?'uncheck':lr&&d.size===lr.steps.length?'finish':'check');S.libDone[id]=[...d];S.just=t.dataset.done;setTimeout(()=>{S.just=null},600);render()}
   else if(t.dataset.savelib){const r=library.find(x=>x.id===t.dataset.savelib);if(!r||!store)return;t.disabled=true;
@@ -1061,7 +1071,7 @@ document.addEventListener('dragover',e=>{const d=e.target.closest&&e.target.clos
 document.addEventListener('dragleave',e=>{const d=e.target.closest&&e.target.closest('#drop');if(d)d.classList.remove('over')});
 document.addEventListener('drop',e=>{const d=e.target.closest&&e.target.closest('#drop');if(d){e.preventDefault();const f=e.dataTransfer.files[0];if(f&&f.type.startsWith('image/')){if(S.fileUrl)URL.revokeObjectURL(S.fileUrl);S.file=f;S.fileUrl=URL.createObjectURL(f);S.err='';render()}}});
 
-const BUILD='20261223145500';
+const BUILD='20261223151000';
 /* live version: reload once when a newer build is online (GitHub Pages lets browsers cache pages for 10 minutes) */
 if(typeof window.claude==='undefined'&&BUILD!=='dev'){fetch(location.pathname,{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/BUILD\x3d'(\w+)'/);
   if(m&&m[1]!==BUILD){let seen='';try{seen=sessionStorage.getItem('rf-build')}catch(e){}if(seen!==m[1]){try{sessionStorage.setItem('rf-build',m[1])}catch(e){}location.reload()}}}).catch(()=>{})}
