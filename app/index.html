@@ -441,7 +441,8 @@ function plan0(steps){
   let seed=42;const rnd=()=>{seed=(seed+0x6D2B79F5)|0;let x=Math.imul(seed^seed>>>15,1|seed);x=x+Math.imul(x^x>>>7,61|x)^x;return((x^x>>>14)>>>0)/4294967296};
   for(let i=0;i<120;i++){const rank={};steps.forEach(st=>rank[st.id]=rnd());tryRun(run(0,rank))}
   if(!out){out=run(0);total=Math.max(0,...out.map(x=>x.end))}
-  out.sort((a,b)=>a.start-b.start||tail(b.id)-tail(a.id));
+  /* same start: the hands-free step first, so it already runs while the hands go on */
+  out.sort((a,b)=>a.start-b.start||!!b.handsFree-!!a.handsFree||tail(b.id)-tail(a.id));
   const lanes=[0];out.forEach(it=>{if(!it.handsFree){it.lane=0;lanes[0]=it.end;return}let l=lanes.findIndex((e,i)=>i>0&&e<=it.start);if(l<0){l=lanes.length;lanes.push(0)}lanes[l]=it.end;it.lane=l});
   out.forEach(it=>{const o=out.filter(x=>x!==it&&x.start<it.end&&it.start<x.end);
     it.hint=!o.length?'':it.handsFree?'Meanwhile: '+o.map(x=>x.title).join(', '):'Runs while: '+o.map(x=>x.title).join(', ')});
@@ -917,11 +918,11 @@ async function pdfText(f){
 }
 
 /* ---------- recipe ---------- */
-/* what the cook does now: the next open step for the hands; a hands-free step only when nothing else can go on */
 const ready=(p,done)=>p.items.filter(x=>!done.has(x.id)&&(x.after||[]).every(a=>done.has(a)));
-/* when only hands-free steps are left: first one whose time is up, then one to start, then the one that ends soonest */
-function curStep(p,done,rid){const o=ready(p,done),T=TM[rid]||{},rank=x=>{const t=T[x.id];return !t?1:t.end<=Date.now()?0:t.end};
-  return o.find(x=>!x.handsFree)||o.sort((a,b)=>rank(a)-rank(b))[0]||p.items.find(x=>!done.has(x.id))}
+/* what the cook does now: the next open step in the order of the chart, across both columns. A hands-free step is due at its start;
+   once its timer runs, the hands go on, and it is due again at its planned end when the time is up. Running timers are current only when nothing else can go on */
+function curStep(p,done,rid){const T=TM[rid]||{},run=x=>T[x.id]&&T[x.id].end>Date.now(),due=x=>T[x.id]?x.end:x.start,o=ready(p,done);
+  return o.filter(x=>!run(x)).sort((a,b)=>due(a)-due(b))[0]||o.sort((a,b)=>T[a.id].end-T[b.id].end)[0]||p.items.find(x=>!done.has(x.id))}
 
 /* ---------- timers for hands-free steps ---------- */
 /* {recipeId:{stepId:{end,title,rung}}}; end is a clock time, so a reload or a locked phone does not lose any */
@@ -957,7 +958,7 @@ function cookBar(r,p,done,cur,sel){
   const s=sel||cur;if(!s)return `<div class="nowbar"><span>All steps done<strong>Enjoy your meal!</strong></span><button class="nx" id="nowdone" data-reset="1">Start over</button></div>`;
   const T=TM[r.id]||{},open=ready(p,done),st=x=>!x.handsFree||!open.includes(x)?'':!T[x.id]?'new':T[x.id].end<=Date.now()?'end':'run',clock=x=>`<b role="timer" data-tm="${esc(r.id)}|${esc(x.id)}">${tmText(T[x.id])}</b>`;
   const stop=x=>`<button class="gh x" id="ts-${esc(x.id)}" data-tstop="${esc(x.id)}" aria-label="Stop timer: ${esc(x.title)}">×</button>`;
-  const start=(x,c,t)=>`<button class="${c}" id="tb-${esc(x.id)}" data-tstart="${esc(x.id)}" aria-label="Start timer: ${esc(x.title)}, ${fm(x.minutes)}">${t}</button>`;
+  const start=(x,c,t)=>`<button class="${c}" id="tb-${esc(x.id)}" data-tstart="${esc(x.id)}"${x===cur&&x===s?' data-follow="1"':''} aria-label="Start timer: ${esc(x.title)}, ${fm(x.minutes)}">${t}</button>`;
   const end=x=>T[x.id]?T[x.id].end:Infinity;
   const side=open.filter(x=>x!==s&&x.handsFree&&(T[x.id]||cur&&x!==cur&&x.start<cur.end)).sort((a,b)=>end(a)-end(b)||a.start-b.start);
   const rows=side.map(x=>{const k=st(x);return `<li class="${k}"><span>${esc(x.title)}</span>${k==='new'?start(x,'gh','Start '+fm(x.minutes)):k==='run'?clock(x)+stop(x):`${clock(x)}<button class="gh" id="td-${esc(x.id)}" data-done="${esc(x.id)}" aria-label="Done: ${esc(x.title)}">Done</button>`}</li>`}).join('');
@@ -1091,7 +1092,7 @@ document.addEventListener('click',async e=>{
   else if(t.dataset.replay){const d=document.querySelector('.demo');if(d){$('#app').classList.remove('still');d.outerHTML=heroDemo();play('whoosh');clearTimeout(SFX.t);SFX.t=setTimeout(()=>play('ding'),2150)}}
   else if(t.dataset.del){const id=t.dataset.del;if(S.confirm!==id){S.confirm=id;render();setTimeout(()=>{if(S.confirm===id){S.confirm=null;render()}},4000);return}
     S.confirm=null;tmClear(id);play('remove');try{await store.del(id);if(t.dataset.back)location.hash=''}catch(err){banner("Couldn't delete.");render()}}
-  else if(t.dataset.tstart){const r=getCur(),x=r&&r.steps.find(x=>x.id===t.dataset.tstart);if(x){sctx();tmStart(r.id,x);play('save');render()}}
+  else if(t.dataset.tstart){const r=getCur(),x=r&&r.steps.find(x=>x.id===t.dataset.tstart);if(x){sctx();tmStart(r.id,x);if(S.sel&&S.sel.s===x.id)S.sel=null;play('save');render()}}
   else if(t.dataset.tstop){tmClear(route().id,t.dataset.tstop);play('uncheck');render()}
   else if(t.dataset.ing){$('#ingd').showModal();play('tick')}
   else if(t.dataset.ingclose)$('#ingd').close();
@@ -1122,7 +1123,7 @@ document.addEventListener('dragover',e=>{const d=e.target.closest&&e.target.clos
 document.addEventListener('dragleave',e=>{const d=e.target.closest&&e.target.closest('#drop');if(d)d.classList.remove('over')});
 document.addEventListener('drop',e=>{const d=e.target.closest&&e.target.closest('#drop');if(d){e.preventDefault();const f=e.dataTransfer.files[0];if(f&&f.type.startsWith('image/')){if(S.fileUrl)URL.revokeObjectURL(S.fileUrl);S.file=f;S.fileUrl=URL.createObjectURL(f);S.err='';render()}}});
 
-const BUILD='20261223150040';
+const BUILD='20261224153000';
 /* live version: reload once when a newer build is online (GitHub Pages lets browsers cache pages for 10 minutes) */
 if(typeof window.claude==='undefined'&&BUILD!=='dev'){fetch(location.pathname,{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/BUILD\x3d'(\w+)'/);
   if(m&&m[1]!==BUILD){let seen='';try{seen=sessionStorage.getItem('rf-build')}catch(e){}if(seen!==m[1]){try{sessionStorage.setItem('rf-build',m[1])}catch(e){}location.reload()}}}).catch(()=>{})}
