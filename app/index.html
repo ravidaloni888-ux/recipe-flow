@@ -200,20 +200,22 @@ textarea.box{min-height:220px;resize:vertical;line-height:1.5}
 .views button[aria-selected=true]{background:var(--ink);color:var(--bg)}
 .prog{display:grid;gap:8px;font-size:14px}.prog div:first-child{display:flex;justify-content:space-between}
 .prog .tr{height:8px;border-radius:999px;background:var(--soft);overflow:hidden}.prog .tr i{display:block;height:100%;background:var(--ink);border-radius:999px;transition:width .45s cubic-bezier(.2,.8,.2,1)}
-.steps{display:grid;gap:10px;list-style:none;margin:0;padding:0}
-.step{background:var(--card);border:2px solid var(--card);border-radius:22px;padding:14px;display:flex;gap:12px;align-items:flex-start;transition:opacity .3s,border-color .3s}
-.step.done{opacity:.55}.step.cur{border-color:var(--ink)}
 .still .up,.still .fb,.still .track i{animation:none}
-.chk{width:44px;height:44px;flex:none;border-radius:14px;border:1.5px solid var(--line);background:var(--bg);display:grid;place-items:center;font:700 15px var(--hd);transition:background .25s}
-.done .chk{background:var(--lime);border-color:var(--lime);color:#16241C}.chk svg.pop{animation:pop .4s cubic-bezier(.2,.8,.2,1) both}
-.step h3{font:600 16px/1.3 Inter,sans-serif;letter-spacing:0}.done h3{text-decoration:line-through}
-.step p{margin:4px 0 0;font-size:14px;color:var(--mut)}
-.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.chips span{border-radius:999px;padding:4px 10px;font-size:12px;font-weight:600;background:var(--bg)}
-.chips .c{color:#16241C}
-.now{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;margin-bottom:2px}
-.now i{width:8px;height:8px;border-radius:50%;background:var(--org);animation:pulse 1.8s ease-in-out infinite}
-.par{display:flex;gap:8px;align-items:center;margin-top:8px;font-size:13px;font-weight:500}
-.par i{width:20px;height:20px;flex:none;border-radius:6px;background:var(--org);display:grid;place-items:center}
+/* steps on the overview: a quiet numbered list, always open, in the order of cooking */
+.how{scroll-margin-top:76px}
+.steps{list-style:none;margin:0;padding:0}
+.steps li{position:relative;display:grid;grid-template-columns:32px minmax(0,1fr);gap:0 14px;padding-bottom:24px}
+.steps li:last-child{padding-bottom:4px}
+.steps li:not(:last-child)::before{content:"";position:absolute;left:15px;top:38px;bottom:6px;width:2px;border-radius:2px;background:var(--soft)}
+.steps i{width:32px;height:32px;border-radius:50%;background:var(--soft);display:grid;place-items:center;font:700 14px var(--hd);font-variant-numeric:tabular-nums}
+.steps .hf i{background:none;box-shadow:inset 0 0 0 2px var(--org)}
+.steps .done i{background:var(--lime);color:#16241C;box-shadow:none}
+.steps .sh{display:flex;justify-content:space-between;align-items:baseline;gap:14px;padding-top:4px}
+.steps h3{font:600 16px/1.5 Inter,sans-serif;letter-spacing:0}.steps .done h3{color:var(--mut)}
+.steps .sh span{flex:none;font-size:14px;color:var(--mut);font-variant-numeric:tabular-nums}
+.steps p{margin:2px 0 0;font-size:15px;line-height:1.55;color:var(--mut);max-width:62ch}
+.steps p.si{margin-top:6px;font-size:14px;color:var(--ink);font-weight:500}
+.facts button{min-height:44px;margin:-10px 0;padding:0;border:0;background:none;font-weight:500;text-decoration:underline;text-underline-offset:3px}
 /* flow */
 .prog .bump{display:inline-block;animation:lbump .6s cubic-bezier(.2,.8,.2,1);font-weight:700;color:var(--ink)}@keyframes lbump{0%{transform:scale(1)}35%{transform:scale(1.18)}100%{transform:scale(1)}}
 .flow{background:var(--card);border-radius:24px;padding:18px 12px;overflow-x:auto}
@@ -297,12 +299,13 @@ button.fb:hover{filter:brightness(.97)}
 .tms li.end{background:var(--org);color:#16241C}.tms li.end b{color:inherit}.tms li.end .gh{background:var(--lime);border-color:var(--lime);color:#16241C;font-weight:700}
 main:has(.ckbar){padding-bottom:220px}
 .ov .src{margin-top:18px;font-size:14px}
-.ovg{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:16px;align-items:start;margin-bottom:16px}
-.need{list-style:none;margin:0;padding:0;columns:2;column-gap:36px;font-size:15px}
+.ovg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.45fr);grid-template-rows:auto 1fr;gap:16px;align-items:start;margin-bottom:16px}
+.ovg .how{grid-column:2;grid-row:1/span 2}
+.need{list-style:none;margin:0;padding:0;font-size:15px}
 .need li{display:flex;justify-content:space-between;gap:14px;padding:10px 0;border-bottom:1px solid var(--soft);break-inside:avoid}
 .need b{font-weight:600;text-align:right;flex:none;max-width:55%}
 .costs summary{cursor:pointer;font-size:14px;font-weight:600;padding:12px 0}.costs .zt{max-width:460px}
-@media(max-width:760px){.ov,.ovg{grid-template-columns:minmax(0,1fr)}.ov .dish{height:180px}.need{columns:1}
+@media(max-width:760px){.ov,.ovg{grid-template-columns:minmax(0,1fr)}.ovg{grid-template-rows:none}.ovg .how{grid-column:auto;grid-row:auto}.ov .dish{height:180px}
 .ova{gap:8px}.ova .pill{justify-content:center;flex:1 1 auto;padding:0 10px;font-size:14px}}
 /* cooking: only the flow chart and the current step */
 .ckh{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
@@ -314,7 +317,7 @@ main:has(.ckbar){padding-bottom:220px}
 .nowbar .wd{display:block;margin-top:4px;font-size:15px;line-height:1.4;color:#fff}.nowbar .wb{display:block;border:0;height:44px;padding:0;margin:0 0 -8px;background:none;color:#fff;font-size:14px;font-weight:600;text-decoration:underline}
 .nowbar .ws{display:block;margin-top:3px;color:#FFD9CC}
 .ingd{border:0;border-radius:24px;background:var(--card);color:var(--ink);padding:20px 22px;width:min(480px,calc(100% - 32px));max-height:80vh;overflow:auto}
-.ingd::backdrop{background:rgba(15,22,18,.55)}.ingd .need{columns:1}.ingd .ph{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.ingd::backdrop{background:rgba(15,22,18,.55)}.ingd .ph{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
 </style>
 
 <style>
@@ -968,6 +971,10 @@ function cookBar(r,p,done,cur,sel){
   return `<div class="nowbar ckbar">${rows?`<ul class="tms" aria-label="Runs by itself">${rows}</ul>`:''}<div class="mn"><span>${head}<strong>${esc(s.title)}</strong>${s.detail?`<span class="wd">${esc(s.detail)}</span>`:''}${sel&&!now?`<button class="wb" data-step="">${cur?'Back to current step':'Close'}</button>`:''}</span><span class="act">${k==='new'?start(s,'nx','Start')+did('gh'):k==='run'?stop(s)+did('gh'):did('nx')}</span></div></div>`;
 }
 
+/* every step in full on the overview, to read before cooking; checking off happens in the cooking view */
+function stepList(p,done){const n=p.items.length;return n?`<section class="panel how up" id="steps" style="animation-delay:110ms"><div class="ph"><h2>Steps</h2><span class="note">${n} ${n===1?'step':'steps'}, ${fm(p.total)}</span></div><ol class="steps">${p.items.map((s,i)=>{const d=done.has(s.id);
+  return `<li class="${s.handsFree?'hf':''}${d?' done':''}"><i aria-hidden="true">${d?ICON.check:i+1}</i><div><div class="sh"><h3>${esc(s.title)}${d?'<span class="sr"> (done)</span>':''}</h3><span>${fm(s.minutes)}</span></div>${s.detail?`<p>${esc(s.detail)}</p>`:''}${s.handsFree?`<p class="si">Runs by itself</p>`:''}</div></li>`}).join('')}</ol></section>`:''}
+
 function viewRecipe(r,lib){
   if(!lib){const r0=r;setTimeout(()=>fillNut(r0),0);r=withNut(r)}
   const p=plan(r.steps),done=new Set(lib?(S.libDone[r.id]||[]):(r.done||[])),cur=curStep(p,done,r.id);
@@ -994,11 +1001,12 @@ function viewRecipe(r,lib){
   ${S.fresh===r.id?`<p class="ready up" role="status"><i>${ICON.check}</i>Your recipe is ready. Take a quick look, then start cooking.</p>`:''}
   <div class="ov up"><div class="dish" style="background:${DBG[dishType(r)]}" role="img" aria-label="Illustration of ${esc(r.title)}"><i class="dot d1"></i><i class="dot d2"></i><i class="dot d3"></i>${dishSVG(r)}</div>
   <div><h1>${esc(r.title)}</h1>
-  <ul class="facts"><li>${fm(p.total)}</li>${p.saved?`<li class="gain">${fm(p.saved)} saved</li>`:''}<li>${r.servings} ${esc(r.unit)}</li><li style="text-transform:capitalize">${esc(r.difficulty)}</li></ul>
+  <ul class="facts"><li>${fm(p.total)}</li>${p.saved?`<li class="gain">${fm(p.saved)} saved</li>`:''}<li>${r.servings} ${esc(r.unit)}</li><li style="text-transform:capitalize">${esc(r.difficulty)}</li>${n?`<li><button data-jump="steps">${n} ${n===1?'step':'steps'}</button></li>`:''}</ul>
   <div class="ova">${save}${canAsk()?`<button class="pill" data-chat="1">${ICON.chat}Ask the assistant</button>`:''}</div>
   ${r.source&&/^https:\/\//.test(r.source)?`<a class="src" href="${esc(r.source)}" target="_blank" rel="noopener">${ISRC}Original recipe on ${esc(host(r.source))}</a>`:''}</div></div>
   <div class="ovg"><section class="panel up" style="animation-delay:80ms"><div class="ph"><h2>Ingredients</h2><span class="note">for ${r.servings} ${esc(r.unit)}</span></div>${need}
   ${rows?`<details class="costs"><summary>What it costs: about ${eur(cost)}</summary><table class="zt"><thead><tr><th scope="col">Ingredient</th><th scope="col">Est. cost</th></tr></thead><tbody>${rows}</tbody><tfoot><tr><th scope="row">Total</th><td>${eur(cost)}</td></tr></tfoot></table><p class="note">${lib?'Prices are estimates; amounts are from the original recipe.':'Prices and calories are estimates by Claude.'}</p></details>`:''}</section>
+  ${stepList(p,done)}
   ${(r.equipment||[]).length?`<section class="panel up" style="animation-delay:140ms"><h2>Equipment</h2><ul class="gear">${r.equipment.map((g,i)=>`<li style="animation-delay:${200+i*60}ms"><i style="background:${GEAR_TINTS[i%GEAR_TINTS.length]}">${gearIcon(g)}</i><span>${esc(g)}</span></li>`).join('')}</ul></section>`:''}</div>
   <div class="kwrap"><div class="kpis up" style="animation-delay:200ms"><div class="save"><div class="hd"><span>Time you save</span><span class="gain">${p.saved?fm(p.saved)+' saved':'Already optimal'}</span></div>
   <div class="bar"><span style="color:#B9CDBF">Original, step by step</span><div class="track"><i style="width:100%;background:#4B7360;animation-delay:.2s"></i></div><span style="color:#B9CDBF">${fm(p.original)}</span></div>
@@ -1096,6 +1104,7 @@ document.addEventListener('click',async e=>{
   else if(t.dataset.tstop){tmClear(route().id,t.dataset.tstop);play('uncheck');render()}
   else if(t.dataset.ing){$('#ingd').showModal();play('tick')}
   else if(t.dataset.ingclose)$('#ingd').close();
+  else if(t.dataset.jump){const e=document.getElementById(t.dataset.jump);if(e)e.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
   else if(t.dataset.step!==undefined){const id=t.dataset.step,o=S.sel&&S.sel.r===route().id&&S.sel.s===id;S.sel=id&&!o?{r:route().id,s:id}:null;S.follow=true;play('tick');render()}
   else if(t.dataset.reset){S.sel=null;const ro=route();tmClear(ro.id);play('whoosh');if(ro.v==='l')S.libDone[ro.id]=[];else{const r=recipes.find(x=>x.id===ro.id);if(!r)return;r.done=[];try{await store.upd(r.id,{done:[]})}catch(err){banner("Couldn't save the check-off.")}}
     const h='#'+ro.v+'-'+ro.id+'-cook';if(location.hash===h){render();scrollTo(0,0)}else location.hash=h}
@@ -1123,7 +1132,7 @@ document.addEventListener('dragover',e=>{const d=e.target.closest&&e.target.clos
 document.addEventListener('dragleave',e=>{const d=e.target.closest&&e.target.closest('#drop');if(d)d.classList.remove('over')});
 document.addEventListener('drop',e=>{const d=e.target.closest&&e.target.closest('#drop');if(d){e.preventDefault();const f=e.dataTransfer.files[0];if(f&&f.type.startsWith('image/')){if(S.fileUrl)URL.revokeObjectURL(S.fileUrl);S.file=f;S.fileUrl=URL.createObjectURL(f);S.err='';render()}}});
 
-const BUILD='20261224153000';
+const BUILD='20261225090000';
 /* live version: reload once when a newer build is online (GitHub Pages lets browsers cache pages for 10 minutes) */
 if(typeof window.claude==='undefined'&&BUILD!=='dev'){fetch(location.pathname,{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/BUILD\x3d'(\w+)'/);
   if(m&&m[1]!==BUILD){let seen='';try{seen=sessionStorage.getItem('rf-build')}catch(e){}if(seen!==m[1]){try{sessionStorage.setItem('rf-build',m[1])}catch(e){}location.reload()}}}).catch(()=>{})}
