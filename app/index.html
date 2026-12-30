@@ -266,6 +266,12 @@ button.fb:hover{filter:brightness(.97)}
 .facts{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:16px 0 0;padding:0;list-style:none;font-size:16px;font-weight:500}
 .ova{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:22px}
 .ova .pill{background:var(--card)}
+/* a recipe that belongs with this one */
+.pair{display:flex;align-items:center;gap:16px;margin-top:22px;padding:10px 18px 10px 10px;max-width:480px;background:var(--card);border-radius:22px;text-decoration:none;transition:transform .15s}
+.pair:hover{transform:translateY(-2px)}
+.pair .thumb{width:84px;height:84px}.pair .thumb svg{width:76px;height:76px}
+.pair>span:nth-child(2){flex:1}.pair .t{display:block;font:700 18px/1.2 var(--hd);letter-spacing:-.02em;margin:2px 0 4px}.pair .m{display:block;font-size:14px;line-height:1.35;color:var(--mut)}
+.pair>svg{flex:none}
 /* the path: add recipe, view recipe, cook. Green is always the next step */
 .way{display:flex;align-items:center;gap:10px;margin:0 0 16px}
 .way .ba{width:44px;height:44px;flex:none;border-radius:50%;background:var(--card);display:grid;place-items:center;text-decoration:none}
@@ -986,6 +992,15 @@ function cookBar(r,p,done,cur,sel){
   return `<div class="nowbar ckbar">${rows?`<ul class="tms" aria-label="Runs by itself">${rows}</ul>`:''}<div class="mn"><span>${head}<strong>${esc(s.title)}</strong>${s.detail?`<span class="wd">${esc(s.detail)}</span>`:''}${sel&&!now?`<button class="wb" data-step="">${cur?'Back to current step':'Close'}</button>`:''}</span><span class="act">${k==='new'?start(s,'nx','Start')+did('gh'):k==='run'?stop(s)+did('gh'):did('nx')}</span></div></div>`;
 }
 
+/* "Goes well with": goesWith on a recipe idea names its partners by id. Saved copies look it up in the idea they came from
+   and lead to the saved partner if there is one */
+function pairCards(r,lib){
+  const src=lib?r:library.find(x=>x.id===r.libId);
+  return (src&&Array.isArray(src.goesWith)?src.goesWith:[]).map(g=>{const o=library.find(x=>x.id===g.id);if(!o)return '';
+    const mine=!lib&&recipes.find(x=>x.libId===o.id);
+    return `<a class="pair" href="#${mine?'r-'+esc(mine.id):'l-'+esc(o.id)}">${thumb(o)}<span><span class="cat">Goes well with</span><span class="t">${esc(o.title)}</span><span class="m">${esc(g.why||'')}</span></span>${ICON.arrow}</a>`}).join('');
+}
+
 function viewRecipe(r,lib){
   if(!lib){const r0=r;setTimeout(()=>fillNut(r0),0);r=withNut(r)}
   const p=plan(r.steps),done=new Set(lib?(S.libDone[r.id]||[]):(r.done||[])),cur=curStep(p,done,r.id);
@@ -1014,7 +1029,8 @@ function viewRecipe(r,lib){
   <div><h1>${esc(r.title)}</h1>
   <ul class="facts"><li>${fm(p.total)}</li>${p.saved?`<li class="gain">${fm(p.saved)} saved</li>`:''}<li>${r.servings} ${esc(r.unit)}</li><li style="text-transform:capitalize">${esc(r.difficulty)}</li></ul>
   <div class="ova">${save}${canAsk()?`<button class="pill" data-chat="1">${ICON.chat}Ask the assistant</button>`:''}</div>
-  ${r.source&&/^https:\/\//.test(r.source)?`<a class="src" href="${esc(r.source)}" target="_blank" rel="noopener">${ISRC}Original recipe on ${esc(host(r.source))}</a>`:''}</div></div>
+  ${r.source&&/^https:\/\//.test(r.source)?`<a class="src" href="${esc(r.source)}" target="_blank" rel="noopener">${ISRC}Original recipe on ${esc(host(r.source))}</a>`:''}
+  ${pairCards(r,lib)}</div></div>
   <div class="ovg"><section class="panel up" style="animation-delay:80ms"><div class="ph"><h2>Ingredients</h2><span class="note">for ${r.servings} ${esc(r.unit)}</span></div>${need}
   ${rows?`<details class="costs"><summary>What it costs: about ${eur(cost)}</summary><table class="zt"><thead><tr><th scope="col">Ingredient</th><th scope="col">Est. cost</th></tr></thead><tbody>${rows}</tbody><tfoot><tr><th scope="row">Total</th><td>${eur(cost)}</td></tr></tfoot></table><p class="note">${lib?'Prices are estimates; amounts are from the original recipe.':'Prices and calories are estimates by Claude.'}</p></details>`:''}</section>
   ${(r.equipment||[]).length?`<section class="panel up" style="animation-delay:140ms"><h2>Equipment</h2><ul class="gear">${r.equipment.map((g,i)=>`<li style="animation-delay:${200+i*60}ms"><i style="background:${GEAR_TINTS[i%GEAR_TINTS.length]}">${gearIcon(g)}</i><span>${esc(g)}</span></li>`).join('')}</ul></section>`:''}</div>
@@ -1141,7 +1157,7 @@ document.addEventListener('dragover',e=>{const d=e.target.closest&&e.target.clos
 document.addEventListener('dragleave',e=>{const d=e.target.closest&&e.target.closest('#drop');if(d)d.classList.remove('over')});
 document.addEventListener('drop',e=>{const d=e.target.closest&&e.target.closest('#drop');if(d){e.preventDefault();const f=e.dataTransfer.files[0];if(f&&f.type.startsWith('image/')){if(S.fileUrl)URL.revokeObjectURL(S.fileUrl);S.file=f;S.fileUrl=URL.createObjectURL(f);S.err='';render()}}});
 
-const BUILD='20261230104000';
+const BUILD='20261230110000';
 /* live version: reload once when a newer build is online (GitHub Pages lets browsers cache pages for 10 minutes) */
 if(typeof window.claude==='undefined'&&BUILD!=='dev'){fetch(location.pathname,{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/BUILD\x3d'(\w+)'/);
   if(m&&m[1]!==BUILD){let seen='';try{seen=sessionStorage.getItem('rf-build')}catch(e){}if(seen!==m[1]){try{sessionStorage.setItem('rf-build',m[1])}catch(e){}location.reload()}}}).catch(()=>{})}
