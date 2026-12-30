@@ -839,7 +839,7 @@ function libSection(){
     return `<article class="card up" style="animation-delay:${200+i*60}ms"><a href="#l-${esc(r.id)}">${thumb(r)}
     <span style="flex:1"><span class="cat">${esc(r.category||'')}</span><span class="t">${esc(r.title)}</span><span class="m">${fm(p.total)} · ${esc(r.difficulty)} · ${r.servings} ${esc(r.unit)}</span>${nutLine(r)}</span>
     ${p.saved?`<span class="badge">−${fm(p.saved)}</span>`:''}</a>${ok?`<a class="ib" href="${esc(r.source)}" target="_blank" rel="noopener" aria-label="Original recipe on ${esc(host(r.source))}">${ISRC}</a>`:''}</article>`}).join('');
-  return `<section class="ideas"><div class="ih"><h2>Recipe ideas</h2><p class="note">From <a href="https://veggie-einhorn.de/" target="_blank" rel="noopener">veggie-einhorn.de</a> with a link to each original, plus our own baguettes and garlic butter. Open one to see its flow, or save it to your recipes.</p></div><div class="grid">${cards}</div></section>`;
+  return `<section class="ideas"><div class="ih"><h2>Recipe ideas</h2><p class="note">From <a href="https://veggie-einhorn.de/" target="_blank" rel="noopener">veggie-einhorn.de</a> with a link to each original, plus our own vegan baguettes and garlic butter. Open one to see its flow, or save it to your recipes.</p></div><div class="grid">${cards}</div></section>`;
 }
 
 /* ---------- add ---------- */
@@ -1157,7 +1157,7 @@ document.addEventListener('dragover',e=>{const d=e.target.closest&&e.target.clos
 document.addEventListener('dragleave',e=>{const d=e.target.closest&&e.target.closest('#drop');if(d)d.classList.remove('over')});
 document.addEventListener('drop',e=>{const d=e.target.closest&&e.target.closest('#drop');if(d){e.preventDefault();const f=e.dataTransfer.files[0];if(f&&f.type.startsWith('image/')){if(S.fileUrl)URL.revokeObjectURL(S.fileUrl);S.file=f;S.fileUrl=URL.createObjectURL(f);S.err='';render()}}});
 
-const BUILD='20261230110000';
+const BUILD='20261230142500';
 /* live version: reload once when a newer build is online (GitHub Pages lets browsers cache pages for 10 minutes) */
 if(typeof window.claude==='undefined'&&BUILD!=='dev'){fetch(location.pathname,{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/BUILD\x3d'(\w+)'/);
   if(m&&m[1]!==BUILD){let seen='';try{seen=sessionStorage.getItem('rf-build')}catch(e){}if(seen!==m[1]){try{sessionStorage.setItem('rf-build',m[1])}catch(e){}location.reload()}}}).catch(()=>{})}

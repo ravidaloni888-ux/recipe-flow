@@ -1112,12 +1112,13 @@
   "id": "baguette",
   "order": 7,
   "category": "Bread",
-  "title": "Simple baguettes",
+  "title": "Simple vegan baguettes",
   "servings": 3,
   "unit": "pieces",
   "difficulty": "easy",
   "kcal": 580,
   "tags": [
+   "Vegan",
    "Baking"
   ],
   "ingredients": [
@@ -1195,7 +1196,7 @@
    {
     "id": "s5",
     "title": "Shape the baguettes",
-    "detail": "Lightly grease the tin. Divide the dough into 3 pieces, gently roll them to the length of the tin and lay them in with the seam facing down.",
+    "detail": "Lightly grease the tin with oil or vegan butter. Divide the dough into 3 pieces, gently roll them to the length of the tin and lay them in with the seam facing down.",
     "minutes": 5,
     "category": "Assemble",
     "handsFree": false,
@@ -1286,19 +1287,20 @@
   "id": "garlicbutter",
   "order": 8,
   "category": "Spreads",
-  "title": "Garlic butter with parsley",
+  "title": "Vegan garlic butter with parsley",
   "servings": 6,
   "unit": "servings",
   "difficulty": "easy",
-  "kcal": 155,
+  "kcal": 145,
   "tags": [
+   "Vegan",
    "Spread"
   ],
   "ingredients": [
    {
-    "name": "Soft butter (or vegan alternative)",
+    "name": "Vegan butter, soft",
     "amount": "125 g",
-    "cost": 1.3
+    "cost": 1.15
    },
    {
     "name": "Garlic",
@@ -1311,7 +1313,7 @@
     "cost": 0.4
    },
    {
-    "name": "Salt (skip with salted butter)",
+    "name": "Salt (skip if butter is salted)",
     "amount": "1/2 tsp",
     "cost": 0.01
    },
@@ -1344,8 +1346,8 @@
    },
    {
     "id": "s2",
-    "title": "Cream the butter",
-    "detail": "Stir 125 g soft butter with a fork until creamy.",
+    "title": "Cream the vegan butter",
+    "detail": "Stir 125 g soft vegan butter with a fork until creamy.",
     "minutes": 2,
     "category": "Prep",
     "handsFree": false,
@@ -1354,7 +1356,7 @@
    {
     "id": "s3",
     "title": "Mix and season",
-    "detail": "Mix in the garlic, parsley, 1/2 tsp salt (skip with salted butter), 1 tsp lemon juice and a little pepper. Season to taste.",
+    "detail": "Mix in the garlic, parsley, 1/2 tsp salt (skip it if your vegan butter is already salted), 1 tsp lemon juice and a little pepper. Season to taste.",
     "minutes": 2,
     "category": "Prep",
     "handsFree": false,
@@ -1376,7 +1378,7 @@
    }
   ],
   "protein": 0,
-  "fat": 17,
+  "fat": 16,
   "carbs": 1,
   "nutriSrc": false,
   "goesWith": [
