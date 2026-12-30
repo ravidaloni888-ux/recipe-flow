@@ -708,7 +708,7 @@ function pathNav(at,{lib,base='',cookable}={}){
 const nextBar=(label,title,btn)=>`<div class="nowbar gobar"><span>${label}<strong>${title}</strong></span>${btn}</div>`;
 
 /* ---------- dish illustrations ---------- */
-const DBG={pasta:'#FFD9CC',stew:'#FBE3C9',cake:'#E6E3FF',muffin:'#D4F0FF',soup:'#F1FFB8',salad:'#DFF3C9',bread:'#D4F0FF',plate:'#E4E4DE'};
+const DBG={pasta:'#FFD9CC',stew:'#FBE3C9',cake:'#E6E3FF',muffin:'#D4F0FF',soup:'#F1FFB8',salad:'#DFF3C9',bread:'#D4F0FF',spread:'#E6E3FF',plate:'#E4E4DE'};
 function dishType(r){const t=(String(r.title||'')+' '+(r.category||'')+' '+(r.tags||[]).join(' ')).toLowerCase();
   if(/muffin|cupcake/.test(t))return'muffin';
   if(/soup|suppe|broth/.test(t))return'soup';
@@ -717,6 +717,7 @@ function dishType(r){const t=(String(r.title||'')+' '+(r.category||'')+' '+(r.ta
   if(/pasta|orzo|spaghetti|noodle|nudel|ramen|lasagn|risotto|gnocchi|penne|tagliatelle/.test(t))return'pasta';
   if(/stew|curry|chili|eintopf|\bdal\b|ragout|goulash|gulasch|shakshuka/.test(t))return'stew';
   if(/baguette|\bbread\b|\bbrot\b/.test(t))return'bread';
+  if(/\bspreads?\b|aufstrich/.test(t)||/(garlic|herb) butter$|(knoblauch|kräuter)butter$/i.test(String(r.title||'').trim()))return'spread';
   return'plate'}
 const SVGS=new Map();
 function dishSVG(r){const k=r.id+'|'+dishType(r);if(SVGS.has(k))return SVGS.get(k);
@@ -755,10 +756,21 @@ function dishSVG(r){const k=r.id+'|'+dishType(r);if(SVGS.has(k))return SVGS.get(
     +rep(16,()=>{const x=62+R()*76,y=84+R()*32;return`<circle cx="${f(x)}" cy="${f(y)}" r="${f(1.6+R()*1.6)}" fill="#E7B56A"/>`})
     +[[84,88],[116,84]].map(([x,y])=>`<g transform="translate(${x} ${y})"><circle r="12" fill="#FFF1B8" stroke="#16241C" stroke-width="2.5"/><circle cx="-3" cy="-2" r="1.2" fill="#C9A15C"/><circle cx="3" cy="-1" r="1.2" fill="#C9A15C"/><circle cy="3" r="1.2" fill="#C9A15C"/></g>`).join('')
     +`<path d="M150 56l3 8 8 3-8 3-3 8-3-8-8-3 8-3zM44 70l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#16241C"/>`}
-  else if(t==='bread'){const B='M0 101C0 92 30 79 100 79S200 92 200 101S170 122 100 122S0 110 0 101Z';
-    g=`<g transform="rotate(-38 100 100)"><path d="${B}" fill="#16241C" opacity=".13" transform="translate(-5 8)"/><path d="${B}" fill="#D08A3C" stroke="#16241C" stroke-width="4" stroke-linejoin="round"/><path d="M20 108C44 115 74 116.5 100 116.5S156 115 180 108" fill="none" stroke="#A9652A" stroke-width="5" stroke-linecap="round"/>`
-    +[26,58,90,122,154].map(x=>`<path d="M${x-6} 109C${x-3} 99 ${x+6} 90 ${x+22} 88C${x+19} 99 ${x+10} 107 ${x-6} 109Z" fill="#FFE7C2" stroke="#16241C" stroke-width="2.5" stroke-linejoin="round"/>`).join('')
-    +rep(16,()=>{const x=26+R()*148,y=86+R()*26;return`<circle cx="${f(x)}" cy="${f(y)}" r="1.3" fill="#fff"/>`})+'</g>'}
+  else if(t==='bread'){
+    /* three floured baguettes with slanted cuts on a cooling rack */
+    const loaf=(x,y)=>{const B='M4 24C4 8 18 3 40 4C80 1 112 5 146 4C166 4 178 11 178 25S164 45 144 45C108 47 74 44 38 45C16 45 4 40 4 24Z';
+      return`<g transform="translate(${x} ${y})"><path d="${B}" fill="#16241C" opacity=".16" transform="translate(2 7)"/><path d="${B}" fill="#D98F42"/><path d="M8 32C24 38 66 36 92 37S158 38 175 31C172 42 160 45 144 45C108 47 74 44 38 45C20 45 10 41 8 32Z" fill="#F0C98A"/>`
+      +[22,62,72,112,122,158].map((cx,i)=>rep(5,()=>`<circle cx="${f(cx+(R()-.5)*15)}" cy="${f(15+(R()-.5)*13)}" r="${f(1.2+R()*2.2)}" fill="#fff" opacity=".92"/>`)).join('')
+      +[36,82,128].map(cx=>`<path d="M${cx} 7C${cx+9} 10 ${cx+18} 22 ${cx+21} 35C${cx+9} 32 ${cx+1} 20 ${cx} 7Z" fill="#FFE7C2" stroke="#16241C" stroke-width="2.5" stroke-linejoin="round"/>`).join('')
+      +`<path d="${B}" fill="none" stroke="#16241C" stroke-width="4" stroke-linejoin="round"/></g>`};
+    g='<g transform="rotate(9 100 100)"><g fill="none" stroke="#16241C" stroke-linecap="round"><rect x="16" y="12" width="168" height="176" rx="12" stroke-width="4"/><path d="M44 12V188M72 12V188M100 12V188M128 12V188M156 12V188" stroke-width="2.5"/></g>'+loaf(12,22)+loaf(6,76)+loaf(10,130)+'</g>'}
+  else if(t==='spread'){
+    /* open glass jar of herb butter, seen from above the rim */
+    const herbs=(n,cx,cy,rx,ry)=>rep(n,()=>{const a=R()*6.2832,d=Math.sqrt(R()),x=cx+Math.cos(a)*rx*d,y=cy+Math.sin(a)*ry*d;return`<ellipse cx="${f(x)}" cy="${f(y)}" rx="${f(2+R()*2)}" ry="1.4" fill="${R()<.7?'#3F7D3A':'#7A8B3C'}" transform="rotate(${f(R()*180)} ${f(x)} ${f(y)})"/>`});
+    g='<ellipse cx="103" cy="180" rx="66" ry="10" fill="#16241C" opacity=".14"/><path d="M36 70C28 84 28 96 30 112L36 158C38 174 58 184 100 184S162 174 164 158L170 112C172 96 172 84 164 70Z" fill="#EAF6F2" stroke="#16241C" stroke-width="4" stroke-linejoin="round"/><path d="M41 86C38 96 38 104 40 114L45 154C47 166 64 174 100 174S153 166 155 154L160 114C162 104 162 96 159 86Z" fill="#F6E08E"/>'
+    +herbs(26,100,140,48,27)
+    +'<path d="M50 118L55 152" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".85"/><ellipse cx="100" cy="66" rx="72" ry="38" fill="#EAF6F2" stroke="#16241C" stroke-width="4"/><ellipse cx="100" cy="68" rx="59" ry="29" fill="#F6E08E" stroke="#16241C" stroke-width="3"/><path d="M58 66C74 50 100 48 120 54" fill="none" stroke="#FFF6CF" stroke-width="5" stroke-linecap="round"/>'
+    +herbs(34,100,69,51,22)}
   else{g=`<circle cx="100" cy="106" r="84" fill="#16241C" opacity=".13"/><circle cx="100" cy="100" r="84" fill="#fff" stroke="#16241C" stroke-width="4"/><circle cx="100" cy="100" r="62" fill="#F7F5EE" stroke="#16241C" stroke-width="2"/>`
     +`<circle cx="84" cy="92" r="22" fill="#F2C14E" stroke="#16241C" stroke-width="3"/><circle cx="120" cy="88" r="16" fill="#7CC65A" stroke="#16241C" stroke-width="3"/><circle cx="108" cy="122" r="18" fill="#F05A3C" stroke="#16241C" stroke-width="3"/>`
     +rep(4,()=>{const[x,y]=pt(50);return leaf(x,y,.7,'#3FA34D')})}
@@ -1129,7 +1141,7 @@ document.addEventListener('dragover',e=>{const d=e.target.closest&&e.target.clos
 document.addEventListener('dragleave',e=>{const d=e.target.closest&&e.target.closest('#drop');if(d)d.classList.remove('over')});
 document.addEventListener('drop',e=>{const d=e.target.closest&&e.target.closest('#drop');if(d){e.preventDefault();const f=e.dataTransfer.files[0];if(f&&f.type.startsWith('image/')){if(S.fileUrl)URL.revokeObjectURL(S.fileUrl);S.file=f;S.fileUrl=URL.createObjectURL(f);S.err='';render()}}});
 
-const BUILD='20261230073000';
+const BUILD='20261230104000';
 /* live version: reload once when a newer build is online (GitHub Pages lets browsers cache pages for 10 minutes) */
 if(typeof window.claude==='undefined'&&BUILD!=='dev'){fetch(location.pathname,{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/BUILD\x3d'(\w+)'/);
   if(m&&m[1]!==BUILD){let seen='';try{seen=sessionStorage.getItem('rf-build')}catch(e){}if(seen!==m[1]){try{sessionStorage.setItem('rf-build',m[1])}catch(e){}location.reload()}}}).catch(()=>{})}
