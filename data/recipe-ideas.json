@@ -1274,7 +1274,13 @@
   "protein": 18,
   "fat": 2,
   "carbs": 120,
-  "nutriSrc": false
+  "nutriSrc": false,
+  "goesWith": [
+   {
+    "id": "garlicbutter",
+    "why": "Make it while the dough rises, then spread it on."
+   }
+  ]
  },
  {
   "id": "garlicbutter",
@@ -1372,6 +1378,12 @@
   "protein": 0,
   "fat": 17,
   "carbs": 1,
-  "nutriSrc": false
+  "nutriSrc": false,
+  "goesWith": [
+   {
+    "id": "baguette",
+    "why": "Fresh bread to spread it on."
+   }
+  ]
  }
 ]
