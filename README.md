@@ -8,7 +8,7 @@ Recipe Flow turns a recipe into a time-saving cooking plan. Instead of working t
 |---|---|
 | `app/index.html` | The web app: one self-contained HTML file (responsive, light and dark theme). |
 | `design/` | The design screens (mobile and desktop) as Design canvas files: `canvas.json` plus one `.dc.html` per screen. |
-| `data/recipe-ideas.json` | Eight recipe ideas: six from [veggie-einhorn.de](https://veggie-einhorn.de/), each with a link to the original recipe, plus baguettes and garlic butter. |
+| `data/recipe-ideas.json` | Eight recipe ideas: six from [veggie-einhorn.de](https://veggie-einhorn.de/), each with a link to the original recipe, plus baguettes and vegan garlic butter. |
 
 ## Features
 
