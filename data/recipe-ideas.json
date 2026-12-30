@@ -1107,5 +1107,271 @@
   "fat": 15,
   "carbs": 44,
   "nutriSrc": true
+ },
+ {
+  "id": "baguette",
+  "order": 7,
+  "category": "Bread",
+  "title": "Simple baguettes",
+  "servings": 3,
+  "unit": "pieces",
+  "difficulty": "easy",
+  "kcal": 580,
+  "tags": [
+   "Baking"
+  ],
+  "ingredients": [
+   {
+    "name": "Wheat flour (type 550)",
+    "amount": "500 g",
+    "cost": 0.6
+   },
+   {
+    "name": "Lukewarm water",
+    "amount": "340 ml",
+    "cost": 0
+   },
+   {
+    "name": "Salt",
+    "amount": "10 g",
+    "cost": 0.01
+   },
+   {
+    "name": "Dry yeast (or 10 g fresh yeast)",
+    "amount": "4 g",
+    "cost": 0.2
+   }
+  ],
+  "equipment": [
+   "Baguette tin with 3 troughs",
+   "Mixing bowl",
+   "Sharp knife",
+   "Oven tray for steam",
+   "Cooling rack"
+  ],
+  "steps": [
+   {
+    "id": "s1",
+    "title": "Knead the dough",
+    "detail": "Knead 500 g flour, 340 ml lukewarm water, 10 g salt and 4 g dry yeast (or 10 g fresh yeast) for about 8 minutes into a soft, slightly sticky dough.",
+    "minutes": 8,
+    "category": "Prep",
+    "handsFree": false,
+    "after": []
+   },
+   {
+    "id": "s2",
+    "title": "First rise, part 1",
+    "detail": "Cover the dough and let it rise at room temperature for 45 minutes.",
+    "minutes": 45,
+    "category": "Wait",
+    "handsFree": true,
+    "after": [
+     "s1"
+    ]
+   },
+   {
+    "id": "s3",
+    "title": "Fold the dough",
+    "detail": "Fold the dough once from all sides towards the middle.",
+    "minutes": 3,
+    "category": "Prep",
+    "handsFree": false,
+    "after": [
+     "s2"
+    ]
+   },
+   {
+    "id": "s4",
+    "title": "First rise, part 2",
+    "detail": "Cover again and let it rise for another 45 minutes.",
+    "minutes": 45,
+    "category": "Wait",
+    "handsFree": true,
+    "after": [
+     "s3"
+    ]
+   },
+   {
+    "id": "s5",
+    "title": "Shape the baguettes",
+    "detail": "Lightly grease the tin. Divide the dough into 3 pieces, gently roll them to the length of the tin and lay them in with the seam facing down.",
+    "minutes": 5,
+    "category": "Assemble",
+    "handsFree": false,
+    "after": [
+     "s4"
+    ]
+   },
+   {
+    "id": "s6",
+    "title": "Second rise, part 1",
+    "detail": "Cover the tin and let the baguettes rise for 20 minutes. Keep the tin out of the oven.",
+    "minutes": 20,
+    "category": "Wait",
+    "handsFree": true,
+    "after": [
+     "s5"
+    ]
+   },
+   {
+    "id": "s7",
+    "title": "Second rise, part 2",
+    "detail": "Leave the baguettes covered for another 20 minutes while the oven heats up.",
+    "minutes": 20,
+    "category": "Wait",
+    "handsFree": true,
+    "after": [
+     "s6"
+    ]
+   },
+   {
+    "id": "s8",
+    "title": "Preheat the oven",
+    "detail": "Preheat to 240 °C top and bottom heat with an empty tray at the bottom. The baguette tin stays outside.",
+    "minutes": 20,
+    "category": "Wait",
+    "handsFree": true,
+    "after": [
+     "s6"
+    ]
+   },
+   {
+    "id": "s9",
+    "title": "Score and add steam",
+    "detail": "Dust with flour and score each baguette 3 to 4 times at an angle. Put the tin in, pour a cup of hot water onto the bottom tray (careful, steam), close the door at once and turn down to 220 °C.",
+    "minutes": 3,
+    "category": "Cook",
+    "handsFree": false,
+    "after": [
+     "s7",
+     "s8"
+    ]
+   },
+   {
+    "id": "s10",
+    "title": "Bake the baguettes",
+    "detail": "Bake at 220 °C for 25 to 30 minutes until golden brown, without the grill. After 10 minutes, open the door briefly to let the steam out. Check from 25 minutes.",
+    "minutes": 25,
+    "category": "Cook",
+    "handsFree": true,
+    "after": [
+     "s9"
+    ]
+   },
+   {
+    "id": "s11",
+    "title": "Cool on a rack",
+    "detail": "Take the baguettes out of the tin and let them cool on a rack for 30 minutes.",
+    "minutes": 30,
+    "category": "Wait",
+    "handsFree": true,
+    "after": [
+     "s10"
+    ]
+   }
+  ],
+  "protein": 18,
+  "fat": 2,
+  "carbs": 120,
+  "nutriSrc": false
+ },
+ {
+  "id": "garlicbutter",
+  "order": 8,
+  "category": "Spreads",
+  "title": "Garlic butter with parsley",
+  "servings": 6,
+  "unit": "servings",
+  "difficulty": "easy",
+  "kcal": 155,
+  "tags": [
+   "Spread"
+  ],
+  "ingredients": [
+   {
+    "name": "Soft butter (or vegan alternative)",
+    "amount": "125 g",
+    "cost": 1.3
+   },
+   {
+    "name": "Garlic",
+    "amount": "2 to 3 cloves",
+    "cost": 0.25
+   },
+   {
+    "name": "Chopped parsley",
+    "amount": "2 tbsp",
+    "cost": 0.4
+   },
+   {
+    "name": "Salt (skip with salted butter)",
+    "amount": "1/2 tsp",
+    "cost": 0.01
+   },
+   {
+    "name": "Lemon juice",
+    "amount": "1 tsp",
+    "cost": 0.05
+   },
+   {
+    "name": "Black pepper",
+    "amount": "a little",
+    "cost": 0.02
+   }
+  ],
+  "equipment": [
+   "Small bowl",
+   "Fork",
+   "Garlic press",
+   "Knife and board"
+  ],
+  "steps": [
+   {
+    "id": "s1",
+    "title": "Prep garlic and parsley",
+    "detail": "Finely press 2 to 3 garlic cloves and chop enough parsley for 2 tbsp.",
+    "minutes": 4,
+    "category": "Prep",
+    "handsFree": false,
+    "after": []
+   },
+   {
+    "id": "s2",
+    "title": "Cream the butter",
+    "detail": "Stir 125 g soft butter with a fork until creamy.",
+    "minutes": 2,
+    "category": "Prep",
+    "handsFree": false,
+    "after": []
+   },
+   {
+    "id": "s3",
+    "title": "Mix and season",
+    "detail": "Mix in the garlic, parsley, 1/2 tsp salt (skip with salted butter), 1 tsp lemon juice and a little pepper. Season to taste.",
+    "minutes": 2,
+    "category": "Prep",
+    "handsFree": false,
+    "after": [
+     "s1",
+     "s2"
+    ]
+   },
+   {
+    "id": "s4",
+    "title": "Chill the butter",
+    "detail": "Let it rest in the fridge for at least 30 minutes. It keeps for 3 to 4 days in the fridge or about 3 months in the freezer.",
+    "minutes": 30,
+    "category": "Wait",
+    "handsFree": true,
+    "after": [
+     "s3"
+    ]
+   }
+  ],
+  "protein": 0,
+  "fat": 17,
+  "carbs": 1,
+  "nutriSrc": false
  }
 ]
