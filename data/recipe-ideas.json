@@ -1112,12 +1112,13 @@
   "id": "baguette",
   "order": 7,
   "category": "Bread",
-  "title": "Simple baguettes",
+  "title": "Simple vegan baguettes",
   "servings": 3,
   "unit": "pieces",
   "difficulty": "easy",
   "kcal": 580,
   "tags": [
+   "Vegan",
    "Baking"
   ],
   "ingredients": [
@@ -1195,7 +1196,7 @@
    {
     "id": "s5",
     "title": "Shape the baguettes",
-    "detail": "Lightly grease the tin. Divide the dough into 3 pieces, gently roll them to the length of the tin and lay them in with the seam facing down.",
+    "detail": "Lightly grease the tin with oil or vegan butter. Divide the dough into 3 pieces, gently roll them to the length of the tin and lay them in with the seam facing down.",
     "minutes": 5,
     "category": "Assemble",
     "handsFree": false,
