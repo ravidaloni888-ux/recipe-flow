@@ -707,7 +707,7 @@ function pathNav(at,{lib,base='',cookable}={}){
 const nextBar=(label,title,btn)=>`<div class="nowbar gobar"><span>${label}<strong>${title}</strong></span>${btn}</div>`;
 
 /* ---------- dish illustrations ---------- */
-const DBG={pasta:'#FFD9CC',stew:'#FBE3C9',cake:'#E6E3FF',muffin:'#D4F0FF',soup:'#F1FFB8',salad:'#DFF3C9',plate:'#E4E4DE'};
+const DBG={pasta:'#FFD9CC',stew:'#FBE3C9',cake:'#E6E3FF',muffin:'#D4F0FF',soup:'#F1FFB8',salad:'#DFF3C9',bread:'#D4F0FF',plate:'#E4E4DE'};
 function dishType(r){const t=(String(r.title||'')+' '+(r.category||'')+' '+(r.tags||[]).join(' ')).toLowerCase();
   if(/muffin|cupcake/.test(t))return'muffin';
   if(/soup|suppe|broth/.test(t))return'soup';
@@ -715,6 +715,7 @@ function dishType(r){const t=(String(r.title||'')+' '+(r.category||'')+' '+(r.ta
   if(/cake|kuchen|tart|torte|\bpie\b|brownie|cookie|keks|cheesecake/.test(t))return'cake';
   if(/pasta|orzo|spaghetti|noodle|nudel|ramen|lasagn|risotto|gnocchi|penne|tagliatelle/.test(t))return'pasta';
   if(/stew|curry|chili|eintopf|\bdal\b|ragout|goulash|gulasch|shakshuka/.test(t))return'stew';
+  if(/baguette|\bbread\b|\bbrot\b/.test(t))return'bread';
   return'plate'}
 const SVGS=new Map();
 function dishSVG(r){const k=r.id+'|'+dishType(r);if(SVGS.has(k))return SVGS.get(k);
@@ -753,6 +754,10 @@ function dishSVG(r){const k=r.id+'|'+dishType(r);if(SVGS.has(k))return SVGS.get(
     +rep(16,()=>{const x=62+R()*76,y=84+R()*32;return`<circle cx="${f(x)}" cy="${f(y)}" r="${f(1.6+R()*1.6)}" fill="#E7B56A"/>`})
     +[[84,88],[116,84]].map(([x,y])=>`<g transform="translate(${x} ${y})"><circle r="12" fill="#FFF1B8" stroke="#16241C" stroke-width="2.5"/><circle cx="-3" cy="-2" r="1.2" fill="#C9A15C"/><circle cx="3" cy="-1" r="1.2" fill="#C9A15C"/><circle cy="3" r="1.2" fill="#C9A15C"/></g>`).join('')
     +`<path d="M150 56l3 8 8 3-8 3-3 8-3-8-8-3 8-3zM44 70l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#16241C"/>`}
+  else if(t==='bread'){const B='M0 101C0 92 30 79 100 79S200 92 200 101S170 122 100 122S0 110 0 101Z';
+    g=`<g transform="rotate(-38 100 100)"><path d="${B}" fill="#16241C" opacity=".13" transform="translate(-5 8)"/><path d="${B}" fill="#D08A3C" stroke="#16241C" stroke-width="4" stroke-linejoin="round"/><path d="M20 108C44 115 74 116.5 100 116.5S156 115 180 108" fill="none" stroke="#A9652A" stroke-width="5" stroke-linecap="round"/>`
+    +[26,58,90,122,154].map(x=>`<path d="M${x-6} 109C${x-3} 99 ${x+6} 90 ${x+22} 88C${x+19} 99 ${x+10} 107 ${x-6} 109Z" fill="#FFE7C2" stroke="#16241C" stroke-width="2.5" stroke-linejoin="round"/>`).join('')
+    +rep(16,()=>{const x=26+R()*148,y=86+R()*26;return`<circle cx="${f(x)}" cy="${f(y)}" r="1.3" fill="#fff"/>`})+'</g>'}
   else{g=`<circle cx="100" cy="106" r="84" fill="#16241C" opacity=".13"/><circle cx="100" cy="100" r="84" fill="#fff" stroke="#16241C" stroke-width="4"/><circle cx="100" cy="100" r="62" fill="#F7F5EE" stroke="#16241C" stroke-width="2"/>`
     +`<circle cx="84" cy="92" r="22" fill="#F2C14E" stroke="#16241C" stroke-width="3"/><circle cx="120" cy="88" r="16" fill="#7CC65A" stroke="#16241C" stroke-width="3"/><circle cx="108" cy="122" r="18" fill="#F05A3C" stroke="#16241C" stroke-width="3"/>`
     +rep(4,()=>{const[x,y]=pt(50);return leaf(x,y,.7,'#3FA34D')})}
@@ -1123,7 +1128,7 @@ document.addEventListener('dragover',e=>{const d=e.target.closest&&e.target.clos
 document.addEventListener('dragleave',e=>{const d=e.target.closest&&e.target.closest('#drop');if(d)d.classList.remove('over')});
 document.addEventListener('drop',e=>{const d=e.target.closest&&e.target.closest('#drop');if(d){e.preventDefault();const f=e.dataTransfer.files[0];if(f&&f.type.startsWith('image/')){if(S.fileUrl)URL.revokeObjectURL(S.fileUrl);S.file=f;S.fileUrl=URL.createObjectURL(f);S.err='';render()}}});
 
-const BUILD='20261230072000';
+const BUILD='20261230072500';
 /* live version: reload once when a newer build is online (GitHub Pages lets browsers cache pages for 10 minutes) */
 if(typeof window.claude==='undefined'&&BUILD!=='dev'){fetch(location.pathname,{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/BUILD\x3d'(\w+)'/);
   if(m&&m[1]!==BUILD){let seen='';try{seen=sessionStorage.getItem('rf-build')}catch(e){}if(seen!==m[1]){try{sessionStorage.setItem('rf-build',m[1])}catch(e){}location.reload()}}}).catch(()=>{})}
