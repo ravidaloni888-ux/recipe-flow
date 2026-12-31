@@ -606,15 +606,16 @@ async function startFirebase(){
   });
 }
 /* Gemini via Firebase AI Logic: same interface as Claude's sample() */
-/* Each model has its own free daily limit, so a used-up model hands over to the next one. So does one that is overloaded or gives no answer within GEM_WAIT; that switch lasts GEM_REST, then the main model gets another try. */
-const GEM_MODELS=['gemini-4-hydrogen','gemini-3.5-flash-lite','gemini-3.8-flash'],GEM_WAIT=[45e3,40e3,60e3],GEM_REST=6e5;
+/* Each model has its own free daily limit, so a used-up model hands over to the next one. So does one that is overloaded or gives no answer within GEM_WAIT; that switch lasts GEM_REST, also after a reload, then the main model gets another try. */
+const GEM_MODELS=['gemini-4-hydrogen','gemini-3.5-flash-lite','gemini-3.8-flash'],GEM_WAIT=[2e4,40e3,60e3],GEM_REST=36e5,GEM_KEY='recipeflow-model-rest';
 async function initGemini(){
   if(sample)return;
   FB.aiErr=false;
   let AI;try{AI=await import(FBB+'firebase-ai.js')}catch(e){FB.aiErr=true;render();return}
   if(sample)return;
   const ai=AI.getAI(FB.m.app,{backend:new AI.GoogleAIBackend()});
-  let mi=0,restUntil=0;
+  let restUntil=0;try{const t=Number(localStorage.getItem(GEM_KEY));if(t>Date.now()&&t<=Date.now()+GEM_REST)restUntil=t}catch(e){}
+  let mi=restUntil?1:0;
   const model=(tools)=>AI.getGenerativeModel(ai,{model:GEM_MODELS[mi],...(tools?{tools}:{})},{timeout:GEM_WAIT[mi]});
   /* Judge by HTTP status and the server's own text. The SDK message also contains the request URL, and ":generateContent" must not match "rate". */
   const slow=e=>!!e&&e.name==='AbortError'&&/timeout/i.test(e.message);
@@ -624,7 +625,7 @@ async function initGemini(){
       st===403||/API has not been used|SERVICE_DISABLED|api-not-enabled|PERMISSION_DENIED/i.test(m)?'The AI service is not switched on for this project yet.':
       busy?'The AI service is overloaded right now. Please try again in a few minutes.':
       "That didn't work. Please try again.");err.busy=busy;err.raw=raw;err.limit=st===429||/RESOURCE_EXHAUSTED/i.test(m);err.retry=err.limit||busy||st===404||/not found|is not supported|unsupported model/i.test(m);return err};
-  async function withModel(fn){if(restUntil&&Date.now()>restUntil){mi=0;restUntil=0}for(;;){const at=mi;try{return await fn()}catch(e){if(e&&(e.final||(e.name==='AbortError'&&!slow(e))))throw e;const g=gerr(e);if(g.retry&&at<GEM_MODELS.length-1){if(mi===at){mi++;if(g.busy)restUntil=Date.now()+GEM_REST}continue}if(g.limit||g.busy)mi=0;throw g}}}
+  async function withModel(fn){if(restUntil&&Date.now()>restUntil){mi=0;restUntil=0}for(;;){const at=mi;try{return await fn()}catch(e){if(e&&(e.final||(e.name==='AbortError'&&!slow(e))))throw e;const g=gerr(e);if(g.retry&&at<GEM_MODELS.length-1){if(mi===at){mi++;if(g.busy){restUntil=Date.now()+GEM_REST;try{localStorage.setItem(GEM_KEY,String(restUntil))}catch(e){}}}continue}if(g.limit||g.busy)mi=0;throw g}}}
   const b64=f=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]);r.onerror=no;r.readAsDataURL(f)});
   const fn=async(hist,opts={})=>withModel(async()=>{
     const contents=hist.map(x=>({role:x.role==='assistant'?'model':'user',parts:[{text:String(x.content)}]}));
@@ -1283,7 +1284,7 @@ document.addEventListener('dragover',e=>{const d=e.target.closest&&e.target.clos
 document.addEventListener('dragleave',e=>{const d=e.target.closest&&e.target.closest('#drop');if(d)d.classList.remove('over')});
 document.addEventListener('drop',e=>{const d=e.target.closest&&e.target.closest('#drop');if(d){e.preventDefault();const f=e.dataTransfer.files[0];if(f&&f.type.startsWith('image/')){if(S.fileUrl)URL.revokeObjectURL(S.fileUrl);S.file=f;S.fileUrl=URL.createObjectURL(f);S.err='';render()}}});
 
-const BUILD='20261231223448';
+const BUILD='20261231224055';
 /* live version: reload once when a newer build is online (GitHub Pages lets browsers cache pages for 10 minutes) */
 if(typeof window.claude==='undefined'&&BUILD!=='dev'){fetch(location.pathname,{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/BUILD\x3d'(\w+)'/);
   if(m&&m[1]!==BUILD){let seen='';try{seen=sessionStorage.getItem('rf-build')}catch(e){}if(seen!==m[1]){try{sessionStorage.setItem('rf-build',m[1])}catch(e){}location.reload()}}}).catch(()=>{})}
