@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Recipe Flow</title>
-<meta name="claude:search" content="Recipe Flow is a cooking app that reads a recipe from text, a photo or a link and turns it into a time-optimized cooking plan with parallel steps. You see the time saved, check off steps, view the flow as a swimlane chart and ask a cooking assistant. Light look with neon lime and orange, a recipe collection with cost and calories per serving, plus recipe ideas from veggie-einhorn.de with links to the originals.">
+<meta name="claude:search" content="Recipe Flow is a cooking app that reads a recipe from text, a photo or a link and turns it into a time-optimized cooking plan with parallel steps. Add a packaged product and it works out a homemade version from the label, marking which amounts are printed and which are estimates. You see the time saved, check off steps, view the flow as a swimlane chart and ask a cooking assistant. Light look with neon lime and orange, a recipe collection with cost and calories per serving, plus recipe ideas from veggie-einhorn.de with links to the originals.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
 <style>
@@ -307,6 +307,15 @@ main:has(.ckbar){padding-bottom:220px}
 .need{list-style:none;margin:0;padding:0;columns:2;column-gap:36px;font-size:15px}
 .need li{display:flex;justify-content:space-between;gap:14px;padding:10px 0;border-bottom:1px solid var(--soft);break-inside:avoid}
 .need b{font-weight:600;text-align:right;flex:none;max-width:55%}
+/* reverse recipe: where each amount comes from */
+.bs{display:inline-block;border-radius:999px;padding:1px 8px;font-size:12px;font-weight:600;line-height:18px;white-space:nowrap;color:#16241C}
+.bs.label{background:var(--lime)}.bs.calc{background:#D4F0FF}.bs.est{background:#FFD9CC}
+.need .bs{margin-left:6px}
+.rvp{margin-bottom:16px;gap:16px}.rvp h3{font-size:17px}.rvp p{margin:0;font-size:15px}
+.rvg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:20px 36px;align-items:start}.rvg>div{display:grid;gap:10px}
+.why{list-style:none;margin:0;padding:0;font-size:14px}.why li{padding:10px 0;border-bottom:1px solid var(--soft)}.why li:last-child{border:0}.why p{font-size:14px;color:var(--mut);margin-top:3px}
+.rvp .zt td{font-variant-numeric:tabular-nums}.rvp .zt tbody tr:last-child>*{border-bottom:0}
+.rvp blockquote{margin:0;font-size:14px;line-height:1.55;overflow-wrap:anywhere}
 .costs summary{cursor:pointer;font-size:14px;font-weight:600;padding:12px 0}.costs .zt{max-width:460px}
 @media(max-width:760px){.ov,.ovg{grid-template-columns:minmax(0,1fr)}.ov .dish{height:180px}.need{columns:1}
 .ova{gap:8px}.ova .pill{justify-content:center;flex:1 1 auto;padding:0 10px;font-size:14px}}
@@ -414,7 +423,7 @@ backA:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="curre
 par:'<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#16241C" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M8 4v16M16 4v16"/></svg>',
 chat:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#16241C" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 18l-1 3 4-2h9a3 3 0 0 0 3-3V7a3 3 0 0 0-3-3H7a3 3 0 0 0-3 3v9"/></svg>'};
 
-let lastKey='',library=[],recipes=[],loaded=false,store=null,sample=null,limits={},S={libDone:{},nut:{},q:'',sort:'saved',mode:'link',view:'flow',busy:false,err:'',confirm:null,file:null};
+let lastKey='',library=[],recipes=[],loaded=false,store=null,sample=null,limits={},S={libDone:{},nut:{},q:'',sort:'saved',mode:'link',how:'scratch',view:'flow',busy:false,err:'',confirm:null,file:null};
 
 /* ---------- planning: one cook, hands-free steps run alongside ---------- */
 const PLANS=new Map();
@@ -631,7 +640,7 @@ async function initGemini(){
     const r=res.response;
     const um=r.candidates&&r.candidates[0]&&(r.candidates[0].urlContextMetadata||r.candidates[0].url_context_metadata);
     const list=um&&(um.urlMetadata||um.url_metadata)||[];
-    if(opts.webSearch&&list.length&&list.every(x=>!/SUCCESS/.test(String(x.urlRetrievalStatus||x.url_retrieval_status||''))))throw Object.assign(new Error("That page couldn't be opened. It may need a sign-in or block robots. Paste the recipe text instead."),{final:true});
+    if(opts.webSearch&&list.length&&list.every(x=>!/SUCCESS/.test(String(x.urlRetrievalStatus||x.url_retrieval_status||''))))throw Object.assign(new Error("That page couldn't be opened. It may need a sign-in or block robots. Paste the text instead."),{final:true});
     let t='';try{t=r.text()}catch(e){}
     t=t.replace(/^\s*```(?:json)?/i,'').replace(/```\s*$/,'');const a=t.indexOf('{'),z=t.lastIndexOf('}');
     let j;try{j=JSON.parse(t.slice(a,z+1))}catch(e){throw Object.assign(new Error("The recipe couldn't be read. Try again or paste the text."),{final:true})}
@@ -675,7 +684,7 @@ const GEAR=[
  [/bowl|schüssel/i,'<path d="M3 10.5h18a9 8 0 0 1-18 0z"/><path d="M9 19.6h6"/><path d="M8 7.5c0-1.4 1.2-1.4 1.2-2.8M12 7.5c0-1.4 1.2-1.4 1.2-2.8"/>']];
 const GEAR_TINTS=['#E6E3FF','#FFD9CC','#D4F0FF','#F1FFB8','#E4E4DE','#C8F169'];
 const gearIcon=n=>GI((GEAR.find(([re])=>re.test(n))||[0,'<path d="M7 2v8M5 2v5a2 2 0 0 0 4 0V2M7 10v12"/><path d="M17 2c-2.2 2.2-2.2 7.5 0 9.5V22"/>'])[1]);
-const route=()=>{const h=location.hash.slice(1);if(h==='new')return{v:'add'};const cook=h.endsWith('-cook'),id=h.slice(2).replace(/-cook$/,'');if(h.startsWith('r-'))return{v:'r',id,cook};if(h.startsWith('l-'))return{v:'l',id,cook};return{v:'home'}};
+const route=()=>{const h=location.hash.slice(1);if(h==='new'||h==='reverse')return{v:'add'};const cook=h.endsWith('-cook'),id=h.slice(2).replace(/-cook$/,'');if(h.startsWith('r-'))return{v:'r',id,cook};if(h.startsWith('l-'))return{v:'l',id,cook};return{v:'home'}};
 window.addEventListener('hashchange',()=>{S.confirm=null;S.err='';if(S.fresh&&(route().cook||route().id!==S.fresh))S.fresh='';closeChat();render();scrollTo(0,0)});
 
 function render(){
@@ -714,7 +723,7 @@ function pathNav(at,{lib,base='',cookable}={}){
 const nextBar=(label,title,btn)=>`<div class="nowbar gobar"><span>${label}<strong>${title}</strong></span>${btn}</div>`;
 
 /* ---------- dish illustrations ---------- */
-const DBG={pasta:'#FFD9CC',stew:'#FBE3C9',cake:'#E6E3FF',muffin:'#D4F0FF',soup:'#F1FFB8',salad:'#DFF3C9',bread:'#D4F0FF',spread:'#E6E3FF',plate:'#E4E4DE'};
+const DBG={pasta:'#FFD9CC',stew:'#FBE3C9',cake:'#E6E3FF',muffin:'#D4F0FF',soup:'#F1FFB8',salad:'#DFF3C9',bread:'#D4F0FF',spread:'#E6E3FF',plate:'#E4E4DE',drink:'#D4F0FF'};
 function dishType(r){const t=(String(r.title||'')+' '+(r.category||'')+' '+(r.tags||[]).join(' ')).toLowerCase();
   if(/muffin|cupcake/.test(t))return'muffin';
   if(/soup|suppe|broth/.test(t))return'soup';
@@ -724,6 +733,7 @@ function dishType(r){const t=(String(r.title||'')+' '+(r.category||'')+' '+(r.ta
   if(/stew|curry|chili|eintopf|\bdal\b|ragout|goulash|gulasch|shakshuka/.test(t))return'stew';
   if(/baguette|\bbread\b|\bbrot\b/.test(t))return'bread';
   if(/\bspreads?\b|aufstrich/.test(t)||/(garlic|herb) butter$|(knoblauch|kräuter)butter$/i.test(String(r.title||'').trim()))return'spread';
+  if(/cappuccino|latte|macchiato|iced coffee|cold brew|smoothie|lemonade|\bjuice\b|\bcola\b|iced tea|\bdrinks?\b|milkshake|cocoa$/.test(t))return'drink';
   return'plate'}
 const SVGS=new Map();
 function dishSVG(r){const k=r.id+'|'+dishType(r);if(SVGS.has(k))return SVGS.get(k);
@@ -771,12 +781,18 @@ function dishSVG(r){const k=r.id+'|'+dishType(r);if(SVGS.has(k))return SVGS.get(
       +`<path d="${B}" fill="none" stroke="#16241C" stroke-width="4" stroke-linejoin="round"/></g>`};
     g='<g transform="rotate(9 100 100)"><g fill="none" stroke="#16241C" stroke-linecap="round"><rect x="16" y="12" width="168" height="176" rx="12" stroke-width="4"/><path d="M44 12V188M72 12V188M100 12V188M128 12V188M156 12V188" stroke-width="2.5"/></g>'+loaf(12,22)+loaf(6,76)+loaf(10,130)+'</g>'}
   else if(t==='spread'){
-    /* open glass jar of herb butter, seen from above the rim */
-    const herbs=(n,cx,cy,rx,ry)=>rep(n,()=>{const a=R()*6.2832,d=Math.sqrt(R()),x=cx+Math.cos(a)*rx*d,y=cy+Math.sin(a)*ry*d;return`<ellipse cx="${f(x)}" cy="${f(y)}" rx="${f(2+R()*2)}" ry="1.4" fill="${R()<.7?'#3F7D3A':'#7A8B3C'}" transform="rotate(${f(R()*180)} ${f(x)} ${f(y)})"/>`});
+    /* open glass jar of herb butter, seen from above the rim; brown and without herbs for chocolate and nut spreads */
+    const nut=/choc|cocoa|cacao|hazelnut|nougat|peanut|almond|\bnut/i.test(r.title||'');
+    const herbs=(n,cx,cy,rx,ry)=>nut?'':rep(n,()=>{const a=R()*6.2832,d=Math.sqrt(R()),x=cx+Math.cos(a)*rx*d,y=cy+Math.sin(a)*ry*d;return`<ellipse cx="${f(x)}" cy="${f(y)}" rx="${f(2+R()*2)}" ry="1.4" fill="${R()<.7?'#3F7D3A':'#7A8B3C'}" transform="rotate(${f(R()*180)} ${f(x)} ${f(y)})"/>`});
     g='<ellipse cx="103" cy="180" rx="66" ry="10" fill="#16241C" opacity=".14"/><path d="M36 70C28 84 28 96 30 112L36 158C38 174 58 184 100 184S162 174 164 158L170 112C172 96 172 84 164 70Z" fill="#EAF6F2" stroke="#16241C" stroke-width="4" stroke-linejoin="round"/><path d="M41 86C38 96 38 104 40 114L45 154C47 166 64 174 100 174S153 166 155 154L160 114C162 104 162 96 159 86Z" fill="#F6E08E"/>'
     +herbs(26,100,140,48,27)
     +'<path d="M50 118L55 152" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".85"/><ellipse cx="100" cy="66" rx="72" ry="38" fill="#EAF6F2" stroke="#16241C" stroke-width="4"/><ellipse cx="100" cy="68" rx="59" ry="29" fill="#F6E08E" stroke="#16241C" stroke-width="3"/><path d="M58 66C74 50 100 48 120 54" fill="none" stroke="#FFF6CF" stroke-width="5" stroke-linecap="round"/>'
-    +herbs(34,100,69,51,22)}
+    +herbs(34,100,69,51,22);if(nut)g=g.replaceAll('#F6E08E','#7A4526').replace('#FFF6CF','#A86A42')}
+  else if(t==='drink'){
+    /* tall glass with ice, coffee below and foam on top */
+    g='<ellipse cx="100" cy="184" rx="46" ry="8" fill="#16241C" opacity=".14"/><path d="M118 58L136 12" stroke="#16241C" stroke-width="11" stroke-linecap="round"/><path d="M118 58L136 12" stroke="#F25C2E" stroke-width="5" stroke-linecap="round"/><path d="M52 44H148L136 174C135 180 131 184 125 184H75C69 184 65 180 64 174Z" fill="#fff"/><path d="M55 74H145L136 172C135 178 131 181 125 181H75C69 181 65 178 64 172Z" fill="#C68B59"/><path d="M60 126C78 118 92 136 112 127S134 124 140 126L136 172C135 178 131 181 125 181H75C69 181 65 178 64 172Z" fill="#7A4526"/><path d="M54 62C66 54 76 66 90 60S118 54 128 61S142 60 146 62L145 82C128 90 118 78 102 84S68 88 56 82Z" fill="#FFF4DC"/>'
+    +[[82,104,-12],[116,100,14],[98,134,8]].map(([x,y,a])=>`<rect x="${x-12}" y="${y-12}" width="24" height="24" rx="5" fill="#fff" fill-opacity=".5" stroke="#16241C" stroke-width="2" transform="rotate(${a} ${x} ${y})"/>`).join('')
+    +'<path d="M52 44H148L136 174C135 180 131 184 125 184H75C69 184 65 180 64 174Z" fill="none" stroke="#16241C" stroke-width="4" stroke-linejoin="round"/>'}
   else{g=`<circle cx="100" cy="106" r="84" fill="#16241C" opacity=".13"/><circle cx="100" cy="100" r="84" fill="#fff" stroke="#16241C" stroke-width="4"/><circle cx="100" cy="100" r="62" fill="#F7F5EE" stroke="#16241C" stroke-width="2"/>`
     +`<circle cx="84" cy="92" r="22" fill="#F2C14E" stroke="#16241C" stroke-width="3"/><circle cx="120" cy="88" r="16" fill="#7CC65A" stroke="#16241C" stroke-width="3"/><circle cx="108" cy="122" r="18" fill="#F05A3C" stroke="#16241C" stroke-width="3"/>`
     +rep(4,()=>{const[x,y]=pt(50);return leaf(x,y,.7,'#3FA34D')})}
@@ -815,6 +831,7 @@ function viewHome(){
   <h1>Cook while you wait.</h1>
   <p class="lead">Every recipe has waiting time: the water boils, the pasta cooks, the oven heats up. Recipe Flow fills those gaps with your next steps, so you finish sooner.</p>
   <div class="ctas">${addBtn}${ex?`<a class="pill big" href="#l-${esc(ex.id)}" style="background:var(--card)">Show example</a>`:''}</div>
+  <p class="note" style="margin:10px 0 0">Works with recipes, and with products from the shop you want to make yourself.</p>
   ${isGuest()?'<p class="note" style="margin:10px 0 0">No sign-in needed. Sign in only if you want to save your recipes.</p>':aiGate()!=='none'?'':'<p class="note" style="margin:10px 0 0">Adding your own recipes needs Claude; the examples work everywhere.</p>'}
   
   <ul class="feat" aria-label="What you get"><li><i><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2"/><path d="M10 2h4"/></svg></i>Time saved per recipe</li><li><i><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 6.5A7 7 0 1 0 17 17.5"/><path d="M4 10h9M4 14h9"/></svg></i>Price per serving</li><li><i><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c1 3 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5 0 2 1 3 2 3 0-3-1-5 1-8.5z"/></svg></i>kcal per serving</li></ul>
@@ -825,7 +842,7 @@ function viewHome(){
   const sorts=[['saved','Most saved'],['new','Newest'],['fast','Fastest']].map(([k,l])=>`<button class="pill${S.sort===k?' on':''}" data-sort="${k}" aria-pressed="${S.sort===k}">${l}</button>`).join('');
   const cards=list.map((x,i)=>{const del=S.confirm===x.r.id;
     return `<article class="card up" style="animation-delay:${150+i*60}ms"><a href="#r-${esc(x.r.id)}">${thumb(x.r)}
-    <span style="flex:1"><span class="t">${esc(x.r.title)}</span><span class="m">${x.r.temp?'<strong>Not saved</strong> · ':''}${fm(x.p.total)} · ${esc(x.r.difficulty)} · ${x.r.servings} ${esc(x.r.unit)}</span>${nutLine(x.r)}</span>
+    <span style="flex:1"><span class="t">${esc(x.r.title)}</span><span class="m">${x.r.temp?'<strong>Not saved</strong> · ':''}${x.r.reverse?'From a product · ':''}${fm(x.p.total)} · ${esc(x.r.difficulty)} · ${x.r.servings} ${esc(x.r.unit)}</span>${nutLine(x.r)}</span>
     ${x.p.saved?`<span class="badge">−${fm(x.p.saved)}</span>`:''}</a>
     <button class="ib${del?' warn':''}" data-del="${esc(x.r.id)}" aria-label="${del?'Confirm delete':'Delete recipe'}">${del?'Delete?':ICON.trash}</button></article>`}).join('');
   return hero+`<section class="mine"><div class="ih"><h2>Your recipes</h2><p class="note">${plans.length} ${plans.length===1?'recipe':'recipes'} · <strong style="color:var(--ink)">${fm(saved)}</strong> saved in total</p></div>
@@ -844,7 +861,7 @@ function libSection(){
 
 /* ---------- add ---------- */
 /* Texts follow elapsed time, not real progress: the AI call reports none. */
-const COOK=[[0,'Reading the recipe'],[4,'Gathering the ingredients'],[9,'Chopping it into steps'],[15,'Finding what can cook in parallel'],[22,'Letting the plan simmer'],[32,'Tasting and adjusting'],[45,'Still simmering, almost any minute now']];
+const COOK=[[0,'Reading what you added'],[4,'Gathering the ingredients'],[9,'Chopping it into steps'],[15,'Finding what can cook in parallel'],[22,'Letting the plan simmer'],[32,'Tasting and adjusting'],[45,'Still simmering, almost any minute now']];
 const cookSecs=()=>Math.max(0,Math.round((Date.now()-(S.t0||Date.now()))/1000));
 const cookLine=s=>COOK.filter(c=>s>=c[0]).pop()[1];
 function cookTick(){
@@ -876,20 +893,27 @@ function cookLoader(){
   <div class="ct"><span class="cl" id="cookLine" role="status">${cookLine(n)}</span><span class="cs"><span id="secs">${n}</span> s</span></div>
   <p class="cn">${S.ai||'Claude'} is cooking up your flow.</p></div>`;
 }
+/* A packaged product can be added like a recipe: the AI tells them apart, see UNIFIED */
+const canFind=()=>!!limits.webSearch&&!S.ai; /* Claude can search the web; Gemini only opens links */
+const LABEL_EX=`Oatly Barista Iced Cappuccino, 235 ml
+
+Ingredients: water, Arabica coffee 17% (water, liquid coffee extract), oats 8%, sugar 3.5%, rapeseed oil, acidity regulator (potassium carbonate), calcium carbonate, natural flavourings, salt, stabiliser (gellan).
+
+Per 100 ml: energy 260 kJ / 62 kcal, fat 2.0 g (saturated 0.2 g), carbohydrates 9.5 g (sugars 6.2 g), fibre 0.9 g, protein 1.1 g, salt 0.17 g.`;
 function viewAdd(){
   const tabs=[['link','Link'],['text','Text'],['photo','Photo']].map(([k,l])=>`<button role="tab" aria-selected="${S.mode===k}" data-mode="${k}">${l}</button>`).join('');
   let body='';
-  if(S.mode==='link')body=`<div class="fld up"><label for="url">Link to the recipe page</label><input class="box" id="url" type="url" inputmode="url" placeholder="https://…" value="${esc(S.url||'')}">
-    <span class="note">${limits.webSearch?(S.ai||'Claude')+(S.ai?' opens the link and reads the recipe.':' looks up the recipe for this link on the web.')+' The result may differ slightly from the page, so give it a quick check.':!sample&&aiGate()!=='none'?'':"Opening links isn't possible here right now. Paste the recipe text into the Text tab."}</span></div>`;
-  if(S.mode==='text')body=`<div class="fld up"><label for="txt">Recipe text</label><textarea class="box" id="txt" placeholder="Paste ingredients and method here …">${esc(S.text||'')}</textarea>
-    <span class="note">No recipe at hand? <button class="linkbtn" id="ex">Insert example</button></span></div>`;
-  if(S.mode==='photo')body=!limits.images&&sample?`<div class="note up">Photos can't be read here right now. Paste the recipe text into the Text tab.</div>`:
-    S.file?`<div class="shot up"><img src="${S.fileUrl}" alt="Your photo of the recipe"><button class="pill" data-retake="1">Take another photo</button></div>`:
-    `<label class="drop cam up" id="drop" for="cam"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></svg><strong>Take a photo of the recipe</strong><span class="note">Hold the camera straight over the page, in good light, with the whole recipe in the picture.</span>
+  if(S.mode==='link')body=`<div class="fld up"><label for="url">Link to a recipe or product page</label><input class="box" id="url" type="url" inputmode="url" placeholder="https://…" value="${esc(S.url||'')}">
+    <span class="note">${limits.webSearch?(S.ai||'Claude')+(S.ai?' opens the link and reads the recipe or the product label.':' looks up the recipe or the product label for this link on the web.')+' The result may differ slightly from the page, so give it a quick check.':!sample&&aiGate()!=='none'?'':"Opening links isn't possible here right now. Paste the text into the Text tab."}</span></div>`;
+  if(S.mode==='text')body=`<div class="fld up"><label for="txt">${canFind()?'Recipe, product label or product name':'Recipe or product label'}</label><textarea class="box" id="txt" placeholder="Paste a recipe, or the ingredient list and nutrition table from a pack …">${esc(S.text||'')}</textarea>
+    <span class="note">Nothing at hand? Insert a <button class="linkbtn" id="ex">recipe</button> or a <button class="linkbtn" id="ex2">product label</button>.</span></div>`;
+  if(S.mode==='photo')body=!limits.images&&sample?`<div class="note up">Photos can't be read here right now. Paste the text into the Text tab.</div>`:
+    S.file?`<div class="shot up"><img src="${S.fileUrl}" alt="Your photo"><button class="pill" data-retake="1">Take another photo</button></div>`:
+    `<label class="drop cam up" id="drop" for="cam"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></svg><strong>Take a photo of a recipe or a label</strong><span class="note">Hold the camera straight, in good light, with the whole recipe or the full ingredient list in the picture.</span>
     <input id="cam" type="file" class="sr" accept="image/*" capture="environment"></label>
     <p class="note" style="text-align:center;margin:10px 0 0">or <label for="pick" class="linkbtn" style="cursor:pointer">choose a photo you already have</label><input id="pick" type="file" class="sr" accept="image/*"></p>`;
   const off=!sample;
-  return `<section class="add">${pathNav(1)}<h1 class="up">Drop in your recipe.</h1><p class="note up" style="font-size:16px;margin:0;animation-delay:60ms">The app reads it and builds a cooking plan where you do steps in parallel.</p>
+  return `<section class="add">${pathNav(1)}<h1 class="up">Drop in a recipe or a product.</h1><p class="note up" style="font-size:16px;margin:0;animation-delay:60ms">A recipe becomes a cooking plan where you do steps in parallel. For a product from the shop, the app first works out a homemade recipe from its label.</p>
   <div class="seg up" role="tablist" aria-label="Input type" style="animation-delay:100ms">${tabs}</div>${body}
   ${S.err?`<div class="err" role="alert">${esc(S.err)}</div>`:''}
   ${S.busy?cookLoader():''}
@@ -898,32 +922,107 @@ function viewAdd(){
   ${S.busy?'':nextBar('Next step','View recipe',`<button class="nx" id="go" ${off?'disabled':''}>Show my recipe ${ICON.arrow}</button>`)}`;
 }
 
+const STEP_RULES=`Split the method into single work steps (title max. 5 words, detail 1 to 2 sentences with the amounts). minutes = realistic duration. handsFree = true only when nobody has to work actively (e.g. baking in the oven, chilling, proving, cooling, steeping, simmering without stirring). Wait steps are always handsFree. after = IDs of the steps that MUST be finished first because this step needs their result; only real dependencies, not the order in the text; an empty list if the step can start right away. costEur = estimated price in a typical supermarket for the amount used, in euros.`;
 const PROMPT=`You are the recipe parser of the app "Recipe Flow". Read the recipe and answer ONLY with JSON in exactly this shape:
 {"title":string,"tags":[up to 2 short keywords],"servings":number,"servingUnit":"pieces"|"servings","difficulty":"easy"|"medium"|"hard","kcalPerServing":number,"proteinG":number,"fatG":number,"carbsG":number,"nutritionFromRecipe":boolean,
 "ingredients":[{"name":string,"amount":string,"costEur":number}],"equipment":[string],
 "steps":[{"id":"s1","title":string,"detail":string,"minutes":number,"category":"Prep"|"Cook"|"Wait"|"Assemble"|"Garnish","handsFree":boolean,"after":["s.."]}]}
-Rules: Write everything in English, translating if the recipe is in another language. Split the method into single work steps (title max. 5 words, detail 1 to 2 sentences with the amounts). minutes = realistic duration. handsFree = true only when nobody has to work actively (e.g. baking in the oven, chilling, proving, cooling, steeping, simmering without stirring). Wait steps are always handsFree. after = IDs of the steps that MUST be finished first because this step needs their result; only real dependencies, not the order in the text; an empty list if the step can start right away. costEur = estimated price in a typical supermarket for the amount used, in euros. kcalPerServing = estimate per piece or serving. proteinG, fatG and carbsG = grams per serving (or per piece), carbs without fibre. If the recipe itself states nutrition values, use those and set nutritionFromRecipe to true; otherwise estimate them from the ingredients and set it to false. equipment = kitchen tools needed. If details are missing, make sensible estimates. If there is no recipe, answer {"error":"short reason"}.`;
+Rules: Write everything in English, translating if the recipe is in another language. ${STEP_RULES} kcalPerServing = estimate per piece or serving. proteinG, fatG and carbsG = grams per serving (or per piece), carbs without fibre. If the recipe itself states nutrition values, use those and set nutritionFromRecipe to true; otherwise estimate them from the ingredients and set it to false. equipment = kitchen tools needed. If details are missing, make sensible estimates. If there is no recipe, answer {"error":"short reason"}.`;
+
+/* The model proposes amounts with a weight and nutrition values for each ingredient. The app does the sums itself, see cleanReverse */
+const REVERSE=`You also work out recipes from products in the app "Recipe Flow". You get a packaged food or drink and work out a homemade recipe that comes as close to it as possible. Answer ONLY with JSON in exactly this shape:
+{"title":string,"tags":[up to 2 short keywords],"servings":number,"servingUnit":"pieces"|"servings","difficulty":"easy"|"medium"|"hard",
+"product":{"name":string,"brand":string,"pack":string,"labelText":string,"labelUrl":string,"variant":string,"nutrition":{"per":"100 g"|"100 ml","kcal":number|null,"fat":number|null,"carbs":number|null,"sugars":number|null,"protein":number|null,"salt":number|null}},
+"yieldG":number,
+"ingredients":[{"name":string,"amount":string,"costEur":number,"grams":number,"kept":number,"labelPercent":number|null,"basis":"label"|"calc"|"est","why":string,"per100g":{"kcal":number,"fat":number,"carbs":number,"sugars":number,"protein":number,"salt":number}}],
+"missing":[{"what":string,"effect":string}],"equipment":[string],
+"steps":[{"id":"s1","title":string,"detail":string,"minutes":number,"category":"Prep"|"Cook"|"Wait"|"Assemble"|"Garnish","handsFree":boolean,"after":["s.."]}]}
+How to work: 1. Take the ingredient list and nutrition values only from the source you are given or find. Never fill them in from memory. If there is no ingredient list for exactly this product, answer {"error":"I couldn't find the ingredient list for this product. Take a photo of the label or paste its text."}. 2. Ingredients are listed in descending order by weight, so an amount without a percentage lies between its neighbours. Use the percentages first, then solve the open amounts so that fat, carbs, sugars, protein and salt match the nutrition table. 3. Replace what a kitchen does not have with the nearest household ingredient and say so in why.
+Fields: title = what it is, starting with "Homemade", without the brand. labelText = the ingredient list word for word in its original language, with all percentages. labelUrl = https address of the page you read it on, or "". variant = one short sentence if the product is sold with different recipes per country or version, otherwise "". Nutrition values that are not stated are null. yieldG = weight of the finished batch in grams; make a sensible home batch, at least one pack. grams = weight used. kept = share of it that ends up in the finished food, from 0 to 1 (less than 1 when something is strained off or left in the pan, and for water that boils away). labelPercent = the percentage printed on the label for this ingredient, otherwise null. basis: "label" = the amount is that printed percentage times yieldG; "calc" = it follows from the nutrition table or from a printed percentage with a correction; "est" = your judgement, including every stand-in for something the label names differently. why = one short sentence with the numbers behind the amount. per100g = nutrition of that ingredient per 100 g. missing = what a home kitchen cannot copy, such as undisclosed flavourings, and how the result will differ. Do not claim it tastes the same.
+Rules: Write everything except labelText in English. ${STEP_RULES} equipment = kitchen tools needed. Homemade food has no preservation: say in the last step how to store it and for how long, on the careful side. If it is not a food or drink, or it is infant formula, a medicine or a supplement, answer {"error":"short reason"}.`;
+const HOW={scratch:'Make it from scratch, from basic ingredients.',quick:'Make the quick version: use ready-made shop products as ingredients wherever they save work, but not the product itself. Adding up shop products is basis "calc" at best.'};
+const NUT=[['kcal','Energy','kcal',8],['fat','Fat','g',.4],['carbs','Carbs','g',.6],['sugars','of which sugars','g',.5],['protein','Protein','g',.4],['salt','Salt','g',.06]];
+const n0=v=>typeof v==='number'&&isFinite(v)&&v>=0?v:null;
+/* What the app checks instead of trusting the answer: "label" only stands if that percentage is printed in the label text and the weight matches it;
+   the nutrition of the recipe is added up here from the ingredients. pasted = the label as the cook typed it, if they did */
+function cleanReverse(j,pasted){
+  const c=clean(j),P=j.product&&typeof j.product==='object'?j.product:{},text=String(P.labelText||'').slice(0,3000).trim();
+  if(!text||!c.ingredients.length)throw new Error("I couldn't find the ingredient list for this product. Take a photo of the label or paste its text.");
+  const src=pasted||text,Y=n0(Number(j.yieldG))||0,printed=x=>new RegExp('(^|[^\\d.,])'+String(x).replace('.','[.,]')+'(?:[.,]0+)?\\s*%').test(src);
+  const sum={},raw=j.ingredients.slice(0,40);let full=Y>0;NUT.forEach(([k])=>sum[k]=0);
+  c.ingredients=c.ingredients.map((x,i)=>{const o=raw[i]||{},g=n0(o.grams),pc=n0(o.labelPercent),kept=o.kept==null?1:Math.min(1,n0(o.kept)??1),n=o.per100g;
+    let basis=['label','calc','est'].includes(o.basis)?o.basis:'est';
+    if(pc!=null&&!printed(pc))basis='est';
+    else if(basis==='label'&&(pc==null||!Y||g==null||Math.abs(g/Y*100-pc)>Math.max(.3,pc*.1)))basis=pc==null?'est':'calc';
+    if(g==null||!n||typeof n!=='object')full=false;else NUT.forEach(([k])=>sum[k]+=g*kept*(n0(n[k])||0)/100);
+    return {...x,basis,why:String(o.why||'').slice(0,240)}});
+  const L=P.nutrition&&typeof P.nutrition==='object'?P.nutrition:{},label={},mine={};
+  NUT.forEach(([k])=>{label[k]=n0(L[k]);mine[k]=full?Math.round(sum[k]/Y*1000)/10:null});if(full)mine.salt=Math.round(sum.salt/Y*10000)/100;
+  if(full){const q=k=>Math.round(sum[k]/c.servings);c.kcal=q('kcal');c.fat=q('fat');c.protein=q('protein');c.carbs=q('carbs')}
+  c.nutriSrc=false;
+  const u=String(P.labelUrl||'');
+  c.reverse={quick:S.how==='quick',name:String(P.name||'').slice(0,100),brand:String(P.brand||'').slice(0,60),pack:String(P.pack||'').slice(0,40),labelText:text,labelUrl:/^https:\/\/[^\s"'<>]+$/.test(u)?u.slice(0,500):'',variant:String(P.variant||'').slice(0,240),
+    per:L.per==='100 ml'?'100 ml':'100 g',label,mine,missing:(Array.isArray(j.missing)?j.missing:[]).slice(0,6).map(m=>({what:String(m&&m.what||'').slice(0,80),effect:String(m&&m.effect||'').slice(0,200)})).filter(m=>m.what)};
+  return c;
+}
+/* One request for both: the AI decides whether it got a recipe or a product and answers in the matching shape */
+const unified=()=>`The input is either a recipe or a packaged food or drink. Decide first, then follow only the matching part. A page, text or photo with a method, or with ingredients in kitchen amounts, is a recipe: follow PART 1. A product page of a brand or shop, a product name, or an ingredient list and nutrition table from a pack is a product: follow PART 2. Add "kind":"recipe" or "kind":"product" to your JSON. If it is neither, answer {"error":"short reason"}.
+
+PART 1, RECIPE
+${PROMPT}
+
+PART 2, PRODUCT
+${REVERSE}
+${HOW[S.how]}`;
+/* what the cook typed, linked or photographed, turned into that request */
+async function readInput(){
+  const ask=unified(),find=q=>ask+'\n\nThis is a product. Search the web for its official ingredient list with percentages and its nutrition table. Prefer the maker\'s own page, then a shop that shows the full label.\nPRODUCT: '+q;
+  if(S.mode==='text'){const t=(S.text||'').trim(),label=/ingredients|zutaten|ingrédients|ingredientes|ingredienti/i.test(t);
+    if(t.length<80&&!label&&!/\n/.test(t)&&canFind()){if(t.length<3)throw new Error('Please paste a recipe or a product label, or enter a product name.');return{input:find(t),web:true}}
+    if(t.length<30)throw new Error('Please paste the full recipe or the text on the pack.');
+    return{input:ask+'\n\nINPUT:\n'+t.slice(0,20000),pasted:t}}
+  if(S.mode==='link'){const u=(S.url||'').trim();if(!/^https?:\/\/\S+\.\S+/.test(u))throw new Error('Please enter a full link starting with https://.');
+    if(!limits.webSearch)throw new Error("Opening links isn't possible here right now. Paste the text into the Text tab.");
+    /* a Google search link names something but is not its page */
+    let q='';try{const x=new URL(u);if(/(^|\.)google\.[a-z.]+$/.test(x.hostname)&&x.pathname==='/search')q=(x.searchParams.get('q')||'').trim().slice(0,200)}catch(e){}
+    if(q&&!canFind())throw new Error('That is a link to a Google search. Please use the link to the page itself.');
+    if(q)return{input:ask+'\n\nSearch the web for this and use the recipe or product that fits it best. For a product, find its official ingredient list with percentages and its nutrition table.\nSEARCH: '+q,web:true};
+    return{input:ask+(S.ai?'\n\nOpen this page and read the recipe or the product label on it: '+u:'\n\nSearch the web for the page published at this address: '+u+'\nIf it is a recipe, parse exactly that recipe. If it is a product, find the official ingredient list with percentages and the nutrition table of exactly that product, on this page, the maker\'s own page or a shop that shows the full label.')+'\nIf you cannot find exactly this recipe or product, answer {"error":"Nothing found at that link. Paste the text or take a photo instead."}.',web:true,source:u}}
+  const f=S.file;if(!f)throw new Error('Please take a photo first.');
+  if(f.type.startsWith('image/')){if(!limits.images)throw new Error("Photos can't be read here right now. Paste the text instead.");return{input:ask+'\n\nThe recipe or product label is in the photo. Read all of its text carefully.',images:[await shrink(f)]}}
+  const t=f.type==='application/pdf'||/\.pdf$/i.test(f.name)?await pdfText(f):await f.text();
+  return{input:ask+'\n\nINPUT:\n'+t.slice(0,20000)};
+}
+/* the label of a product as text again, to work out its quick version */
+const labelAsText=v=>`${v.name}${v.pack?', '+v.pack:''}\n\nIngredients: ${v.labelText}\n\nPer ${v.per}: ${NUT.filter(([k])=>v.label&&v.label[k]!=null).map(([k,l,u])=>`${l} ${v.label[k]} ${u}`).join(', ')||'not stated'}`;
+/* the panel on the recipe page that says how sure the amounts are */
+const BASIS={label:'On the label',calc:'Calculated',est:'Estimate'};
+const badge=i=>i.basis&&BASIS[i.basis]?`<span class="bs ${i.basis}">${BASIS[i.basis]}</span>`:'';
+function reversePanel(r){
+  const v=r.reverse;if(!v)return '';
+  const I=r.ingredients||[],n=k=>I.filter(i=>i.basis===k).length,num=x=>x==null?'n/a':x.toLocaleString('en-IE',{maximumFractionDigits:2});
+  const rows=NUT.filter(([k])=>v.label&&v.label[k]!=null&&v.mine&&v.mine[k]!=null),cmp=([k,,,t])=>{const d=v.mine[k]-v.label[k];return Math.abs(d)<=Math.max(t,v.label[k]*.15)?'close':d>0?'higher':'lower'};
+  return `<section class="panel rvp up" style="animation-delay:110ms"><h2>How sure is this?</h2>
+  <p>Of ${I.length} amounts, <strong>${n('label')}</strong> ${n('label')===1?'is':'are'} printed on the label, <strong>${n('calc')}</strong> ${n('calc')===1?'is':'are'} calculated and <strong>${n('est')}</strong> ${n('est')===1?'is an estimate':'are estimates'}. Nobody has taste-tested this recipe.</p>
+  ${v.variant?`<p class="note">${esc(v.variant)}</p>`:''}
+  <div class="rvg"><div><h3>Compared with the product</h3>${rows.length?`<table class="zt"><thead><tr><th scope="col">Per ${esc(v.per)}</th><th scope="col">Label</th><th scope="col">This recipe</th><th scope="col"></th></tr></thead><tbody>${rows.map(x=>`<tr><th scope="row">${x[1]}</th><td>${num(v.label[x[0]])} ${x[2]}</td><td>${num(v.mine[x[0]])} ${x[2]}</td><td>${cmp(x)}</td></tr>`).join('')}</tbody></table><p class="note">Added up from typical values for each ingredient${v.per==='100 ml'?', counting 100 ml as 100 g':''}. A close match does not prove the amounts are the same.</p>`:'<p class="note">The label gave no nutrition values to compare with, so the amounts are less certain.</p>'}
+  ${v.missing&&v.missing.length?`<h3>What you can't copy at home</h3><ul class="why">${v.missing.map(m=>`<li><strong>${esc(m.what)}</strong><p>${esc(m.effect)}</p></li>`).join('')}</ul>`:''}</div>
+  <div><h3>Where each amount comes from</h3><ul class="why">${I.map(i=>`<li><strong>${esc(i.name)}, ${esc(i.amount)}</strong> ${badge(i)}${i.why?`<p>${esc(i.why)}</p>`:''}</li>`).join('')}</ul></div></div>
+  <details class="costs"><summary>Label this is based on: ${esc([v.brand&&!v.name.toLowerCase().includes(v.brand.toLowerCase())?v.brand:'',v.name].filter(Boolean).join(' ')||'the product')}${v.pack?', '+esc(v.pack):''}</summary><blockquote>${esc(v.labelText)}</blockquote>${v.labelUrl?`<a class="src" href="${esc(v.labelUrl)}" target="_blank" rel="noopener">${ISRC}Label on ${esc(host(v.labelUrl))}</a>`:''}<p class="note" style="margin-top:10px">Check this against your pack. Recipes change and differ between countries.</p></details></section>`;
+}
 
 async function analyze(){
   if(S.busy||!sample)return;
-  let input,opts={modelTier:'default'};
-  try{
-    if(S.mode==='text'){const t=(S.text||'').trim();if(t.length<30)throw new Error('Please paste the full recipe text.');input=PROMPT+'\n\nRECIPE:\n'+t.slice(0,20000)}
-    else if(S.mode==='link'){const u=(S.url||'').trim();if(!/^https?:\/\/\S+\.\S+/.test(u))throw new Error('Please enter a full link starting with https://.');
-      if(!limits.webSearch)throw new Error("Opening links isn't possible here right now. Paste the recipe text into the Text tab.");
-      input=PROMPT+'\n\nSearch the web for the recipe published at this address and parse it: '+u+'\nIf you cannot find exactly this recipe, answer {"error":"Recipe not found at that link"}.';opts.webSearch=true}
-    else{const f=S.file;if(!f)throw new Error('Please take a photo of the recipe first.');
-      if(f.type.startsWith('image/')){if(!limits.images)throw new Error("Photos can't be read here right now. Paste the text instead.");input=PROMPT+'\n\nThe recipe is in the photo. Read all of its text carefully.';opts.images=[await shrink(f)]}
-      else if(f.type==='application/pdf'||/\.pdf$/i.test(f.name)){input=PROMPT+'\n\nRECIPE:\n'+(await pdfText(f)).slice(0,20000)}
-      else{input=PROMPT+'\n\nRECIPE:\n'+(await f.text()).slice(0,20000)}}
-  }catch(e){S.err=e.message;render();return}
+  let rq;const opts={modelTier:'default'};
+  try{rq=await readInput()}catch(e){S.err=e.message;render();return}
+  if(rq.web)opts.webSearch=true;if(rq.images)opts.images=rq.images;
   S.err='';S.busy=true;S.t0=Date.now();render();
   const ck=$('.cook');if(ck)ck.scrollIntoView({block:'nearest'});
   const tick=setInterval(cookTick,1000);
   try{
-    const j=await sample.json(input,opts);const c=clean(j);
-    const rec={...c,id:'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),createdAt:Date.now(),done:[],source:S.mode==='link'?S.url:''};if(isGuest())rec.temp=true;
-    await store.save(rec);play('save');S.text='';S.url='';S.file=null;S.fileUrl='';S.fresh=rec.id;location.hash='r-'+rec.id;
+    const j=await sample.json(rq.input,opts);const c=j&&(j.kind==='product'||!j.kind&&j.product)?cleanReverse(j,rq.pasted):clean(j);
+    const rec={...c,id:'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),createdAt:Date.now(),done:[],source:rq.source||''};if(isGuest())rec.temp=true;
+    await store.save(rec);play('save');S.text='';S.url='';S.how='scratch';S.file=null;S.fileUrl='';S.fresh=rec.id;location.hash='r-'+rec.id;
   }catch(e){S.err=e&&e.code==='rate_limited'?'Too many requests right now. Try again in a minute.':e&&e.code==='not_granted'?'Recipe analysis was not allowed.':(e&&e.message)||"That didn't work. Please try again."}
   finally{clearInterval(tick);S.busy=false;render()}
 }
@@ -1006,7 +1105,7 @@ function viewRecipe(r,lib){
   const p=plan(r.steps),done=new Set(lib?(S.libDone[r.id]||[]):(r.done||[])),cur=curStep(p,done,r.id);
   const left=cur?timeLeft(r,done):0;
   const cook=route().cook,base='#'+(lib?'l-':'r-')+esc(r.id),n=p.items.length,all=!cur&&n>0;
-  const need=`<ul class="need">${(r.ingredients||[]).map(i=>`<li><span>${esc(i.name)}</span><b>${esc(i.amount)}</b></li>`).join('')}</ul>`;
+  const need=`<ul class="need">${(r.ingredients||[]).map(i=>`<li><span>${esc(i.name)}${badge(i)}</span><b>${esc(i.amount)}</b></li>`).join('')}</ul>`;
   if(cook){
     const bump=S.lastLeft&&S.lastLeft.id===r.id&&S.lastLeft.v!==left;S.lastLeft={id:r.id,v:left};
     /* a tapped step is shown in the bar instead of the current one, until it is closed or checked off */
@@ -1024,16 +1123,17 @@ function viewRecipe(r,lib){
   const save=lib?(mine?`<a class="pill" href="#r-${esc(mine.id)}">In your recipes</a>`:`<button class="pill" data-savelib="${esc(r.id)}">Save to my recipes</button>`)
     :`<button class="ib${S.confirm===r.id?' warn':''}" data-del="${esc(r.id)}" data-back="1" aria-label="${S.confirm===r.id?'Confirm delete':'Delete recipe'}" style="${S.confirm===r.id?'':'background:var(--card)'}">${S.confirm===r.id?'Really delete?':ICON.trash}</button>`;
   return `${pathNav(2,{lib,base,cookable:!all})}
-  ${S.fresh===r.id?`<p class="ready up" role="status"><i>${ICON.check}</i>Your recipe is ready. Take a quick look, then start cooking.</p>`:''}
+  ${S.fresh===r.id?`<p class="ready up" role="status"><i>${ICON.check}</i>Your recipe is ready. ${r.reverse?'Check how sure the amounts are, then start cooking.':'Take a quick look, then start cooking.'}</p>`:''}
   <div class="ov up"><div class="dish" style="background:${DBG[dishType(r)]}" role="img" aria-label="Illustration of ${esc(r.title)}"><i class="dot d1"></i><i class="dot d2"></i><i class="dot d3"></i>${dishSVG(r)}</div>
   <div><h1>${esc(r.title)}</h1>
   <ul class="facts"><li>${fm(p.total)}</li>${p.saved?`<li class="gain">${fm(p.saved)} saved</li>`:''}<li>${r.servings} ${esc(r.unit)}</li><li style="text-transform:capitalize">${esc(r.difficulty)}</li></ul>
-  <div class="ova">${save}${canAsk()?`<button class="pill" data-chat="1">${ICON.chat}Ask the assistant</button>`:''}</div>
-  ${r.source&&/^https:\/\//.test(r.source)?`<a class="src" href="${esc(r.source)}" target="_blank" rel="noopener">${ISRC}Original recipe on ${esc(host(r.source))}</a>`:''}
+  <div class="ova">${save}${canAsk()?`<button class="pill" data-chat="1">${ICON.chat}Ask the assistant</button>`:''}${!lib&&r.reverse&&!r.reverse.quick&&sample?'<button class="pill" data-quick="1">Make a quick version</button>':''}</div>
+  ${r.source&&/^https:\/\//.test(r.source)?`<a class="src" href="${esc(r.source)}" target="_blank" rel="noopener">${ISRC}${r.reverse?'Product page':'Original recipe'} on ${esc(host(r.source))}</a>`:''}
   ${pairCards(r,lib)}</div></div>
   <div class="ovg"><section class="panel up" style="animation-delay:80ms"><div class="ph"><h2>Ingredients</h2><span class="note">for ${r.servings} ${esc(r.unit)}</span></div>${need}
   ${rows?`<details class="costs"><summary>What it costs: about ${eur(cost)}</summary><table class="zt"><thead><tr><th scope="col">Ingredient</th><th scope="col">Est. cost</th></tr></thead><tbody>${rows}</tbody><tfoot><tr><th scope="row">Total</th><td>${eur(cost)}</td></tr></tfoot></table><p class="note">${lib?'Prices are estimates; amounts are from the original recipe.':'Prices and calories are estimates by Claude.'}</p></details>`:''}</section>
   ${(r.equipment||[]).length?`<section class="panel up" style="animation-delay:140ms"><h2>Equipment</h2><ul class="gear">${r.equipment.map((g,i)=>`<li style="animation-delay:${200+i*60}ms"><i style="background:${GEAR_TINTS[i%GEAR_TINTS.length]}">${gearIcon(g)}</i><span>${esc(g)}</span></li>`).join('')}</ul></section>`:''}</div>
+  ${reversePanel(r)}
   <div class="kwrap"><div class="kpis up" style="animation-delay:200ms"><div class="save"><div class="hd"><span>Time you save</span><span class="gain">${p.saved?fm(p.saved)+' saved':'Already optimal'}</span></div>
   <div class="bar"><span style="color:#B9CDBF">Original, step by step</span><div class="track"><i style="width:100%;background:#4B7360;animation-delay:.2s"></i></div><span style="color:#B9CDBF">${fm(p.original)}</span></div>
   <div class="bar"><strong>With Recipe Flow</strong><div class="track"><i style="width:${pct}%;background:var(--lime);animation-delay:.5s"></i></div><strong style="color:var(--lime)">${fm(p.total)}</strong></div></div>${kcalCard(r)}<div class="kcost"><b>${eur(cost/r.servings)}</b>per ${per(r)}, estimated</div></div></div>
@@ -1074,7 +1174,8 @@ Recipe: ${r.title} (${r.servings} ${r.unit}).
 Ingredients: ${(r.ingredients||[]).map(i=>i.amount+' '+i.name).join(', ')}.
 Optimized flow:
 ${p.items.map((s,i)=>`${i+1}. [minute ${s.start} to ${s.end}] ${s.title}: ${s.detail}${done.has(s.id)?' (done)':''}`).join('\n')}
-Current step: ${cur?cur.title:'all done'}.`}
+Current step: ${cur?cur.title:'all done'}.${r.reverse?`
+This recipe was worked out from the label of ${r.reverse.name} and is not taste-tested. Where the amounts come from: ${(r.ingredients||[]).map(i=>i.name+' = '+(BASIS[i.basis]||'Estimate')).join(', ')}. Say so when asked how exact it is. Label: ${r.reverse.labelText}`:''}`}
 function openChat(q){
   const r=getCur();if(!r||!sample)return;
   if(chat.rid!==r.id){chat={rid:r.id,msgs:[],busy:false,ctl:null}}
@@ -1121,13 +1222,14 @@ document.addEventListener('click',async e=>{
     if(vb&&rec){const tp=document.createElement('template');tp.innerHTML=viewRecipe(rec,ro.v==='l');const nb=tp.content.querySelector('#vbody');
       if(nb){vb.replaceWith(nb);lastKey=location.hash+'|'+S.view+'|'+loaded;const f=nb.querySelector(`[data-view="${S.view}"]`);if(f)f.focus({preventScroll:true});return}}
     render()}
-  else if(t.id==='ex'){S.text=EXAMPLE;render();$('#txt').focus()}
+  else if(t.id==='ex'||t.id==='ex2'){S.text=t.id==='ex2'?LABEL_EX:EXAMPLE;S.how='scratch';render();$('#txt').focus()}
   else if(t.id==='go'){sctx();analyze()}
   else if(t.dataset.replay){const d=document.querySelector('.demo');if(d){$('#app').classList.remove('still');d.outerHTML=heroDemo();play('whoosh');clearTimeout(SFX.t);SFX.t=setTimeout(()=>play('ding'),2150)}}
   else if(t.dataset.del){const id=t.dataset.del;if(S.confirm!==id){S.confirm=id;render();setTimeout(()=>{if(S.confirm===id){S.confirm=null;render()}},4000);return}
     S.confirm=null;tmClear(id);play('remove');try{await store.del(id);if(t.dataset.back)location.hash=''}catch(err){banner("Couldn't delete.");render()}}
   else if(t.dataset.tstart){const r=getCur(),x=r&&r.steps.find(x=>x.id===t.dataset.tstart);if(x){sctx();tmStart(r.id,x);if(S.sel&&S.sel.s===x.id)S.sel=null;play('save');render()}}
   else if(t.dataset.tstop){tmClear(route().id,t.dataset.tstop);play('uncheck');render()}
+  else if(t.dataset.quick){const r=getCur();if(!r||!r.reverse||S.busy)return;S.mode='text';S.text=labelAsText(r.reverse);S.how='quick';location.hash='new';setTimeout(analyze,50)}
   else if(t.dataset.ing){$('#ingd').showModal();play('tick')}
   else if(t.dataset.ingclose)$('#ingd').close();
   else if(t.dataset.step!==undefined){const id=t.dataset.step,o=S.sel&&S.sel.r===route().id&&S.sel.s===id;S.sel=id&&!o?{r:route().id,s:id}:null;S.follow=true;play('tick');render()}
@@ -1148,7 +1250,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeChat()});
 $('#askForm').addEventListener('submit',e=>{e.preventDefault();const i=$('#askIn');send(i.value);i.value=''});
 document.addEventListener('input',e=>{
   if(e.target.id==='q'){S.q=e.target.value;render()}
-  else if(e.target.id==='txt')S.text=e.target.value;
+  else if(e.target.id==='txt'){S.text=e.target.value;S.how='scratch'}
   else if(e.target.id==='url')S.url=e.target.value;
 });
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='url'){e.preventDefault();const g=$('#go');if(g&&!g.disabled)g.click()}});
@@ -1157,7 +1259,7 @@ document.addEventListener('dragover',e=>{const d=e.target.closest&&e.target.clos
 document.addEventListener('dragleave',e=>{const d=e.target.closest&&e.target.closest('#drop');if(d)d.classList.remove('over')});
 document.addEventListener('drop',e=>{const d=e.target.closest&&e.target.closest('#drop');if(d){e.preventDefault();const f=e.dataTransfer.files[0];if(f&&f.type.startsWith('image/')){if(S.fileUrl)URL.revokeObjectURL(S.fileUrl);S.file=f;S.fileUrl=URL.createObjectURL(f);S.err='';render()}}});
 
-const BUILD='20261230142500';
+const BUILD='20261231222058';
 /* live version: reload once when a newer build is online (GitHub Pages lets browsers cache pages for 10 minutes) */
 if(typeof window.claude==='undefined'&&BUILD!=='dev'){fetch(location.pathname,{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/BUILD\x3d'(\w+)'/);
   if(m&&m[1]!==BUILD){let seen='';try{seen=sessionStorage.getItem('rf-build')}catch(e){}if(seen!==m[1]){try{sessionStorage.setItem('rf-build',m[1])}catch(e){}location.reload()}}}).catch(()=>{})}
