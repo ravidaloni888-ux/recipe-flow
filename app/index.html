@@ -949,13 +949,16 @@ function cleanReverse(j,pasted){
   const c=clean(j),P=j.product&&typeof j.product==='object'?j.product:{},text=String(P.labelText||'').slice(0,3000).trim();
   if(!text||!c.ingredients.length)throw new Error("I couldn't find the ingredient list for this product. Take a photo of the label or paste its text.");
   const src=pasted||text,Y=n0(Number(j.yieldG))||0,printed=x=>new RegExp('(^|[^\\d.,])'+String(x).replace('.','[.,]')+'(?:[.,]0+)?\\s*%').test(src);
+  /* "17% (water, coffee extract)": the percentage is printed, but for a mix, so whatever replaces it is a stand-in */
+  const mix=x=>(src.match(new RegExp('(?:^|[^\\d.,])'+String(x).replace('.','[.,]')+'(?:[.,]0+)?\\s*%\\s*[)*]?\\s*[(\\[]([^)\\]]*,[^)\\]]*)[)\\]]'))||[])[1];
   const sum={},raw=j.ingredients.slice(0,40);let full=Y>0;NUT.forEach(([k])=>sum[k]=0);
   c.ingredients=c.ingredients.map((x,i)=>{const o=raw[i]||{},g=n0(o.grams),pc=n0(o.labelPercent),kept=o.kept==null?1:Math.min(1,n0(o.kept)??1),n=o.per100g;
-    let basis=['label','calc','est'].includes(o.basis)?o.basis:'est';
+    let basis=['label','calc','est'].includes(o.basis)?o.basis:'est',why=String(o.why||'');const parts=pc!=null&&printed(pc)?mix(pc):'';
     if(pc!=null&&!printed(pc))basis='est';
+    else if(parts){if(basis!=='est')why=`The label says ${pc}%, but for a mix of ${parts.trim()}. This is a stand-in for it.`;basis='est'}
     else if(basis==='label'&&(pc==null||!Y||g==null||Math.abs(g/Y*100-pc)>Math.max(.3,pc*.1)))basis=pc==null?'est':'calc';
     if(g==null||!n||typeof n!=='object')full=false;else NUT.forEach(([k])=>sum[k]+=g*kept*(n0(n[k])||0)/100);
-    return {...x,basis,why:String(o.why||'').slice(0,240)}});
+    return {...x,basis,why:why.slice(0,240)}});
   const L=P.nutrition&&typeof P.nutrition==='object'?P.nutrition:{},label={},mine={};
   NUT.forEach(([k])=>{label[k]=n0(L[k]);mine[k]=full?Math.round(sum[k]/Y*1000)/10:null});if(full)mine.salt=Math.round(sum.salt/Y*10000)/100;
   if(full){const q=k=>Math.round(sum[k]/c.servings);c.kcal=q('kcal');c.fat=q('fat');c.protein=q('protein');c.carbs=q('carbs')}
@@ -1259,7 +1262,7 @@ document.addEventListener('dragover',e=>{const d=e.target.closest&&e.target.clos
 document.addEventListener('dragleave',e=>{const d=e.target.closest&&e.target.closest('#drop');if(d)d.classList.remove('over')});
 document.addEventListener('drop',e=>{const d=e.target.closest&&e.target.closest('#drop');if(d){e.preventDefault();const f=e.dataTransfer.files[0];if(f&&f.type.startsWith('image/')){if(S.fileUrl)URL.revokeObjectURL(S.fileUrl);S.file=f;S.fileUrl=URL.createObjectURL(f);S.err='';render()}}});
 
-const BUILD='20261231222058';
+const BUILD='20261231222749';
 /* live version: reload once when a newer build is online (GitHub Pages lets browsers cache pages for 10 minutes) */
 if(typeof window.claude==='undefined'&&BUILD!=='dev'){fetch(location.pathname,{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/BUILD\x3d'(\w+)'/);
   if(m&&m[1]!==BUILD){let seen='';try{seen=sessionStorage.getItem('rf-build')}catch(e){}if(seen!==m[1]){try{sessionStorage.setItem('rf-build',m[1])}catch(e){}location.reload()}}}).catch(()=>{})}
