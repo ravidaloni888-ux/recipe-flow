@@ -937,7 +937,7 @@ const REVERSE=`You also work out recipes from products in the app "Recipe Flow".
 "ingredients":[{"name":string,"amount":string,"costEur":number,"grams":number,"kept":number,"labelPercent":number|null,"basis":"label"|"calc"|"est","why":string,"per100g":{"kcal":number,"fat":number,"carbs":number,"sugars":number,"protein":number,"salt":number}}],
 "missing":[{"what":string,"effect":string}],"equipment":[string],
 "steps":[{"id":"s1","title":string,"detail":string,"minutes":number,"category":"Prep"|"Cook"|"Wait"|"Assemble"|"Garnish","handsFree":boolean,"after":["s.."]}]}
-How to work: 1. Take the ingredient list and nutrition values only from the source you are given or find. Never fill them in from memory. If there is no ingredient list for exactly this product, answer {"error":"I couldn't find the ingredient list for this product. Take a photo of the label or paste its text."}. 2. Ingredients are listed in descending order by weight, so an amount without a percentage lies between its neighbours. Use the percentages first, then solve the open amounts so that fat, carbs, sugars, protein and salt match the nutrition table. 3. Replace what a kitchen does not have with the nearest household ingredient and say so in why.
+How to work: 1. Take the ingredient list and nutrition values only from the source you are given or find. Never fill them in from memory. If there is no ingredient list for exactly this product, answer {"error":"I couldn't find the ingredient list for this product. Take a photo of the label or paste its text."}. 2. Ingredients are listed in descending order by weight, so an amount without a percentage lies between its neighbours. Use the percentages first, then solve the open amounts so that fat, carbs, sugars, protein and salt match the nutrition table. 3. per100g is what the ingredient brings as used at home; never bend it to fit the label. Factories change food in ways a kitchen does not: in drinks from oats, rice or other grains, enzymes turn starch into sugar, so the label shows more sugars than the added sugar. Rolled oats bring only about 1 g sugars per 100 g. If the total sugars of your recipe are below the label, add more of the sweetener until they match, even above its printed percentage, set basis to "calc" and explain it in why. 4. Use only what a normal supermarket sells. Replace the rest with the nearest household ingredient and say so in why, or leave it out and name it in missing, as with stabilisers, acidity regulators, added minerals and undisclosed flavourings.
 Fields: title = what it is, starting with "Homemade", without the brand. labelText = the ingredient list word for word in its original language, with all percentages. labelUrl = https address of the page you read it on, or "". variant = one short sentence if the product is sold with different recipes per country or version, otherwise "". Nutrition values that are not stated are null. yieldG = weight of the finished batch in grams; make a sensible home batch, at least one pack. grams = weight used. kept = share of it that ends up in the finished food, from 0 to 1 (less than 1 when something is strained off or left in the pan, and for water that boils away). labelPercent = the percentage printed on the label for this ingredient, otherwise null. basis: "label" = the amount is that printed percentage times yieldG; "calc" = it follows from the nutrition table or from a printed percentage with a correction; "est" = your judgement, including every stand-in for something the label names differently. why = one short sentence with the numbers behind the amount. per100g = nutrition of that ingredient per 100 g. missing = what a home kitchen cannot copy, such as undisclosed flavourings, and how the result will differ. Do not claim it tastes the same.
 Rules: Write everything except labelText in English. ${STEP_RULES} equipment = kitchen tools needed. Homemade food has no preservation: say in the last step how to store it and for how long, on the careful side. If it is not a food or drink, or it is infant formula, a medicine or a supplement, answer {"error":"short reason"}.`;
 const HOW={scratch:'Make it from scratch, from basic ingredients.',quick:'Make the quick version: use ready-made shop products as ingredients wherever they save work, but not the product itself. Adding up shop products is basis "calc" at best.'};
@@ -967,6 +967,27 @@ function cleanReverse(j,pasted){
   c.reverse={quick:S.how==='quick',name:String(P.name||'').slice(0,100),brand:String(P.brand||'').slice(0,60),pack:String(P.pack||'').slice(0,40),labelText:text,labelUrl:/^https:\/\/[^\s"'<>]+$/.test(u)?u.slice(0,500):'',variant:String(P.variant||'').slice(0,240),
     per:L.per==='100 ml'?'100 ml':'100 g',label,mine,missing:(Array.isArray(j.missing)?j.missing:[]).slice(0,6).map(m=>({what:String(m&&m.what||'').slice(0,80),effect:String(m&&m.effect||'').slice(0,200)})).filter(m=>m.what)};
   return c;
+}
+/* Smaller models leave the sugars too low where a factory makes sugar from starch. The app works out the missing sweetener itself, takes the same weight
+   off the water, and lets the AI only rewrite the steps that name these amounts. If that fails, the recipe stays as it was and the comparison shows the gap */
+async function matchSugar(j,c,pasted){
+  const L=c.reverse.label,M=c.reverse.mine,Y=n0(Number(j.yieldG)),I=j.ingredients;
+  if(!Y||L.sugars==null||M.sugars==null||L.sugars-M.sugars<=Math.max(.5,L.sugars*.15))return c;
+  const top=f=>I.slice(0,40).filter(f).sort((a,b)=>b.grams-a.grams)[0],sw=top(x=>x.grams>0&&x.per100g&&x.per100g.sugars>=75),wa=top(x=>x.grams>0&&x.per100g&&NUT.every(([k])=>!x.per100g[k]));
+  if(!sw||!wa)return c;
+  let per=L.sugars-M.sugars;const s=sw.per100g.sugars;if(L.carbs!=null)per=Math.min(per,L.carbs*1.15-M.carbs);
+  const add=per*Y/s,rd=x=>x<20?Math.round(x*2)/2:Math.round(x),g=rd(sw.grams+add),w=rd(wa.grams-add);if(!(add>=.5)||w<wa.grams/2)return c;
+  const j2=JSON.parse(JSON.stringify(j)),a=j2.ingredients[I.indexOf(sw)],b=j2.ingredients[I.indexOf(wa)],i=I.indexOf(sw);
+  a.grams=g;a.amount=g+' g';a.costEur=(Number(sw.costEur)||0)*g/sw.grams;b.grams=w;b.amount=w+(/ml|litre|liter|\bl\b/i.test(wa.amount)?' ml':' g');
+  try{
+    const o=await sample.json(`These are the steps of a recipe. Two total amounts changed: ${sw.name} from ${sw.amount} to ${a.amount}, ${wa.name} from ${wa.amount} to ${b.amount}. Rewrite the step texts so that they use the new amounts. If an amount is split over several steps, split the new one the same way. Change nothing else. Answer ONLY with JSON: {"details":[{"id":string,"detail":string}]} with every step.\n\n${JSON.stringify(j.steps.map(x=>({id:x.id,detail:x.detail})))}`,{modelTier:'default'});
+    const D=new Map((o.details||[]).map(x=>[String(x.id),String(x.detail||'')]));if(!j2.steps.every(x=>D.get(String(x.id))))return c;
+    j2.steps.forEach(x=>{x.detail=D.get(String(x.id))});
+    const had=n=>j.steps.some(x=>new RegExp('(^|\\D)'+n+'(\\D|$)').test(x.detail)),has=n=>j2.steps.some(x=>new RegExp('(^|\\D)'+n+'(\\D|$)').test(x.detail));
+    if(had(sw.grams)&&!has(g)||had(wa.grams)&&!has(w))return c;
+    const c2=cleanReverse(j2,pasted),pc=n0(sw.labelPercent);
+    c2.ingredients[i].basis='calc';c2.ingredients[i].why=`The label shows ${L.sugars} g sugars per ${c.reverse.per}${pc!=null?`, but only ${pc}% added sugar`:''}. The rest may form in the factory, for example when enzymes break down starch. This recipe adds more sugar to match.`;
+    return c2}catch(e){return c}
 }
 /* One request for both: the AI decides whether it got a recipe or a product and answers in the matching shape */
 const unified=()=>`The input is either a recipe or a packaged food or drink. Decide first, then follow only the matching part. A page, text or photo with a method, or with ingredients in kitchen amounts, is a recipe: follow PART 1. A product page of a brand or shop, a product name, or an ingredient list and nutrition table from a pack is a product: follow PART 2. Add "kind":"recipe" or "kind":"product" to your JSON. If it is neither, answer {"error":"short reason"}.
@@ -1023,7 +1044,7 @@ async function analyze(){
   const ck=$('.cook');if(ck)ck.scrollIntoView({block:'nearest'});
   const tick=setInterval(cookTick,1000);
   try{
-    const j=await sample.json(rq.input,opts);const c=j&&(j.kind==='product'||!j.kind&&j.product)?cleanReverse(j,rq.pasted):clean(j);
+    const j=await sample.json(rq.input,opts);let c;if(j&&(j.kind==='product'||!j.kind&&j.product)){c=cleanReverse(j,rq.pasted);c=await matchSugar(j,c,rq.pasted)}else c=clean(j);
     const rec={...c,id:'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),createdAt:Date.now(),done:[],source:rq.source||''};if(isGuest())rec.temp=true;
     await store.save(rec);play('save');S.text='';S.url='';S.how='scratch';S.file=null;S.fileUrl='';S.fresh=rec.id;location.hash='r-'+rec.id;
   }catch(e){S.err=e&&e.code==='rate_limited'?'Too many requests right now. Try again in a minute.':e&&e.code==='not_granted'?'Recipe analysis was not allowed.':(e&&e.message)||"That didn't work. Please try again."}
@@ -1262,7 +1283,7 @@ document.addEventListener('dragover',e=>{const d=e.target.closest&&e.target.clos
 document.addEventListener('dragleave',e=>{const d=e.target.closest&&e.target.closest('#drop');if(d)d.classList.remove('over')});
 document.addEventListener('drop',e=>{const d=e.target.closest&&e.target.closest('#drop');if(d){e.preventDefault();const f=e.dataTransfer.files[0];if(f&&f.type.startsWith('image/')){if(S.fileUrl)URL.revokeObjectURL(S.fileUrl);S.file=f;S.fileUrl=URL.createObjectURL(f);S.err='';render()}}});
 
-const BUILD='20261231222749';
+const BUILD='20261231223448';
 /* live version: reload once when a newer build is online (GitHub Pages lets browsers cache pages for 10 minutes) */
 if(typeof window.claude==='undefined'&&BUILD!=='dev'){fetch(location.pathname,{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/BUILD\x3d'(\w+)'/);
   if(m&&m[1]!==BUILD){let seen='';try{seen=sessionStorage.getItem('rf-build')}catch(e){}if(seen!==m[1]){try{sessionStorage.setItem('rf-build',m[1])}catch(e){}location.reload()}}}).catch(()=>{})}
