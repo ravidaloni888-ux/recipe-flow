@@ -60,4 +60,4 @@ The live version reads recipes from a link, text, photo or PDF with Gemini throu
 
 Recipe ideas are based on recipes from [veggie-einhorn.de](https://veggie-einhorn.de/), except the baguettes and the garlic butter. Steps are rewritten in English; amounts come from the originals. Prices and calories are estimates.
 
-QR codes are read with the browser's own BarcodeDetector where it exists, otherwise with [jsQR](https://github.com/cozmo/jsQR) 1.4.0 (Apache-2.0, in `app/vendor/`). Share QR codes are made with [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) 2.0.4 (MIT, in `app/vendor/`).
+QR codes in photos are read with the browser's own BarcodeDetector where it exists (Android), otherwise with [zxing-wasm](https://github.com/Sec-ant/zxing-wasm) 3.1.9 (MIT, in `app/vendor/zxing/`), which also reads blurry, tilted phone photos; [jsQR](https://github.com/cozmo/jsQR) 1.4.0 (Apache-2.0, in `app/vendor/`) is the last fallback. A photographed Recipe Flow share code opens the recipe directly. Share QR codes are made with [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) 2.0.4 (MIT, in `app/vendor/`).

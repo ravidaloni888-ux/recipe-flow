@@ -925,11 +925,11 @@ function viewAdd(){
   if(S.mode==='text')body=`<div class="fld up"><label for="txt">${canFind()?'Recipe, product label or product name':'Recipe or product label'}</label><textarea class="box" id="txt" placeholder="Paste a recipe, or the ingredient list and nutrition table from a pack …">${esc(S.text||'')}</textarea>
     <span class="note">Nothing at hand? Insert a <button class="linkbtn" id="ex">recipe</button> or a <button class="linkbtn" id="ex2">product label</button>.</span>${qrNote()}</div>`;
   if(S.mode==='photo')body=!limits.images&&sample?`<div class="note up">Photos can't be read here right now. Paste the text into the Text tab.</div>`:
-    S.file?`<div class="shot up"><img src="${S.fileUrl}" alt="Your photo"><button class="pill" data-retake="1">Take another photo</button></div>`:
+    S.file?`<div class="shot up"><img src="${S.fileUrl}" alt="Your photo">${S.qrChecking?'<p class="note" role="status">Checking the photo for a QR code …</p>':''}<button class="pill" data-retake="1">Take another photo</button></div>`:
     `<label class="drop cam up" id="drop" for="cam"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></svg><strong>Take a photo of a recipe, a label or a QR code</strong><span class="note">Hold the camera straight, in good light, with the whole recipe or the full ingredient list in the picture. A QR code is read on its own.</span>
     <input id="cam" type="file" class="sr" accept="image/*" capture="environment"></label>
     <p class="note" style="text-align:center;margin:10px 0 0">or <label for="pick" class="linkbtn" style="cursor:pointer">choose a photo you already have</label><input id="pick" type="file" class="sr" accept="image/*"></p>`;
-  const off=!sample;
+  const off=!sample||(S.mode==='photo'&&!!S.qrChecking);
   return `<section class="add">${pathNav(1)}<h1 class="up">Drop in a recipe or a product.</h1><p class="note up" style="font-size:16px;margin:0;animation-delay:60ms">A recipe becomes a cooking plan where you do steps in parallel. For a product from the shop, the app first works out a homemade recipe from its label.</p>
   <div class="seg up" role="tablist" aria-label="Input type" style="animation-delay:100ms">${tabs}</div>${body}
   ${S.err?`<div class="err" role="alert">${esc(S.err)}</div>`:''}
@@ -1256,7 +1256,7 @@ document.addEventListener('click',async e=>{
   if(t.id==='snd'){SFX.on=!SFX.on;try{localStorage.setItem(SND_KEY,SFX.on?'1':'0')}catch(err){}sndBtn();if(SFX.on)play('tick');return}
   if(t.dataset.sort){S.sort=t.dataset.sort;play('tick');render()}
   else if(t.dataset.retake){if(S.fileUrl)URL.revokeObjectURL(S.fileUrl);S.file=null;S.fileUrl='';play('tick');render()}
-  else if(t.dataset.mode){S.mode=t.dataset.mode;S.err='';play('tick');render()}
+  else if(t.dataset.mode){S.mode=t.dataset.mode;S.err='';if(S.mode==='photo'&&!('BarcodeDetector' in window))loadZX().catch(()=>{});play('tick');render()}
   else if(t.dataset.view){if(S.view===t.dataset.view)return;S.view=t.dataset.view;play('tick');
     /* swap only the step list / flow chart, not the whole page */
     const vb=$('#vbody'),ro=route(),rec=ro.v==='r'?recipes.find(x=>x.id===ro.id):ro.v==='l'?libGet(ro.id):null;
@@ -1318,10 +1318,25 @@ async function qrDetector(){
       const r=jq(x.getImageData(0,0,cw,ch).data,cw,ch,{inversionAttempts:'attemptBoth'});if(r&&r.data)return r.data;if(k===1)break}
     return ''};
   return qrDet}
+/* Photos from a phone camera are big, a bit blurry and tilted. The browser's own BarcodeDetector (Android) goes first;
+   ZXing (app/vendor/zxing, MIT), which reads such photos well, comes next on every phone, iPhone included; jsQR is the last resort. */
+let zxP=null;
+const loadZX=()=>zxP||(zxP=new Promise((ok,no)=>{const done=()=>{const Z=window.ZXingWASM;if(!Z)return no(new Error('zxing'));
+    Promise.resolve(Z.prepareZXingModule({overrides:{locateFile:(path,prefix)=>path.endsWith('.wasm')?new URL('vendor/zxing/'+path,location.href).href:prefix+path},fireImmediately:true})).then(()=>ok(Z),no)};
+  if(window.ZXingWASM)return done();const sc=document.createElement('script');sc.src='vendor/zxing/zxing-reader.js';sc.onload=done;sc.onerror=()=>no(new Error('zxing'));document.head.appendChild(sc)}).catch(e=>{zxP=null;throw e}));
+async function qrRead(f){
+  try{if('BarcodeDetector' in window&&(await BarcodeDetector.getSupportedFormats()).includes('qr_code')){const img=await createImageBitmap(f);const r=await new BarcodeDetector({formats:['qr_code']}).detect(img);if(img.close)img.close();if(r[0]&&r[0].rawValue)return r[0].rawValue}}catch(e){}
+  let Z=null;try{Z=await loadZX()}catch(e){}
+  if(Z){const r=await Z.readBarcodes(f,{formats:['QRCode'],tryHarder:true,maxNumberOfSymbols:1});const hit=r.find(x=>x.isValid&&x.text);return hit?hit.text:''}
+  const det=await qrDetector(),img=await createImageBitmap(f);try{return await det(img)}finally{if(img.close)img.close()}}
 async function qrCheck(f){
-  let val='';try{const det=await qrDetector(),img=await createImageBitmap(f);val=String(await det(img)||'').trim().slice(0,20000);if(img.close)img.close()}catch(e){return}
-  if(!val||S.file!==f||S.busy)return;
+  S.qrChecking=f;render();
+  let val='';try{val=String(await qrRead(f)||'').trim().slice(0,20000)}catch(e){}
+  if(S.qrChecking===f)S.qrChecking=null;
+  if(!val||S.file!==f||S.busy){render();return}
   const url=/^https?:\/\/\S+$/i.test(val)?val:/^(www\.)?[a-z0-9-]+(\.[a-z0-9-]+)+(\/\S*)?$/i.test(val)?'https://'+val:'';
+  const own=url.match(/^https:\/\/[^#]*\/recipe-flow\/app\/(?:index\.html)?#(l-[^\s]+)$/)||(url.startsWith(location.origin+location.pathname)&&url.match(/#(l-[^\s]+)$/));
+  if(own){URL.revokeObjectURL(S.fileUrl);S.file=null;S.fileUrl='';play('save');location.hash=own[1];return}
   S.qrFile=f;URL.revokeObjectURL(S.fileUrl);S.file=null;S.fileUrl='';
   if(url){S.qrWas='link';S.qrOld=S.url;S.mode='link';S.url=url}else{S.qrWas='text';S.qrOld=S.text;S.mode='text';S.text=val;S.how='scratch'}
   S.qrHit=url?'Your photo has a QR code, so its link is filled in.':'Your photo has a QR code, so its text is filled in.';
@@ -1376,7 +1391,7 @@ function sharePng(){
   x.fillText(t,w/2,w+th*.38);x.font=`500 ${Math.round(th*.22)}px Inter, system-ui, sans-serif`;x.fillStyle='#56605A';x.fillText('Scan to open in Recipe Flow',w/2,w+th*.75);
   c.toBlob(b=>{if(!b)return;const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=(SH.title||'recipe').replace(/[^\w\- ]+/g,'').trim().slice(0,60)+' QR.png';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000);play('save')},'image/png')}
 
-const BUILD='20270101130000';
+const BUILD='20270101150000';
 /* live version: reload once when a newer build is online (GitHub Pages lets browsers cache pages for 10 minutes) */
 if(typeof window.claude==='undefined'&&BUILD!=='dev'){fetch(location.pathname,{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/BUILD\x3d'(\w+)'/);
   if(m&&m[1]!==BUILD){let seen='';try{seen=sessionStorage.getItem('rf-build')}catch(e){}if(seen!==m[1]){try{sessionStorage.setItem('rf-build',m[1])}catch(e){}location.reload()}}}).catch(()=>{})}
