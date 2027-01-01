@@ -926,6 +926,7 @@ const LABEL_EX=`Oatly Barista Iced Cappuccino, 235 ml
 Ingredients: water, Arabica coffee 17% (water, liquid coffee extract), oats 8%, sugar 3.5%, rapeseed oil, acidity regulator (potassium carbonate), calcium carbonate, natural flavourings, salt, stabiliser (gellan).
 
 Per 100 ml: energy 260 kJ / 62 kcal, fat 2.0 g (saturated 0.2 g), carbohydrates 9.5 g (sugars 6.2 g), fibre 0.9 g, protein 1.1 g, salt 0.17 g.`;
+const verText=()=>{const b=String(typeof BUILD==='string'?BUILD:'');return b.length>=12?`${+b.slice(6,8)}.${+b.slice(4,6)}. ${b.slice(8,10)}:${b.slice(10,12)}`:b};
 const qrNote=()=>S.qrHit?`<p class="note" role="status">${esc(S.qrHit)}${S.qrFile?' <button class="linkbtn" data-qrundo="1">Use the photo itself instead</button>':''}</p>`:'';
 function viewAdd(){
   const tabs=[['link','Link'],['text','Text'],['photo','Photo']].map(([k,l])=>`<button role="tab" aria-selected="${S.mode===k}" data-mode="${k}">${l}</button>`).join('');
@@ -936,9 +937,10 @@ function viewAdd(){
     <span class="note">Nothing at hand? Insert a <button class="linkbtn" id="ex">recipe</button> or a <button class="linkbtn" id="ex2">product label</button>.</span>${qrNote()}</div>`;
   if(S.mode==='photo')body=!limits.images&&sample?`<div class="note up">Photos can't be read here right now. Paste the text into the Text tab.</div>`:
     S.file?`<div class="shot up"><img src="${S.fileUrl}" alt="Your photo">${S.qrChecking?'<p class="note" role="status">Checking the photo for a QR code …</p>':S.qrErr?`<p class="note" role="status">The QR check didn't work on this phone (${esc(S.qrErr)}). If the photo shows a recipe, that's fine.</p>`:''}<button class="pill" data-retake="1">Take another photo</button></div>`:
-    `<label class="drop cam up" id="drop" for="cam"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></svg><strong>Take a photo of a recipe or a label, or point at a QR code</strong><span class="note">Hold the camera straight, in good light, with the whole recipe or the full ingredient list in the picture. A QR code is recognised as soon as the camera sees it.</span>
+    `${typeof window.claude==='undefined'?`<button class="pill up" data-livecam="1" style="gap:8px;width:100%;justify-content:center;margin-bottom:12px">${IQR}Scan a QR code</button>`:''}<label class="drop cam up" id="drop" for="cam"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></svg><strong>Take a photo of a recipe or a label</strong><span class="note">Hold the camera straight, in good light, with the whole recipe or the full ingredient list in the picture.</span>
     <input id="cam" type="file" class="sr" accept="image/*" capture="environment"></label>
-    <p class="note" style="text-align:center;margin:10px 0 0">or <label for="pick" class="linkbtn" style="cursor:pointer">choose a photo you already have</label><input id="pick" type="file" class="sr" accept="image/*">${navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&typeof window.claude==='undefined'?' or <button class="linkbtn" data-livecam="1">scan a QR code</button>':''}</p>`;
+    <p class="note" style="text-align:center;margin:10px 0 0">or <label for="pick" class="linkbtn" style="cursor:pointer">choose a photo you already have</label><input id="pick" type="file" class="sr" accept="image/*"></p>
+    <p class="note" style="text-align:center;margin:18px 0 0;font-size:12px;opacity:.7">App version ${verText()}</p>`;
   const off=!sample||(S.mode==='photo'&&!!S.qrChecking);
   return `<section class="add">${pathNav(1)}<h1 class="up">Drop in a recipe or a product.</h1><p class="note up" style="font-size:16px;margin:0;animation-delay:60ms">A recipe becomes a cooking plan where you do steps in parallel. For a product from the shop, the app first works out a homemade recipe from its label.</p>
   <div class="seg up" role="tablist" aria-label="Input type" style="animation-delay:100ms">${tabs}</div>${body}
@@ -1286,7 +1288,7 @@ document.addEventListener('click',async e=>{
   else if(t.dataset.lcclose)$('#lcd').close();
   else if(t.dataset.lcshot)lcShot();
   else if(t.dataset.lcpick){$('#lcd').close();const pk=$('#pick');if(pk)pk.click()}
-  else if(t.dataset.lcnative){$('#lcd').close();const c=$('#cam');if(c)c.click()}
+  else if(t.dataset.lcnative){$('#lcd').close();S.mode='photo';const c=$('#cam');if(c)c.click()}
   else if(t.dataset.share){const r=getCur();if(r){play('open');shareOpen(r)}}
   else if(t.dataset.shclose)$('#shd').close();
   else if(t.dataset.shcopy){try{await navigator.clipboard.writeText(SH.url);$('#shn').textContent='Link copied. Paste it into a message or an email.';play('save')}catch(err){$('#shn').textContent="Couldn't copy the link here. Use Share link instead, or scan the code."}}
@@ -1394,8 +1396,9 @@ async function liveOpen(){
   const d=$('#lcd');LC.found=false;if(!d.open)d.showModal();
   const lv=$('#lcv');if(lv.querySelector('.lcmsg'))lv.querySelector('.lcmsg').remove();lcHint('Point at a QR code, or take a photo of a recipe');
   if(!('BarcodeDetector' in window))loadZX().catch(()=>{});
+  if(!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)){lv.insertAdjacentHTML('beforeend',`<div class="lcmsg"><p>This browser doesn't allow a live camera here. That often happens when a link opens inside another app. Open Recipe Flow in Safari or Chrome, or take a photo of the QR code instead.</p><button class="pill lime" data-lcnative="1">Take a photo of the QR code</button></div>`);return}
   try{LC.stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}}})}
-  catch(e){lv.insertAdjacentHTML('beforeend',`<div class="lcmsg"><p>${e&&e.name==='NotAllowedError'?'Camera access is blocked for this page. You can allow it in your browser settings, or use the normal camera app.':"The camera couldn't be started here. Use the normal camera app instead."}</p><button class="pill lime" data-lcnative="1">Open the camera app</button></div>`);return}
+  catch(e){lv.insertAdjacentHTML('beforeend',`<div class="lcmsg"><p>${e&&e.name==='NotAllowedError'?'Camera access is blocked for this page. You can allow it in your browser settings, or use the normal camera app.':"The camera couldn't be started here. Take a photo of the QR code instead."}</p><button class="pill lime" data-lcnative="1">Take a photo of the QR code</button></div>`);return}
   if(!d.open){lcStop();return}
   const tr=LC.stream.getVideoTracks()[0];try{const cap=tr.getCapabilities&&tr.getCapabilities();if(cap&&cap.focusMode&&cap.focusMode.includes('continuous'))await tr.applyConstraints({advanced:[{focusMode:'continuous'}]})}catch(e){}
   const v=$('#lcvid');v.srcObject=LC.stream;try{await v.play()}catch(e){}
@@ -1460,10 +1463,10 @@ function sharePng(){
   x.fillText(t,w/2,w+th*.38);x.font=`500 ${Math.round(th*.22)}px Inter, system-ui, sans-serif`;x.fillStyle='#56605A';x.fillText('Scan to open in Recipe Flow',w/2,w+th*.75);
   c.toBlob(b=>{if(!b)return;const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=(SH.title||'recipe').replace(/[^\w\- ]+/g,'').trim().slice(0,60)+' QR.png';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000);play('save')},'image/png')}
 
-const BUILD='20270101151500';
+const BUILD='20270101151000';
 /* live version: reload once when a newer build is online (GitHub Pages lets browsers cache pages for 10 minutes) */
-if(typeof window.claude==='undefined'&&BUILD!=='dev'){fetch(location.pathname,{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/BUILD\x3d'(\w+)'/);
-  if(m&&m[1]!==BUILD){let seen='';try{seen=sessionStorage.getItem('rf-build')}catch(e){}if(seen!==m[1]){try{sessionStorage.setItem('rf-build',m[1])}catch(e){}location.reload()}}}).catch(()=>{})}
+if(typeof window.claude==='undefined'&&BUILD!=='dev'){fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/BUILD\x3d'(\w+)'/);
+  if(m&&m[1]!==BUILD){let seen='';try{seen=sessionStorage.getItem('rf-build')}catch(e){}if(seen!==m[1]){try{sessionStorage.setItem('rf-build',m[1])}catch(e){}location.replace(location.pathname+'?v='+m[1]+location.hash)}}}).catch(()=>{})}
 sndBtn();render();initStore();initAI();
 }
 </script>
