@@ -307,9 +307,9 @@ main:has(.ckbar){padding-bottom:220px}
 .need{list-style:none;margin:0;padding:0;columns:2;column-gap:36px;font-size:15px}
 .need li{display:flex;justify-content:space-between;gap:14px;padding:10px 0;border-bottom:1px solid var(--soft);break-inside:avoid}
 .need b{font-weight:600;text-align:right;flex:none;max-width:55%}
-/* reverse recipe: the carton with an arrow back marks recipes worked out from a product */
-.thumb{position:relative}.rvi{position:absolute;right:3px;bottom:3px;width:26px;height:26px;border-radius:9px;background:var(--lime);border:2px solid #16241C;display:grid;place-items:center;color:#16241C}.thumb .rvi svg{width:18px;height:18px}
-.rvt{display:inline-flex;align-items:center;gap:8px;margin-bottom:12px;padding:4px 14px 4px 5px;border-radius:999px;background:var(--lime);color:#16241C;font-size:14px;font-weight:600}.rvt svg{width:24px;height:24px}
+/* reverse recipe: the orange carton with a U-turn arrow marks recipes worked out from a product */
+.thumb{position:relative}.rvi{position:absolute;right:1px;bottom:1px;width:32px;height:32px}.thumb .rvi svg{display:block;width:32px;height:32px}.pair .rvi,.pair .thumb .rvi svg{width:36px;height:36px}
+.rvt{display:inline-flex;align-items:center;gap:8px;margin-bottom:12px;padding:5px 16px 5px 8px;border-radius:999px;background:var(--card);font-size:15px;font-weight:600}.rvt svg{width:30px;height:30px}
 /* where each amount comes from */
 .bs{display:inline-block;border-radius:999px;padding:1px 8px;font-size:12px;font-weight:600;line-height:18px;white-space:nowrap;color:#16241C}
 .bs.label{background:var(--lime)}.bs.calc{background:#D4F0FF}.bs.est{background:#FFD9CC}
@@ -801,7 +801,7 @@ function dishSVG(r){const k=r.id+'|'+dishType(r);if(SVGS.has(k))return SVGS.get(
     +`<circle cx="84" cy="92" r="22" fill="#F2C14E" stroke="#16241C" stroke-width="3"/><circle cx="120" cy="88" r="16" fill="#7CC65A" stroke="#16241C" stroke-width="3"/><circle cx="108" cy="122" r="18" fill="#F05A3C" stroke="#16241C" stroke-width="3"/>`
     +rep(4,()=>{const[x,y]=pt(50);return leaf(x,y,.7,'#3FA34D')})}
   const svg=`<svg viewBox="0 0 200 200" aria-hidden="true">${g}</svg>`;SVGS.set(k,svg);return svg}
-const IREV='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2.5h8l3 5.5v13.5H5V8z"/><path d="M5 8h14"/><path d="M15.5 14.8h-7M11 12.2l-2.6 2.6 2.6 2.6"/></svg>';
+const IREV='<svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="#16241C" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2.5h12l5 8V27a2.5 2.5 0 0 1-2.5 2.5h-17A2.5 2.5 0 0 1 5 27V10.5z" fill="#F25C2E"/><path d="M10 2.5h12l5 8H5z" fill="#fff"/><path d="M11.5 24.5h6a4 4 0 0 0 0-8h-5.5M15 13.3l-3.4 3.2 3.4 3.2" stroke="#fff" stroke-width="3"/></svg>';
 const thumb=r=>`<span class="thumb" style="background:${DBG[dishType(r)]}" aria-hidden="true">${dishSVG(r)}${r.reverse?`<i class="rvi">${IREV}</i>`:''}</span>`;
 
 /* ---------- home ---------- */
@@ -1288,7 +1288,7 @@ document.addEventListener('dragover',e=>{const d=e.target.closest&&e.target.clos
 document.addEventListener('dragleave',e=>{const d=e.target.closest&&e.target.closest('#drop');if(d)d.classList.remove('over')});
 document.addEventListener('drop',e=>{const d=e.target.closest&&e.target.closest('#drop');if(d){e.preventDefault();const f=e.dataTransfer.files[0];if(f&&f.type.startsWith('image/')){if(S.fileUrl)URL.revokeObjectURL(S.fileUrl);S.file=f;S.fileUrl=URL.createObjectURL(f);S.err='';render()}}});
 
-const BUILD='20270101074451';
+const BUILD='20270101081938';
 /* live version: reload once when a newer build is online (GitHub Pages lets browsers cache pages for 10 minutes) */
 if(typeof window.claude==='undefined'&&BUILD!=='dev'){fetch(location.pathname,{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/BUILD\x3d'(\w+)'/);
   if(m&&m[1]!==BUILD){let seen='';try{seen=sessionStorage.getItem('rf-build')}catch(e){}if(seen!==m[1]){try{sessionStorage.setItem('rf-build',m[1])}catch(e){}location.reload()}}}).catch(()=>{})}
