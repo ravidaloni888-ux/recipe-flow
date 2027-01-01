@@ -19,6 +19,7 @@ Recipe Flow turns a recipe into a time-saving cooking plan. Instead of working t
 - Step list with check-off and progress, plus a swimlane flow chart ("your hands" vs. "runs by itself")
 - Ingredients with estimated cost per serving, equipment with icons, calories per serving
 - Recipe collection with search and sorting, total time saved
+- Share a recipe: the QR button on the dish illustration shows a QR code (also as a link or a PNG to print). It opens the recipe for anyone, without an account: recipe ideas get a short link, your own recipes carry the whole recipe in the link itself, because saved recipes are private
 - Cooking assistant chat that knows the recipe and your current step
 - Drawn dish illustrations, basil and tomato theme
 
@@ -59,4 +60,4 @@ The live version reads recipes from a link, text, photo or PDF with Gemini throu
 
 Recipe ideas are based on recipes from [veggie-einhorn.de](https://veggie-einhorn.de/), except the baguettes and the garlic butter. Steps are rewritten in English; amounts come from the originals. Prices and calories are estimates.
 
-QR codes are read with the browser's own BarcodeDetector where it exists, otherwise with [jsQR](https://github.com/cozmo/jsQR) 1.4.0 (Apache-2.0, in `app/vendor/`).
+QR codes are read with the browser's own BarcodeDetector where it exists, otherwise with [jsQR](https://github.com/cozmo/jsQR) 1.4.0 (Apache-2.0, in `app/vendor/`). Share QR codes are made with [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) 2.0.4 (MIT, in `app/vendor/`).

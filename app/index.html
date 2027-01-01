@@ -262,6 +262,9 @@ button.fb:hover{filter:brightness(.97)}
 /* recipe overview: decide and gather */
 .ov{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(20px,4vw,48px);align-items:center;margin-bottom:28px}
 .ov .dish{height:clamp(260px,34vw,420px)}
+.dishw{position:relative;min-width:0}.dishw .d3{right:auto;left:22%;bottom:14%}.dqr{position:absolute;right:12px;bottom:12px;width:48px;height:48px;border-radius:14px;border:2px solid #16241C;background:#fff;color:#16241C;display:grid;place-items:center;box-shadow:0 2px 0 #16241C;transition:transform .12s}.dqr:active{transform:scale(.95)}
+.shd .qbox{background:#fff;border-radius:18px;padding:14px;display:grid;place-items:center;margin:4px 0 12px}.shd .qbox svg{width:100%;max-width:300px;height:auto;display:block}
+.shd .sha{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.shd .sha .pill{flex:1 1 auto;justify-content:center}
 .ov h1{font-size:clamp(32px,4.6vw,54px)}
 .facts{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:16px 0 0;padding:0;list-style:none;font-size:16px;font-weight:500}
 .ova{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:22px}
@@ -373,6 +376,13 @@ main:has(.ckbar){padding-bottom:220px}
 <form class="ask" id="askForm"><label class="sr" for="askIn">Question for the cooking assistant</label><input id="askIn" autocomplete="off" placeholder="Ask anything …"><button aria-label="Send question"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#16241C" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></form>
 </section>
 </div>
+
+<dialog class="ingd shd" id="shd" aria-labelledby="sht">
+<div class="ph"><h2 id="sht">Share this recipe</h2><button class="pill" data-shclose="1">Close</button></div>
+<div class="qbox" id="shq" role="img" aria-label="QR code with a link to this recipe"></div>
+<p class="note" id="shn">Scan it with a phone camera to open this recipe in Recipe Flow. Anyone can open it, no sign-in needed.</p>
+<div class="sha"><button class="pill lime" data-shsend="1" id="shsend" hidden>Share link</button><button class="pill" data-shcopy="1">Copy link</button><button class="pill" data-shpng="1">Save QR image</button></div>
+</dialog>
 
 <script>
 {
@@ -659,8 +669,9 @@ function authUI(){const gin=$('#gin'),uav=$('#uav');if(!gin||!uav)return;
 async function gSignIn(){if(!FB.ready)return;const {AU,auth}=FB.m;try{await AU.signInWithPopup(auth,new AU.GoogleAuthProvider());play('save')}catch(e){if(e&&e.code!=='auth/popup-closed-by-user'&&e.code!=='auth/cancelled-popup-request'){banner(e.code==='auth/popup-blocked'?'Your browser blocked the sign-in window. Allow pop-ups for this site and try again.':e.code==='auth/operation-not-allowed'?'Google sign-in is not switched on for this project yet.':"Sign-in didn't work. Please try again.");render()}}}
 
 /* ---------- routing ---------- */
-const findAny=id=>recipes.find(x=>x.id===id)||library.find(x=>x.id===id);
-const getCur=()=>{const r=route();return r.v==='r'?recipes.find(x=>x.id===r.id):r.v==='l'?library.find(x=>x.id===r.id):null};
+const libGet=id=>library.find(x=>x.id===id)||SHARED[id];
+const findAny=id=>recipes.find(x=>x.id===id)||libGet(id);
+const getCur=()=>{const r=route();return r.v==='r'?recipes.find(x=>x.id===r.id):r.v==='l'?libGet(r.id):null};
 const host=u=>{try{return new URL(u).hostname.replace(/^www\./,'')}catch(e){return 'original'}};
 const ISRC='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
 const GI=(d)=>'<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+'</svg>';
@@ -702,7 +713,7 @@ function render(){
   let html=`<div class="banner${showBanner?' show':''}" id="banner">${esc(bannerText||'')}${isGuest()&&r.v!=='add'?`<button class="pill lime bb" data-gsign="1">${bannerText===TEMP_ONE?'Sign in to save it':bannerText===TEMP_ALL?'Sign in to save them':'Sign in with Google'}</button>`:''}</div>`;
   if(r.v==='add')html+=viewAdd();
   else if(r.v==='r'){const rec=recipes.find(x=>x.id===r.id);html+=rec?viewRecipe(rec):(loaded?`<div class="empty up"><h2>Recipe not found</h2>${isGuest()?'<p class="note">Recipes you convert without signing in are gone after closing or reloading the page.</p><a class="pill lime" href="#new">Add recipe</a> ':''}<a class="pill" href="#">Back to collection</a></div>`:'<p class="note">Loading …</p>')}
-  else if(r.v==='l'){const rec=library.find(x=>x.id===r.id);html+=rec?viewRecipe(rec,true):'<p class="note">Loading …</p>'}
+  else if(r.v==='l'){const rec=libGet(r.id);if(!rec&&r.id[0]==='~')openShared(r.id);html+=rec?viewRecipe(rec,true):SHARED_BAD[r.id]?'<div class="empty up"><h2>This link doesn\'t work</h2><p class="note">The shared recipe in it is incomplete. Ask for the QR code or link again.</p></div>':'<p class="note">Loading …</p>'}
   else html+=viewHome();
   const keep=document.activeElement&&document.activeElement.id;const pos=keep&&document.activeElement.selectionStart;
   const key=location.hash+'|'+S.view+'|'+loaded;app.classList.toggle('still',key===lastKey);lastKey=key;
@@ -1154,7 +1165,7 @@ function viewRecipe(r,lib){
     :`<button class="ib${S.confirm===r.id?' warn':''}" data-del="${esc(r.id)}" data-back="1" aria-label="${S.confirm===r.id?'Confirm delete':'Delete recipe'}" style="${S.confirm===r.id?'':'background:var(--card)'}">${S.confirm===r.id?'Really delete?':ICON.trash}</button>`;
   return `${pathNav(2,{lib,base,cookable:!all})}
   ${S.fresh===r.id?`<p class="ready up" role="status"><i>${ICON.check}</i>Your recipe is ready. ${r.reverse?'Check how sure the amounts are, then start cooking.':'Take a quick look, then start cooking.'}</p>`:''}
-  <div class="ov up"><div class="dish" style="background:${DBG[dishType(r)]}" role="img" aria-label="Illustration of ${esc(r.title)}"><i class="dot d1"></i><i class="dot d2"></i><i class="dot d3"></i>${dishSVG(r)}</div>
+  <div class="ov up"><div class="dishw"><div class="dish" style="background:${DBG[dishType(r)]}" role="img" aria-label="Illustration of ${esc(r.title)}"><i class="dot d1"></i><i class="dot d2"></i><i class="dot d3"></i>${dishSVG(r)}</div><button class="dqr" data-share="1" aria-label="Show a QR code to share this recipe" title="Share with a QR code">${IQR}</button></div>
   <div>${r.reverse?`<span class="rvt">${IREV}Reverse recipe</span>`:''}<h1>${esc(r.title)}</h1>
   <ul class="facts"><li>${fm(p.total)}</li>${p.saved?`<li class="gain">${fm(p.saved)} saved</li>`:''}<li>${r.servings} ${esc(r.unit)}</li><li style="text-transform:capitalize">${esc(r.difficulty)}</li></ul>
   <div class="ova">${save}${canAsk()?`<button class="pill" data-chat="1">${ICON.chat}Ask the assistant</button>`:''}${!lib&&r.reverse&&!r.reverse.quick&&sample?'<button class="pill" data-quick="1">Make a quick version</button>':''}</div>
@@ -1248,7 +1259,7 @@ document.addEventListener('click',async e=>{
   else if(t.dataset.mode){S.mode=t.dataset.mode;S.err='';play('tick');render()}
   else if(t.dataset.view){if(S.view===t.dataset.view)return;S.view=t.dataset.view;play('tick');
     /* swap only the step list / flow chart, not the whole page */
-    const vb=$('#vbody'),ro=route(),rec=ro.v==='r'?recipes.find(x=>x.id===ro.id):ro.v==='l'?library.find(x=>x.id===ro.id):null;
+    const vb=$('#vbody'),ro=route(),rec=ro.v==='r'?recipes.find(x=>x.id===ro.id):ro.v==='l'?libGet(ro.id):null;
     if(vb&&rec){const tp=document.createElement('template');tp.innerHTML=viewRecipe(rec,ro.v==='l');const nb=tp.content.querySelector('#vbody');
       if(nb){vb.replaceWith(nb);lastKey=location.hash+'|'+S.view+'|'+loaded;const f=nb.querySelector(`[data-view="${S.view}"]`);if(f)f.focus({preventScroll:true});return}}
     render()}
@@ -1261,14 +1272,19 @@ document.addEventListener('click',async e=>{
   else if(t.dataset.tstop){tmClear(route().id,t.dataset.tstop);play('uncheck');render()}
   else if(t.dataset.quick){const r=getCur();if(!r||!r.reverse||S.busy)return;S.mode='text';S.text=labelAsText(r.reverse);S.how='quick';location.hash='new';setTimeout(analyze,50)}
   else if(t.dataset.qrundo){const f=S.qrFile;S.qrFile=null;S.qrHit='';if(f){S.file=f;S.fileUrl=URL.createObjectURL(f);S.mode='photo';if(S.qrWas==='link')S.url=S.qrOld||'';else S.text=S.qrOld||''}play('tick');render()}
+  else if(t.dataset.share){const r=getCur();if(r){play('open');shareOpen(r)}}
+  else if(t.dataset.shclose)$('#shd').close();
+  else if(t.dataset.shcopy){try{await navigator.clipboard.writeText(SH.url);$('#shn').textContent='Link copied. Paste it into a message or an email.';play('save')}catch(err){$('#shn').textContent="Couldn't copy the link here. Use Share link instead, or scan the code."}}
+  else if(t.dataset.shsend){try{await navigator.share({title:SH.title,text:SH.title+' (Recipe Flow)',url:SH.url})}catch(err){}}
+  else if(t.dataset.shpng)sharePng();
   else if(t.dataset.ing){$('#ingd').showModal();play('tick')}
   else if(t.dataset.ingclose)$('#ingd').close();
   else if(t.dataset.step!==undefined){const id=t.dataset.step,o=S.sel&&S.sel.r===route().id&&S.sel.s===id;S.sel=id&&!o?{r:route().id,s:id}:null;S.follow=true;play('tick');render()}
   else if(t.dataset.reset){S.sel=null;const ro=route();tmClear(ro.id);play('whoosh');if(ro.v==='l')S.libDone[ro.id]=[];else{const r=recipes.find(x=>x.id===ro.id);if(!r)return;r.done=[];try{await store.upd(r.id,{done:[]})}catch(err){banner("Couldn't save the check-off.")}}
     const h='#'+ro.v+'-'+ro.id+'-cook';if(location.hash===h){render();scrollTo(0,0)}else location.hash=h}
-  else if(t.dataset.done&&route().v==='l'){const id=route().id,d=new Set(S.libDone[id]||[]);const lr=library.find(x=>x.id===id),was=d.has(t.dataset.done);was?d.delete(t.dataset.done):d.add(t.dataset.done);play(was?'uncheck':lr&&d.size===lr.steps.length?'finish':'check');S.libDone[id]=[...d];S.just=t.dataset.done;setTimeout(()=>{S.just=null},600);render()}
-  else if(t.dataset.savelib){const r=library.find(x=>x.id===t.dataset.savelib);if(!r||!store)return;t.disabled=true;
-    const copy={...r,id:'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),createdAt:Date.now(),done:[],libId:r.id,tags:[r.category].concat(r.tags||[]).filter((x,i,a)=>x&&a.indexOf(x)===i).slice(0,3)};delete copy.order;
+  else if(t.dataset.done&&route().v==='l'){const id=route().id,d=new Set(S.libDone[id]||[]);const lr=libGet(id),was=d.has(t.dataset.done);was?d.delete(t.dataset.done):d.add(t.dataset.done);play(was?'uncheck':lr&&d.size===lr.steps.length?'finish':'check');S.libDone[id]=[...d];S.just=t.dataset.done;setTimeout(()=>{S.just=null},600);render()}
+  else if(t.dataset.savelib){const r=libGet(t.dataset.savelib);if(!r||!store)return;t.disabled=true;
+    const copy={...r,id:'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),createdAt:Date.now(),done:[],libId:r.shared?undefined:r.id,tags:[r.category].concat(r.tags||[]).filter((x,i,a)=>x&&a.indexOf(x)===i).slice(0,3)};delete copy.order;delete copy.shared;if(!copy.libId)delete copy.libId;
     try{await store.save(copy);play('save');location.hash='r-'+copy.id}catch(err){t.disabled=false;banner(err&&err.code==='quota_exceeded'?'Your recipe storage is full.':"Couldn't save the recipe.");render()}}
   else if(t.dataset.done){const r=recipes.find(x=>x.id===route().id);if(!r)return;const d=new Set(r.done||[]),was=d.has(t.dataset.done);was?d.delete(t.dataset.done):d.add(t.dataset.done);play(was?'uncheck':d.size===r.steps.length?'finish':'check');
     const nd=[...d];S.just=t.dataset.done;setTimeout(()=>{S.just=null},600);if(store.kind==='db'){r.done=nd;render()}try{await store.upd(r.id,{done:nd})}catch(err){banner("Couldn't save the check-off.")}}
@@ -1311,7 +1327,56 @@ async function qrCheck(f){
   S.qrHit=url?'Your photo has a QR code, so its link is filled in.':'Your photo has a QR code, so its text is filled in.';
   play('save');render()}
 
-const BUILD='20270101124000';
+/* ---------- sharing a recipe by QR code or link ----------
+   Saved recipes are private (each account reads only its own), so a link to a recipe id would not open for anyone else.
+   A recipe idea gets a short link to its idea page. Anything else carries the whole recipe in the link itself,
+   compressed (deflate-raw, base64url with '.' for '-'), behind "#l-~". Opening it needs no account and no server. */
+const LIVE='https://ravidaloni888-ux.github.io/recipe-flow/app/';
+const SHARED={},SHARED_BAD={},SH={url:'',title:'',qr:null};
+const IQR='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3M21 14v.01M14 21h.01M17 21h4v-4"/></svg>';
+const appBase=()=>typeof window.claude==='undefined'&&/^https?:$/.test(location.protocol)&&location.hostname!=='localhost'?location.origin+location.pathname.replace(/index\.html$/,''):LIVE;
+const b64u=u8=>{let b='';for(let i=0;i<u8.length;i+=0x8000)b+=String.fromCharCode.apply(null,u8.subarray(i,i+0x8000));return btoa(b).replace(/\+/g,'.').replace(/\//g,'_').replace(/=+$/,'')};
+const unb64u=s=>{s=s.replace(/\./g,'+').replace(/_/g,'/');const b=atob(s+'==='.slice((s.length+3)%4));const u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u};
+async function zip(str,mode){const cs=mode==='c'?new CompressionStream('deflate-raw'):new DecompressionStream('deflate-raw');const input=mode==='c'?new TextEncoder().encode(str):str;
+  const out=new Response(new Blob([input]).stream().pipeThrough(cs));return mode==='c'?new Uint8Array(await out.arrayBuffer()):await out.text()}
+function packRecipe(r){const num=x=>Math.round((Number(x)||0)*100)/100;
+  return {v:1,t:r.title,s:r.servings,u:r.unit,d:r.difficulty,k:r.kcal||0,p:r.protein||0,f:r.fat||0,c:r.carbs||0,n:r.nutriSrc?1:0,g:(r.tags||[]).slice(0,3),
+    i:(r.ingredients||[]).map(x=>[x.name,x.amount,num(x.cost)]),e:r.equipment||[],src:/^https:\/\//.test(r.source||'')?r.source:'',
+    st:(r.steps||[]).map(x=>[x.id,x.title,x.detail||'',x.minutes,x.category,x.handsFree?1:0,x.after||[]])}}
+async function shareLink(r,lib){
+  const libId=lib?r.id:r.libId&&library.some(x=>x.id===r.libId)?r.libId:'';
+  if(libId&&!r.shared)return appBase()+'#l-'+encodeURIComponent(libId);
+  if(r.shared)return appBase()+'#l-'+r.id;
+  return appBase()+'#l-~'+b64u(await zip(JSON.stringify(packRecipe(r)),'c'))}
+async function openShared(id){
+  if(SHARED[id]||SHARED_BAD[id]||openShared[id])return;openShared[id]=1;
+  try{const o=JSON.parse(await zip(unb64u(id.slice(1)),'d'));if(!o||o.v!==1)throw 0;
+    const rec=clean({title:o.t,tags:o.g,servings:o.s,servingUnit:o.u,difficulty:o.d,kcalPerServing:o.k,proteinG:o.p,fatG:o.f,carbsG:o.c,nutritionFromRecipe:!!o.n,
+      ingredients:(o.i||[]).map(x=>({name:x[0],amount:x[1],costEur:x[2]})),equipment:o.e,
+      steps:(o.st||[]).map(x=>({id:x[0],title:x[1],detail:x[2],minutes:x[3],category:x[4],handsFree:!!x[5],after:Array.isArray(x[6])?x[6]:[]}))});
+    const src=String(o.src||'');SHARED[id]={...rec,id,shared:true,category:'Shared',source:/^https:\/\/[^\s"'<>]+$/.test(src)?src.slice(0,500):''}}
+  catch(e){SHARED_BAD[id]=true}
+  delete openShared[id];render()}
+let qrgP=null;
+const loadQrGen=()=>qrgP||(qrgP=new Promise((ok,no)=>{if(window.qrcode)return ok(window.qrcode);const sc=document.createElement('script');sc.src='vendor/qrcode-generator.js';sc.onload=()=>window.qrcode?ok(window.qrcode):no(new Error('qr'));sc.onerror=()=>{qrgP=null;no(new Error('qr'))};document.head.appendChild(sc)}));
+async function shareOpen(r){
+  const d=$('#shd'),box=$('#shq'),lib=route().v==='l';box.innerHTML='<p class="note">Making the code …</p>';
+  $('#shn').textContent='Scan it with a phone camera to open this recipe in Recipe Flow. Anyone can open it, no sign-in needed.';
+  $('#shsend').hidden=!navigator.share;if(!d.open)d.showModal();
+  try{const [gen,url]=await Promise.all([loadQrGen(),shareLink(r,lib)]);SH.url=url;SH.title=r.title;
+    const q=gen(0,url.length>1200?'L':'M');q.addData(url);q.make();SH.qr=q;
+    const n=q.getModuleCount(),m=4;let path='';for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(q.isDark(y,x))path+=`M${x+m} ${y+m}h1v1h-1z`;
+    box.innerHTML=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${n+m*2} ${n+m*2}" shape-rendering="crispEdges" aria-hidden="true"><rect width="100%" height="100%" fill="#fff"/><path d="${path}" fill="#16241C"/></svg>`}
+  catch(e){box.innerHTML='';$('#shn').textContent="The QR code couldn't be made. Check your connection and try again."}}
+function sharePng(){
+  const q=SH.qr;if(!q)return;const n=q.getModuleCount(),m=4,cell=Math.max(6,Math.ceil(720/(n+m*2))),w=(n+m*2)*cell,th=Math.round(w*.16),c=document.createElement('canvas');
+  c.width=w;c.height=w+th;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,w,w+th);x.fillStyle='#16241C';
+  for(let r=0;r<n;r++)for(let k=0;k<n;k++)if(q.isDark(r,k))x.fillRect((k+m)*cell,(r+m)*cell,cell,cell);
+  x.textAlign='center';x.font=`600 ${Math.round(th*.32)}px Inter, system-ui, sans-serif`;let t=SH.title;while(x.measureText(t).width>w*.9&&t.length>4)t=t.slice(0,-2);if(t!==SH.title)t=t.trim()+'…';
+  x.fillText(t,w/2,w+th*.38);x.font=`500 ${Math.round(th*.22)}px Inter, system-ui, sans-serif`;x.fillStyle='#56605A';x.fillText('Scan to open in Recipe Flow',w/2,w+th*.75);
+  c.toBlob(b=>{if(!b)return;const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=(SH.title||'recipe').replace(/[^\w\- ]+/g,'').trim().slice(0,60)+' QR.png';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000);play('save')},'image/png')}
+
+const BUILD='20270101130000';
 /* live version: reload once when a newer build is online (GitHub Pages lets browsers cache pages for 10 minutes) */
 if(typeof window.claude==='undefined'&&BUILD!=='dev'){fetch(location.pathname,{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/BUILD\x3d'(\w+)'/);
   if(m&&m[1]!==BUILD){let seen='';try{seen=sessionStorage.getItem('rf-build')}catch(e){}if(seen!==m[1]){try{sessionStorage.setItem('rf-build',m[1])}catch(e){}location.reload()}}}).catch(()=>{})}
