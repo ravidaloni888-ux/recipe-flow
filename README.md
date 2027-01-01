@@ -13,6 +13,7 @@ Recipe Flow turns a recipe into a time-saving cooking plan. Instead of working t
 ## Features
 
 - Add a recipe from text, a photo, a PDF or a link
+- Scan a QR code (on a pack, in a cookbook or on a recipe card) with the camera or from a photo: a link goes into the Link tab, any other text into the Text tab
 - Add a packaged product the same way (link to its page, label text or photo): the app works out a homemade recipe from the label and marks each amount as on the label, calculated or an estimate
 - Planner for one cook: active work never overlaps, hands-free steps (baking, chilling, simmering) run alongside
 - Step list with check-off and progress, plus a swimlane flow chart ("your hands" vs. "runs by itself")
@@ -57,3 +58,5 @@ The live version reads recipes from a link, text, photo or PDF with Gemini throu
 ## Credits
 
 Recipe ideas are based on recipes from [veggie-einhorn.de](https://veggie-einhorn.de/), except the baguettes and the garlic butter. Steps are rewritten in English; amounts come from the originals. Prices and calories are estimates.
+
+QR codes are read with the browser's own BarcodeDetector where it exists, otherwise with [jsQR](https://github.com/cozmo/jsQR) 1.4.0 (Apache-2.0, in `app/vendor/`).
