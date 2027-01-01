@@ -307,7 +307,10 @@ main:has(.ckbar){padding-bottom:220px}
 .need{list-style:none;margin:0;padding:0;columns:2;column-gap:36px;font-size:15px}
 .need li{display:flex;justify-content:space-between;gap:14px;padding:10px 0;border-bottom:1px solid var(--soft);break-inside:avoid}
 .need b{font-weight:600;text-align:right;flex:none;max-width:55%}
-/* reverse recipe: where each amount comes from */
+/* reverse recipe: the orange carton with a U-turn arrow marks recipes worked out from a product */
+.thumb{position:relative}.rvi{position:absolute;right:1px;bottom:1px;width:32px;height:32px}.thumb .rvi svg{display:block;width:32px;height:32px}.pair .rvi,.pair .thumb .rvi svg{width:36px;height:36px}
+.rvt{display:inline-flex;align-items:center;gap:8px;margin-bottom:12px;padding:5px 16px 5px 8px;border-radius:999px;background:var(--card);font-size:15px;font-weight:600}.rvt svg{width:30px;height:30px}
+/* where each amount comes from */
 .bs{display:inline-block;border-radius:999px;padding:1px 8px;font-size:12px;font-weight:600;line-height:18px;white-space:nowrap;color:#16241C}
 .bs.label{background:var(--lime)}.bs.calc{background:#D4F0FF}.bs.est{background:#FFD9CC}
 .need .bs{margin-left:6px}
@@ -798,7 +801,8 @@ function dishSVG(r){const k=r.id+'|'+dishType(r);if(SVGS.has(k))return SVGS.get(
     +`<circle cx="84" cy="92" r="22" fill="#F2C14E" stroke="#16241C" stroke-width="3"/><circle cx="120" cy="88" r="16" fill="#7CC65A" stroke="#16241C" stroke-width="3"/><circle cx="108" cy="122" r="18" fill="#F05A3C" stroke="#16241C" stroke-width="3"/>`
     +rep(4,()=>{const[x,y]=pt(50);return leaf(x,y,.7,'#3FA34D')})}
   const svg=`<svg viewBox="0 0 200 200" aria-hidden="true">${g}</svg>`;SVGS.set(k,svg);return svg}
-const thumb=r=>`<span class="thumb" style="background:${DBG[dishType(r)]}" aria-hidden="true">${dishSVG(r)}</span>`;
+const IREV='<svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="#16241C" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2.5h12l5 8V27a2.5 2.5 0 0 1-2.5 2.5h-17A2.5 2.5 0 0 1 5 27V10.5z" fill="#F25C2E"/><path d="M10 2.5h12l5 8H5z" fill="#fff"/><path d="M11.5 24.5h6a4 4 0 0 0 0-8h-5.5M15 13.3l-3.4 3.2 3.4 3.2" stroke="#fff" stroke-width="3"/></svg>';
+const thumb=r=>`<span class="thumb" style="background:${DBG[dishType(r)]}" aria-hidden="true">${dishSVG(r)}${r.reverse?`<i class="rvi">${IREV}</i>`:''}</span>`;
 
 /* ---------- home ---------- */
 const DEMO=[{"id":"s1","title":"Make crumble","minutes":8,"category":"Prep","handsFree":false,"after":[]},{"id":"s2","title":"Chill crumble","minutes":15,"category":"Wait","handsFree":true,"after":["s1"]},{"id":"s3","title":"Tin","minutes":3,"category":"Prep","handsFree":false,"after":[]},{"id":"s4","title":"Base dough","minutes":10,"category":"Prep","handsFree":false,"after":[]},{"id":"s5","title":"Press base","minutes":5,"category":"Assemble","handsFree":false,"after":["s3","s4"]},{"id":"s6","title":"Preheat oven","minutes":15,"category":"Wait","handsFree":true,"after":[]},{"id":"s7","title":"Slice apples","minutes":15,"category":"Prep","handsFree":false,"after":[]},{"id":"s8","title":"Layer","minutes":5,"category":"Assemble","handsFree":false,"after":["s5","s7","s2"]},{"id":"s9","title":"Bake","minutes":45,"category":"Cook","handsFree":true,"after":["s8","s6"]}];
@@ -1150,7 +1154,7 @@ function viewRecipe(r,lib){
   return `${pathNav(2,{lib,base,cookable:!all})}
   ${S.fresh===r.id?`<p class="ready up" role="status"><i>${ICON.check}</i>Your recipe is ready. ${r.reverse?'Check how sure the amounts are, then start cooking.':'Take a quick look, then start cooking.'}</p>`:''}
   <div class="ov up"><div class="dish" style="background:${DBG[dishType(r)]}" role="img" aria-label="Illustration of ${esc(r.title)}"><i class="dot d1"></i><i class="dot d2"></i><i class="dot d3"></i>${dishSVG(r)}</div>
-  <div><h1>${esc(r.title)}</h1>
+  <div>${r.reverse?`<span class="rvt">${IREV}Reverse recipe</span>`:''}<h1>${esc(r.title)}</h1>
   <ul class="facts"><li>${fm(p.total)}</li>${p.saved?`<li class="gain">${fm(p.saved)} saved</li>`:''}<li>${r.servings} ${esc(r.unit)}</li><li style="text-transform:capitalize">${esc(r.difficulty)}</li></ul>
   <div class="ova">${save}${canAsk()?`<button class="pill" data-chat="1">${ICON.chat}Ask the assistant</button>`:''}${!lib&&r.reverse&&!r.reverse.quick&&sample?'<button class="pill" data-quick="1">Make a quick version</button>':''}</div>
   ${r.source&&/^https:\/\//.test(r.source)?`<a class="src" href="${esc(r.source)}" target="_blank" rel="noopener">${ISRC}${r.reverse?'Product page':'Original recipe'} on ${esc(host(r.source))}</a>`:''}
@@ -1284,7 +1288,7 @@ document.addEventListener('dragover',e=>{const d=e.target.closest&&e.target.clos
 document.addEventListener('dragleave',e=>{const d=e.target.closest&&e.target.closest('#drop');if(d)d.classList.remove('over')});
 document.addEventListener('drop',e=>{const d=e.target.closest&&e.target.closest('#drop');if(d){e.preventDefault();const f=e.dataTransfer.files[0];if(f&&f.type.startsWith('image/')){if(S.fileUrl)URL.revokeObjectURL(S.fileUrl);S.file=f;S.fileUrl=URL.createObjectURL(f);S.err='';render()}}});
 
-const BUILD='20261231224055';
+const BUILD='20270101081938';
 /* live version: reload once when a newer build is online (GitHub Pages lets browsers cache pages for 10 minutes) */
 if(typeof window.claude==='undefined'&&BUILD!=='dev'){fetch(location.pathname,{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/BUILD\x3d'(\w+)'/);
   if(m&&m[1]!==BUILD){let seen='';try{seen=sessionStorage.getItem('rf-build')}catch(e){}if(seen!==m[1]){try{sessionStorage.setItem('rf-build',m[1])}catch(e){}location.reload()}}}).catch(()=>{})}
