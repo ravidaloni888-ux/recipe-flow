@@ -107,6 +107,8 @@ main{max-width:1240px;margin:0 auto;padding:28px clamp(16px,4vw,40px) 120px}
 .thumb{width:64px;height:64px;flex:none;border-radius:16px;display:grid;place-items:center;overflow:hidden}.thumb svg{width:56px;height:56px}
 .dish{position:relative;border-radius:28px;height:clamp(200px,32vw,320px);display:grid;place-items:center;overflow:hidden;background-image:radial-gradient(rgba(17,17,17,.09) 1.5px,transparent 1.6px)!important;background-size:18px 18px}
 .dish svg{height:86%;width:auto;animation:bob 6s ease-in-out infinite;filter:drop-shadow(0 2px 0 rgba(0,0,0,.04))}
+/* a photo covers the drawing and its dots */
+.ph{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.dish:has(.ph) svg{animation:none}
 @keyframes bob{50%{transform:translateY(-6px) rotate(2deg)}}
 .dish .dot{position:absolute;border-radius:50%;border:3px solid #16241C}
 .dish .d1{width:26px;height:26px;background:var(--lime);left:9%;top:18%}.dish .d2{width:16px;height:16px;background:var(--org);right:12%;top:22%}.dish .d3{width:20px;height:20px;background:#fff;right:18%;bottom:16%}
@@ -825,7 +827,11 @@ function dishSVG(r){const k=r.id+'|'+dishType(r);if(SVGS.has(k))return SVGS.get(
     +rep(4,()=>{const[x,y]=pt(50);return leaf(x,y,.7,'#3FA34D')})}
   const svg=`<svg viewBox="0 0 200 200" aria-hidden="true">${g}</svg>`;SVGS.set(k,svg);return svg}
 const IREV='<svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="#16241C" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2.5h12l5 8V27a2.5 2.5 0 0 1-2.5 2.5h-17A2.5 2.5 0 0 1 5 27V10.5z" fill="#F25C2E"/><path d="M10 2.5h12l5 8H5z" fill="#fff"/><path d="M11.5 24.5h6a4 4 0 0 0 0-8h-5.5M15 13.3l-3.4 3.2 3.4 3.2" stroke="#fff" stroke-width="3"/></svg>';
-const thumb=r=>`<span class="thumb" style="background:${DBG[dishType(r)]}" aria-hidden="true">${dishSVG(r)}${r.reverse?`<i class="rvi">${IREV}</i>`:''}</span>`;
+/* photos of the recipe ideas: media/dishes/<idea id>.jpg. Everything else, and a photo that does not load, keeps its drawing */
+const PHOTOS=new Set([]);
+const dishPhoto=r=>{const k=[r.libId,r.id].find(x=>PHOTOS.has(x));return k?`<img class="ph" src="media/dishes/${k}.jpg" alt="" decoding="async">`:''};
+document.addEventListener('error',e=>{if(e.target.matches&&e.target.matches('img.ph'))e.target.remove()},true);
+const thumb=r=>`<span class="thumb" style="background:${DBG[dishType(r)]}" aria-hidden="true">${dishSVG(r)}${dishPhoto(r)}${r.reverse?`<i class="rvi">${IREV}</i>`:''}</span>`;
 
 /* ---------- home ---------- */
 const DEMO=[{"id":"s1","title":"Make crumble","minutes":8,"category":"Prep","handsFree":false,"after":[]},{"id":"s2","title":"Chill crumble","minutes":15,"category":"Wait","handsFree":true,"after":["s1"]},{"id":"s3","title":"Tin","minutes":3,"category":"Prep","handsFree":false,"after":[]},{"id":"s4","title":"Base dough","minutes":10,"category":"Prep","handsFree":false,"after":[]},{"id":"s5","title":"Press base","minutes":5,"category":"Assemble","handsFree":false,"after":["s3","s4"]},{"id":"s6","title":"Preheat oven","minutes":15,"category":"Wait","handsFree":true,"after":[]},{"id":"s7","title":"Slice apples","minutes":15,"category":"Prep","handsFree":false,"after":[]},{"id":"s8","title":"Layer","minutes":5,"category":"Assemble","handsFree":false,"after":["s5","s7","s2"]},{"id":"s9","title":"Bake","minutes":45,"category":"Cook","handsFree":true,"after":["s8","s6"]}];
@@ -1179,7 +1185,7 @@ function viewRecipe(r,lib){
     :`<button class="ib${S.confirm===r.id?' warn':''}" data-del="${esc(r.id)}" data-back="1" aria-label="${S.confirm===r.id?'Confirm delete':'Delete recipe'}" style="${S.confirm===r.id?'':'background:var(--card)'}">${S.confirm===r.id?'Really delete?':ICON.trash}</button>`;
   return `${pathNav(2,{lib,base,cookable:!all})}
   ${S.fresh===r.id?`<p class="ready up" role="status"><i>${ICON.check}</i>Your recipe is ready. ${r.reverse?'Check how sure the amounts are, then start cooking.':'Take a quick look, then start cooking.'}</p>`:''}
-  <div class="ov up"><div class="dishw"><div class="dish" style="background:${DBG[dishType(r)]}" role="img" aria-label="Illustration of ${esc(r.title)}"><i class="dot d1"></i><i class="dot d2"></i><i class="dot d3"></i>${dishSVG(r)}</div><button class="dqr" data-share="1" aria-label="Show a QR code to share this recipe" title="Share with a QR code">${IQR}</button></div>
+  <div class="ov up"><div class="dishw"><div class="dish" style="background:${DBG[dishType(r)]}" role="img" aria-label="Picture of ${esc(r.title)}"><i class="dot d1"></i><i class="dot d2"></i><i class="dot d3"></i>${dishSVG(r)}${dishPhoto(r)}</div><button class="dqr" data-share="1" aria-label="Show a QR code to share this recipe" title="Share with a QR code">${IQR}</button></div>
   <div>${r.reverse?`<span class="rvt">${IREV}Reverse recipe</span>`:''}<h1>${esc(r.title)}</h1>
   <ul class="facts"><li>${fm(p.total)}</li>${p.saved?`<li class="gain">${fm(p.saved)} saved</li>`:''}<li>${r.servings} ${esc(r.unit)}</li><li style="text-transform:capitalize">${esc(r.difficulty)}</li></ul>
   <div class="ova">${save}${canAsk()?`<button class="pill" data-chat="1">${ICON.chat}Ask the assistant</button>`:''}${!lib&&r.reverse&&!r.reverse.quick&&sample?'<button class="pill" data-quick="1">Make a quick version</button>':''}</div>
