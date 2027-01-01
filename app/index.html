@@ -641,7 +641,9 @@ async function initGemini(){
   let mi=restUntil?1:0;
   const model=(tools)=>AI.getGenerativeModel(ai,{model:GEM_MODELS[mi],...(tools?{tools}:{})},{timeout:GEM_WAIT[mi]});
   /* Judge by HTTP status and the server's own text. The SDK message also contains the request URL, and ":generateContent" must not match "rate". */
-  const slow=e=>!!e&&e.name==='AbortError'&&/timeout/i.test(e.message);
+  /* A cancelled request is always the SDK's own timeout, except the app's own stop in the chat ("Stopped"). Chrome says "timeout" in the message,
+     Safari on iPhone only says "Fetch is aborted", so the message alone can't tell. */
+  const slow=e=>!!e&&(e.name==='AbortError'||e.name==='TimeoutError')&&e.message!=='Stopped';
   const gerr=e=>{const raw=String(e&&(e.message||e)||''),st=Number(e&&e.customErrorData&&e.customErrorData.status)||Number((raw.match(/: \[(\d{3})\b/)||[])[1])||0,m=raw.replace(/https?:\/\/\S+/g,'');const busy=slow(e)||[500,502,503,504].includes(st)||/overloaded|UNAVAILABLE/i.test(m);const err=new Error(
       st===429||/RESOURCE_EXHAUSTED|\bquota\b|\brate.?limit/i.test(m)?(/per.?day/i.test(m)?"Today's free AI limit is used up. It resets at midnight US Pacific time.":'Too many requests right now. Try again in a minute.'):
       /app[- ]?check/i.test(m)?'The AI service is protected and not ready for this site yet.':
@@ -1463,7 +1465,7 @@ function sharePng(){
   x.fillText(t,w/2,w+th*.38);x.font=`500 ${Math.round(th*.22)}px Inter, system-ui, sans-serif`;x.fillStyle='#56605A';x.fillText('Scan to open in Recipe Flow',w/2,w+th*.75);
   c.toBlob(b=>{if(!b)return;const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=(SH.title||'recipe').replace(/[^\w\- ]+/g,'').trim().slice(0,60)+' QR.png';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000);play('save')},'image/png')}
 
-const BUILD='20270101150800';
+const BUILD='20270101151200';
 /* live version: reload once when a newer build is online (GitHub Pages lets browsers cache pages for 10 minutes) */
 if(typeof window.claude==='undefined'&&BUILD!=='dev'){fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/BUILD\x3d'(\w+)'/);
   if(m&&m[1]!==BUILD){let seen='';try{seen=sessionStorage.getItem('rf-build')}catch(e){}if(seen!==m[1]){try{sessionStorage.setItem('rf-build',m[1])}catch(e){}location.replace(location.pathname+'?v='+m[1]+location.hash)}}}).catch(()=>{})}
