@@ -332,13 +332,7 @@ main:has(.ckbar){padding-bottom:220px}
 .nowbar .wd{display:block;margin-top:4px;font-size:15px;line-height:1.4;color:#fff}.nowbar .wb{display:block;border:0;height:44px;padding:0;margin:0 0 -8px;background:none;color:#fff;font-size:14px;font-weight:600;text-decoration:underline}
 .nowbar .ws{display:block;margin-top:3px;color:#FFD9CC}
 .ingd{border:0;border-radius:24px;background:var(--card);color:var(--ink);padding:20px 22px;width:min(480px,calc(100% - 32px));max-height:80vh;overflow:auto}
-.ingd::backdrop,.qrd::backdrop{background:rgba(15,22,18,.55)}
-.qrd{border:0;border-radius:24px;background:var(--card);color:var(--ink);padding:20px 22px;width:min(460px,calc(100% - 32px));max-height:90vh;overflow:auto}
-.qrd .ph{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}.qrd h2{margin:0;font-size:20px}
-.qrv{position:relative;aspect-ratio:1;border-radius:18px;overflow:hidden;background:#0F1612}.qrv video{width:100%;height:100%;object-fit:cover;display:block}
-.qrv::after{content:"";position:absolute;inset:18%;border:3px solid var(--lime);border-radius:16px;box-shadow:0 0 0 999px rgba(15,22,18,.35)}
-.qrd .qs{margin:12px 0 0;min-height:1.4em}.qrd .qa{display:flex;justify-content:center;margin-top:12px}
-.qrb{margin-top:4px;justify-self:start}.ingd .need{columns:1}.ingd .ph{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.ingd::backdrop{background:rgba(15,22,18,.55)}.ingd .need{columns:1}.ingd .ph{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
 </style>
 
 <style>
@@ -379,13 +373,6 @@ main:has(.ckbar){padding-bottom:220px}
 <form class="ask" id="askForm"><label class="sr" for="askIn">Question for the cooking assistant</label><input id="askIn" autocomplete="off" placeholder="Ask anything …"><button aria-label="Send question"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#16241C" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></form>
 </section>
 </div>
-
-<dialog class="qrd" id="qrd" aria-labelledby="qrt">
-<div class="ph"><h2 id="qrt">Scan a QR code</h2><button class="pill" data-qrclose="1">Close</button></div>
-<div class="qrv"><video id="qrvid" playsinline muted></video></div>
-<p class="note qs" id="qrs" role="status">Point the camera at the QR code on a pack, a cookbook or a recipe card.</p>
-<div class="qa"><label for="qrpick" class="linkbtn" style="cursor:pointer">or scan a QR code from a photo</label><input id="qrpick" type="file" class="sr" accept="image/*"></div>
-</dialog>
 
 <script>
 {
@@ -918,17 +905,17 @@ const LABEL_EX=`Oatly Barista Iced Cappuccino, 235 ml
 Ingredients: water, Arabica coffee 17% (water, liquid coffee extract), oats 8%, sugar 3.5%, rapeseed oil, acidity regulator (potassium carbonate), calcium carbonate, natural flavourings, salt, stabiliser (gellan).
 
 Per 100 ml: energy 260 kJ / 62 kcal, fat 2.0 g (saturated 0.2 g), carbohydrates 9.5 g (sugars 6.2 g), fibre 0.9 g, protein 1.1 g, salt 0.17 g.`;
+const qrNote=()=>S.qrHit?`<p class="note" role="status">${esc(S.qrHit)} <button class="linkbtn" data-qrundo="1">Use the photo itself instead</button></p>`:'';
 function viewAdd(){
   const tabs=[['link','Link'],['text','Text'],['photo','Photo']].map(([k,l])=>`<button role="tab" aria-selected="${S.mode===k}" data-mode="${k}">${l}</button>`).join('');
   let body='';
   if(S.mode==='link')body=`<div class="fld up"><label for="url">Link to a recipe or product page</label><input class="box" id="url" type="url" inputmode="url" placeholder="https://…" value="${esc(S.url||'')}">
-    <span class="note">${limits.webSearch?(S.ai||'Claude')+(S.ai?' opens the link and reads the recipe or the product label.':' looks up the recipe or the product label for this link on the web.')+' The result may differ slightly from the page, so give it a quick check.':!sample&&aiGate()!=='none'?'':"Opening links isn't possible here right now. Paste the text into the Text tab."}</span>
-    <button class="pill qrb" data-qr="1"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3M21 14v.01M14 21h.01M17 21h4v-4"/></svg>Scan a QR code</button></div>`;
+    <span class="note">${limits.webSearch?(S.ai||'Claude')+(S.ai?' opens the link and reads the recipe or the product label.':' looks up the recipe or the product label for this link on the web.')+' The result may differ slightly from the page, so give it a quick check.':!sample&&aiGate()!=='none'?'':"Opening links isn't possible here right now. Paste the text into the Text tab."}</span>${qrNote()}</div>`;
   if(S.mode==='text')body=`<div class="fld up"><label for="txt">${canFind()?'Recipe, product label or product name':'Recipe or product label'}</label><textarea class="box" id="txt" placeholder="Paste a recipe, or the ingredient list and nutrition table from a pack …">${esc(S.text||'')}</textarea>
-    <span class="note">Nothing at hand? Insert a <button class="linkbtn" id="ex">recipe</button> or a <button class="linkbtn" id="ex2">product label</button>.</span></div>`;
+    <span class="note">Nothing at hand? Insert a <button class="linkbtn" id="ex">recipe</button> or a <button class="linkbtn" id="ex2">product label</button>.</span>${qrNote()}</div>`;
   if(S.mode==='photo')body=!limits.images&&sample?`<div class="note up">Photos can't be read here right now. Paste the text into the Text tab.</div>`:
     S.file?`<div class="shot up"><img src="${S.fileUrl}" alt="Your photo"><button class="pill" data-retake="1">Take another photo</button></div>`:
-    `<label class="drop cam up" id="drop" for="cam"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></svg><strong>Take a photo of a recipe or a label</strong><span class="note">Hold the camera straight, in good light, with the whole recipe or the full ingredient list in the picture.</span>
+    `<label class="drop cam up" id="drop" for="cam"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></svg><strong>Take a photo of a recipe, a label or a QR code</strong><span class="note">Hold the camera straight, in good light, with the whole recipe or the full ingredient list in the picture. A QR code is read on its own.</span>
     <input id="cam" type="file" class="sr" accept="image/*" capture="environment"></label>
     <p class="note" style="text-align:center;margin:10px 0 0">or <label for="pick" class="linkbtn" style="cursor:pointer">choose a photo you already have</label><input id="pick" type="file" class="sr" accept="image/*"></p>`;
   const off=!sample;
@@ -1273,8 +1260,7 @@ document.addEventListener('click',async e=>{
   else if(t.dataset.tstart){const r=getCur(),x=r&&r.steps.find(x=>x.id===t.dataset.tstart);if(x){sctx();tmStart(r.id,x);if(S.sel&&S.sel.s===x.id)S.sel=null;play('save');render()}}
   else if(t.dataset.tstop){tmClear(route().id,t.dataset.tstop);play('uncheck');render()}
   else if(t.dataset.quick){const r=getCur();if(!r||!r.reverse||S.busy)return;S.mode='text';S.text=labelAsText(r.reverse);S.how='quick';location.hash='new';setTimeout(analyze,50)}
-  else if(t.dataset.qr){play('open');qrOpen()}
-  else if(t.dataset.qrclose)$('#qrd').close();
+  else if(t.dataset.qrundo){const f=S.qrFile;S.qrFile=null;S.qrHit='';if(f){S.file=f;S.fileUrl=URL.createObjectURL(f);S.mode='photo';if(S.qrWas==='link')S.url=S.qrOld||'';else S.text=S.qrOld||''}play('tick');render()}
   else if(t.dataset.ing){$('#ingd').showModal();play('tick')}
   else if(t.dataset.ingclose)$('#ingd').close();
   else if(t.dataset.step!==undefined){const id=t.dataset.step,o=S.sel&&S.sel.r===route().id&&S.sel.s===id;S.sel=id&&!o?{r:route().id,s:id}:null;S.follow=true;play('tick');render()}
@@ -1299,52 +1285,33 @@ document.addEventListener('input',e=>{
   else if(e.target.id==='url')S.url=e.target.value;
 });
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='url'){e.preventDefault();const g=$('#go');if(g&&!g.disabled)g.click()}});
-document.addEventListener('change',e=>{if((e.target.id==='cam'||e.target.id==='pick')&&e.target.files[0]){const f=e.target.files[0];if(!f.type.startsWith('image/')){S.err='Please use a photo (JPG, PNG or WebP).';render();return}if(S.fileUrl)URL.revokeObjectURL(S.fileUrl);S.file=f;S.fileUrl=URL.createObjectURL(f);S.err='';play('save');render()}});
-document.addEventListener('change',e=>{if(e.target.id==='qrpick'&&e.target.files[0]){const f=e.target.files[0];e.target.value='';qrFromFile(f)}});
+document.addEventListener('change',e=>{if((e.target.id==='cam'||e.target.id==='pick')&&e.target.files[0]){const f=e.target.files[0];if(!f.type.startsWith('image/')){S.err='Please use a photo (JPG, PNG or WebP).';render();return}if(S.fileUrl)URL.revokeObjectURL(S.fileUrl);S.file=f;S.fileUrl=URL.createObjectURL(f);S.err='';S.qrHit='';play('save');render();qrCheck(f)}});
 document.addEventListener('dragover',e=>{const d=e.target.closest&&e.target.closest('#drop');if(d){e.preventDefault();d.classList.add('over')}});
 document.addEventListener('dragleave',e=>{const d=e.target.closest&&e.target.closest('#drop');if(d)d.classList.remove('over')});
-document.addEventListener('drop',e=>{const d=e.target.closest&&e.target.closest('#drop');if(d){e.preventDefault();const f=e.dataTransfer.files[0];if(f&&f.type.startsWith('image/')){if(S.fileUrl)URL.revokeObjectURL(S.fileUrl);S.file=f;S.fileUrl=URL.createObjectURL(f);S.err='';render()}}});
+document.addEventListener('drop',e=>{const d=e.target.closest&&e.target.closest('#drop');if(d){e.preventDefault();const f=e.dataTransfer.files[0];if(f&&f.type.startsWith('image/')){if(S.fileUrl)URL.revokeObjectURL(S.fileUrl);S.file=f;S.fileUrl=URL.createObjectURL(f);S.err='';S.qrHit='';render();qrCheck(f)}}});
 
-/* ---------- QR code scanner: BarcodeDetector where the browser has it, otherwise jsQR (app/vendor, Apache-2.0) ---------- */
-const QR={stream:null,raf:0,det:null,cv:null,busy:false};
-const qrMsg=m=>{const s=$('#qrs');if(s)s.textContent=m};
-let jsqrP=null;
+/* ---------- QR codes in photos: a photo with a QR code is read as that code. BarcodeDetector where the browser has it, otherwise jsQR (app/vendor, Apache-2.0) ---------- */
+let jsqrP=null,qrDet=null;
 const loadJsQR=()=>jsqrP||(jsqrP=new Promise((ok,no)=>{if(window.jsQR)return ok(window.jsQR);const sc=document.createElement('script');sc.src='vendor/jsQR.js';sc.onload=()=>window.jsQR?ok(window.jsQR):no(new Error('jsQR'));sc.onerror=()=>{jsqrP=null;no(new Error('jsQR'))};document.head.appendChild(sc)}));
 async function qrDetector(){
-  if(QR.det)return QR.det;
-  try{if('BarcodeDetector' in window&&(await BarcodeDetector.getSupportedFormats()).includes('qr_code')){const d=new BarcodeDetector({formats:['qr_code']});QR.det=async src=>{const r=await d.detect(src);return r[0]&&r[0].rawValue||''};return QR.det}}catch(e){}
-  const jq=await loadJsQR();QR.cv=QR.cv||document.createElement('canvas');
-  QR.det=async src=>{const w=src.videoWidth||src.width,h=src.videoHeight||src.height;if(!w||!h)return '';const k=Math.min(1,1000/Math.max(w,h)),cw=Math.round(w*k),ch=Math.round(h*k);
-    const c=QR.cv;c.width=cw;c.height=ch;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(src,0,0,cw,ch);const r=jq(x.getImageData(0,0,cw,ch).data,cw,ch,{inversionAttempts:'attemptBoth'});return r&&r.data||''};
-  return QR.det}
-function qrStop(){cancelAnimationFrame(QR.raf);QR.raf=0;if(QR.stream){QR.stream.getTracks().forEach(t=>t.stop());QR.stream=null}const v=$('#qrvid');if(v)v.srcObject=null}
-function qrUse(raw){
-  const v=String(raw||'').trim().slice(0,20000);if(!v)return;
-  qrStop();const d=$('#qrd');if(d.open)d.close();
-  const url=/^https?:\/\/\S+$/i.test(v)?v:/^(www\.)?[a-z0-9-]+(\.[a-z0-9-]+)+(\/\S*)?$/i.test(v)?'https://'+v:'';
-  if(url){S.mode='link';S.url=url}else{S.mode='text';S.text=v;S.how='scratch'}
-  S.err='';play('save');if(location.hash!=='#new')location.hash='new';render();
-  setTimeout(()=>{const g=$('#go');if(g&&!g.disabled)g.focus()},60)}
-async function qrOpen(){
-  const d=$('#qrd');if(!d.open)d.showModal();
-  qrMsg('Point the camera at the QR code on a pack, a cookbook or a recipe card.');
-  let det;try{det=await qrDetector()}catch(e){qrMsg("The QR scanner couldn't be loaded. Check your connection and try again.");return}
-  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){qrMsg("This browser can't use the camera here. Scan the QR code from a photo instead.");return}
-  try{QR.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false})}
-  catch(e){qrMsg(e&&e.name==='NotAllowedError'?'Camera access was blocked. Allow the camera for this page, or scan the QR code from a photo.':"The camera couldn't be started. Scan the QR code from a photo instead.");return}
-  if(!d.open){qrStop();return}
-  const v=$('#qrvid');v.srcObject=QR.stream;try{await v.play()}catch(e){}
-  let last=0;const tick=async ts=>{if(!QR.stream)return;QR.raf=requestAnimationFrame(tick);if(QR.busy||ts-last<200||v.readyState<2)return;last=ts;QR.busy=true;
-    try{const val=await det(v);if(val)qrUse(val)}catch(e){}finally{QR.busy=false}};
-  QR.raf=requestAnimationFrame(tick)}
-async function qrFromFile(f){
-  if(!f.type.startsWith('image/')){qrMsg('Please use a photo (JPG, PNG or WebP).');return}
-  qrMsg('Reading the QR code …');
-  try{const det=await qrDetector(),img=await createImageBitmap(f),val=await det(img);if(img.close)img.close();if(val)qrUse(val);else qrMsg('No QR code found in this photo. Try a sharper, closer picture.')}
-  catch(e){qrMsg("This photo couldn't be read. Try another one.")}}
-$('#qrd').addEventListener('close',qrStop);
+  if(qrDet)return qrDet;
+  try{if('BarcodeDetector' in window&&(await BarcodeDetector.getSupportedFormats()).includes('qr_code')){const d=new BarcodeDetector({formats:['qr_code']});qrDet=async src=>{const r=await d.detect(src);return r[0]&&r[0].rawValue||''};return qrDet}}catch(e){}
+  const jq=await loadJsQR(),c=document.createElement('canvas');
+  qrDet=async src=>{const w=src.width,h=src.height;if(!w||!h)return '';
+    for(const max of [1000,1800]){const k=Math.min(1,max/Math.max(w,h)),cw=Math.round(w*k),ch=Math.round(h*k);c.width=cw;c.height=ch;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(src,0,0,cw,ch);
+      const r=jq(x.getImageData(0,0,cw,ch).data,cw,ch,{inversionAttempts:'attemptBoth'});if(r&&r.data)return r.data;if(k===1)break}
+    return ''};
+  return qrDet}
+async function qrCheck(f){
+  let val='';try{const det=await qrDetector(),img=await createImageBitmap(f);val=String(await det(img)||'').trim().slice(0,20000);if(img.close)img.close()}catch(e){return}
+  if(!val||S.file!==f||S.busy)return;
+  const url=/^https?:\/\/\S+$/i.test(val)?val:/^(www\.)?[a-z0-9-]+(\.[a-z0-9-]+)+(\/\S*)?$/i.test(val)?'https://'+val:'';
+  S.qrFile=f;URL.revokeObjectURL(S.fileUrl);S.file=null;S.fileUrl='';
+  if(url){S.qrWas='link';S.qrOld=S.url;S.mode='link';S.url=url}else{S.qrWas='text';S.qrOld=S.text;S.mode='text';S.text=val;S.how='scratch'}
+  S.qrHit=url?'Your photo has a QR code, so its link is filled in.':'Your photo has a QR code, so its text is filled in.';
+  play('save');render()}
 
-const BUILD='20270101123000';
+const BUILD='20270101124000';
 /* live version: reload once when a newer build is online (GitHub Pages lets browsers cache pages for 10 minutes) */
 if(typeof window.claude==='undefined'&&BUILD!=='dev'){fetch(location.pathname,{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/BUILD\x3d'(\w+)'/);
   if(m&&m[1]!==BUILD){let seen='';try{seen=sessionStorage.getItem('rf-build')}catch(e){}if(seen!==m[1]){try{sessionStorage.setItem('rf-build',m[1])}catch(e){}location.reload()}}}).catch(()=>{})}
