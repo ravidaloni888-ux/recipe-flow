@@ -13,7 +13,7 @@ Recipe Flow turns a recipe into a time-saving cooking plan. Instead of working t
 ## Features
 
 - Add a recipe from text, a photo, a PDF or a link
-- QR codes: "Scan a QR code" in the Photo tab opens a live camera that recognises a QR code as soon as it points at one, with a frame around it. A link goes into the Link tab, any other text into the Text tab, a Recipe Flow share code opens its recipe. Where a browser allows no live camera (often inside other apps), a photo of the QR code is read instead
+- QR codes: "Scan a QR code" in the "Photo / QR" tab opens a live camera that recognises a QR code as soon as it points at one, with a frame around it. A link goes into the Link tab, any other text into the Text tab, a Recipe Flow share code opens its recipe. Where a browser allows no live camera (often inside other apps), a photo of the QR code is read instead
 - Add a packaged product the same way (link to its page, label text or photo): the app works out a homemade recipe from the label and marks each amount as on the label, calculated or an estimate
 - Planner for one cook: active work never overlaps, hands-free steps (baking, chilling, simmering) run alongside
 - Step list with check-off and progress, plus a swimlane flow chart ("your hands" vs. "runs by itself")
