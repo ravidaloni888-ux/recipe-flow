@@ -262,6 +262,12 @@ button.fb:hover{filter:brightness(.97)}
 /* recipe overview: decide and gather */
 .ov{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(20px,4vw,48px);align-items:center;margin-bottom:28px}
 .ov .dish{height:clamp(260px,34vw,420px)}
+.lcd{border:0;padding:0;margin:0;width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;background:#0F1612;color:#fff}.lcd::backdrop{background:#0F1612}
+.lcd[open]{display:flex;flex-direction:column}.lcv{position:relative;flex:1;min-height:0;overflow:hidden}.lcv video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.lcbox{position:absolute;border:4px solid var(--lime);border-radius:14px;box-shadow:0 0 0 4px rgba(15,22,18,.35);transition:all .12s;display:none}.lcbox.on{display:block}
+.lch{position:absolute;left:16px;right:16px;top:calc(env(safe-area-inset-top) + 16px);margin:0;text-align:center;font-weight:600;background:rgba(15,22,18,.7);border-radius:999px;padding:10px 16px}.lch.ok{background:var(--lime);color:#16241C}
+.lcb{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 20px calc(env(safe-area-inset-bottom) + 18px)}.lcb .pill{background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.3)}
+.shut{width:74px;height:74px;border-radius:50%;border:5px solid #fff;background:var(--lime);flex:none}.shut:active{transform:scale(.94)}.lcmsg{padding:24px;display:grid;gap:14px;align-content:center;justify-items:center;text-align:center;height:100%}
 .dishw{position:relative;min-width:0}.dishw .d3{right:auto;left:22%;bottom:14%}.dqr{position:absolute;right:12px;bottom:12px;width:48px;height:48px;border-radius:14px;border:2px solid #16241C;background:#fff;color:#16241C;display:grid;place-items:center;box-shadow:0 2px 0 #16241C;transition:transform .12s}.dqr:active{transform:scale(.95)}
 .shd .qbox{background:#fff;border-radius:18px;padding:14px;display:grid;place-items:center;margin:4px 0 12px}.shd .qbox svg{width:100%;max-width:300px;height:auto;display:block}
 .shd .sha{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.shd .sha .pill{flex:1 1 auto;justify-content:center}
@@ -377,6 +383,10 @@ main:has(.ckbar){padding-bottom:220px}
 </section>
 </div>
 
+<dialog class="lcd" id="lcd" aria-label="Camera">
+<div class="lcv" id="lcv"><video id="lcvid" playsinline muted autoplay></video><div class="lcbox" id="lcbox"></div><p class="lch" id="lch" role="status">Point at a QR code, or take a photo of a recipe</p></div>
+<div class="lcb"><button class="pill" data-lcclose="1">Close</button><button class="shut" data-lcshot="1" aria-label="Take the photo"></button><button class="pill" data-lcpick="1">Library</button></div>
+</dialog>
 <dialog class="ingd shd" id="shd" aria-labelledby="sht">
 <div class="ph"><h2 id="sht">Share this recipe</h2><button class="pill" data-shclose="1">Close</button></div>
 <div class="qbox" id="shq" role="img" aria-label="QR code with a link to this recipe"></div>
@@ -916,7 +926,7 @@ const LABEL_EX=`Oatly Barista Iced Cappuccino, 235 ml
 Ingredients: water, Arabica coffee 17% (water, liquid coffee extract), oats 8%, sugar 3.5%, rapeseed oil, acidity regulator (potassium carbonate), calcium carbonate, natural flavourings, salt, stabiliser (gellan).
 
 Per 100 ml: energy 260 kJ / 62 kcal, fat 2.0 g (saturated 0.2 g), carbohydrates 9.5 g (sugars 6.2 g), fibre 0.9 g, protein 1.1 g, salt 0.17 g.`;
-const qrNote=()=>S.qrHit?`<p class="note" role="status">${esc(S.qrHit)} <button class="linkbtn" data-qrundo="1">Use the photo itself instead</button></p>`:'';
+const qrNote=()=>S.qrHit?`<p class="note" role="status">${esc(S.qrHit)}${S.qrFile?' <button class="linkbtn" data-qrundo="1">Use the photo itself instead</button>':''}</p>`:'';
 function viewAdd(){
   const tabs=[['link','Link'],['text','Text'],['photo','Photo']].map(([k,l])=>`<button role="tab" aria-selected="${S.mode===k}" data-mode="${k}">${l}</button>`).join('');
   let body='';
@@ -925,10 +935,10 @@ function viewAdd(){
   if(S.mode==='text')body=`<div class="fld up"><label for="txt">${canFind()?'Recipe, product label or product name':'Recipe or product label'}</label><textarea class="box" id="txt" placeholder="Paste a recipe, or the ingredient list and nutrition table from a pack …">${esc(S.text||'')}</textarea>
     <span class="note">Nothing at hand? Insert a <button class="linkbtn" id="ex">recipe</button> or a <button class="linkbtn" id="ex2">product label</button>.</span>${qrNote()}</div>`;
   if(S.mode==='photo')body=!limits.images&&sample?`<div class="note up">Photos can't be read here right now. Paste the text into the Text tab.</div>`:
-    S.file?`<div class="shot up"><img src="${S.fileUrl}" alt="Your photo">${S.qrChecking?'<p class="note" role="status">Checking the photo for a QR code …</p>':''}<button class="pill" data-retake="1">Take another photo</button></div>`:
-    `<label class="drop cam up" id="drop" for="cam"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></svg><strong>Take a photo of a recipe, a label or a QR code</strong><span class="note">Hold the camera straight, in good light, with the whole recipe or the full ingredient list in the picture. A QR code is read on its own.</span>
+    S.file?`<div class="shot up"><img src="${S.fileUrl}" alt="Your photo">${S.qrChecking?'<p class="note" role="status">Checking the photo for a QR code …</p>':S.qrErr?`<p class="note" role="status">The QR check didn't work on this phone (${esc(S.qrErr)}). If the photo shows a recipe, that's fine.</p>`:''}<button class="pill" data-retake="1">Take another photo</button></div>`:
+    `<label class="drop cam up" id="drop" for="cam"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></svg><strong>Take a photo of a recipe or a label, or point at a QR code</strong><span class="note">Hold the camera straight, in good light, with the whole recipe or the full ingredient list in the picture. A QR code is recognised as soon as the camera sees it.</span>
     <input id="cam" type="file" class="sr" accept="image/*" capture="environment"></label>
-    <p class="note" style="text-align:center;margin:10px 0 0">or <label for="pick" class="linkbtn" style="cursor:pointer">choose a photo you already have</label><input id="pick" type="file" class="sr" accept="image/*"></p>`;
+    <p class="note" style="text-align:center;margin:10px 0 0">or <label for="pick" class="linkbtn" style="cursor:pointer">choose a photo you already have</label><input id="pick" type="file" class="sr" accept="image/*">${navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&typeof window.claude==='undefined'?' or <button class="linkbtn" data-livecam="1">scan a QR code</button>':''}</p>`;
   const off=!sample||(S.mode==='photo'&&!!S.qrChecking);
   return `<section class="add">${pathNav(1)}<h1 class="up">Drop in a recipe or a product.</h1><p class="note up" style="font-size:16px;margin:0;animation-delay:60ms">A recipe becomes a cooking plan where you do steps in parallel. For a product from the shop, the app first works out a homemade recipe from its label.</p>
   <div class="seg up" role="tablist" aria-label="Input type" style="animation-delay:100ms">${tabs}</div>${body}
@@ -1272,6 +1282,11 @@ document.addEventListener('click',async e=>{
   else if(t.dataset.tstop){tmClear(route().id,t.dataset.tstop);play('uncheck');render()}
   else if(t.dataset.quick){const r=getCur();if(!r||!r.reverse||S.busy)return;S.mode='text';S.text=labelAsText(r.reverse);S.how='quick';location.hash='new';setTimeout(analyze,50)}
   else if(t.dataset.qrundo){const f=S.qrFile;S.qrFile=null;S.qrHit='';if(f){S.file=f;S.fileUrl=URL.createObjectURL(f);S.mode='photo';if(S.qrWas==='link')S.url=S.qrOld||'';else S.text=S.qrOld||''}play('tick');render()}
+  else if(t.dataset.livecam){play('open');liveOpen()}
+  else if(t.dataset.lcclose)$('#lcd').close();
+  else if(t.dataset.lcshot)lcShot();
+  else if(t.dataset.lcpick){$('#lcd').close();const pk=$('#pick');if(pk)pk.click()}
+  else if(t.dataset.lcnative){$('#lcd').close();const c=$('#cam');if(c)c.click()}
   else if(t.dataset.share){const r=getCur();if(r){play('open');shareOpen(r)}}
   else if(t.dataset.shclose)$('#shd').close();
   else if(t.dataset.shcopy){try{await navigator.clipboard.writeText(SH.url);$('#shn').textContent='Link copied. Paste it into a message or an email.';play('save')}catch(err){$('#shn').textContent="Couldn't copy the link here. Use Share link instead, or scan the code."}}
@@ -1301,7 +1316,7 @@ document.addEventListener('input',e=>{
   else if(e.target.id==='url')S.url=e.target.value;
 });
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='url'){e.preventDefault();const g=$('#go');if(g&&!g.disabled)g.click()}});
-document.addEventListener('change',e=>{if((e.target.id==='cam'||e.target.id==='pick')&&e.target.files[0]){const f=e.target.files[0];if(!f.type.startsWith('image/')){S.err='Please use a photo (JPG, PNG or WebP).';render();return}if(S.fileUrl)URL.revokeObjectURL(S.fileUrl);S.file=f;S.fileUrl=URL.createObjectURL(f);S.err='';S.qrHit='';play('save');render();qrCheck(f)}});
+document.addEventListener('change',e=>{if((e.target.id==='cam'||e.target.id==='pick')&&e.target.files[0]){const f=e.target.files[0];if(!f.type.startsWith('image/')){S.err='Please use a photo (JPG, PNG or WebP).';render();return}if(S.fileUrl)URL.revokeObjectURL(S.fileUrl);S.file=f;S.fileUrl=URL.createObjectURL(f);S.err='';S.qrHit='';S.qrErr='';play('save');render();qrCheck(f)}});
 document.addEventListener('dragover',e=>{const d=e.target.closest&&e.target.closest('#drop');if(d){e.preventDefault();d.classList.add('over')}});
 document.addEventListener('dragleave',e=>{const d=e.target.closest&&e.target.closest('#drop');if(d)d.classList.remove('over')});
 document.addEventListener('drop',e=>{const d=e.target.closest&&e.target.closest('#drop');if(d){e.preventDefault();const f=e.dataTransfer.files[0];if(f&&f.type.startsWith('image/')){if(S.fileUrl)URL.revokeObjectURL(S.fileUrl);S.file=f;S.fileUrl=URL.createObjectURL(f);S.err='';S.qrHit='';render();qrCheck(f)}}});
@@ -1324,23 +1339,77 @@ let zxP=null;
 const loadZX=()=>zxP||(zxP=new Promise((ok,no)=>{const done=()=>{const Z=window.ZXingWASM;if(!Z)return no(new Error('zxing'));
     Promise.resolve(Z.prepareZXingModule({overrides:{locateFile:(path,prefix)=>path.endsWith('.wasm')?new URL('vendor/zxing/'+path,location.href).href:prefix+path},fireImmediately:true})).then(()=>ok(Z),no)};
   if(window.ZXingWASM)return done();const sc=document.createElement('script');sc.src='vendor/zxing/zxing-reader.js';sc.onload=done;sc.onerror=()=>no(new Error('zxing'));document.head.appendChild(sc)}).catch(e=>{zxP=null;throw e}));
+/* The photo is decoded by the browser itself (any format it can show, EXIF rotation included), then handed over as pixels
+   in 2 sizes: small first (fast, little memory), then large for a small code. iPhones have no BarcodeDetector and limited memory,
+   so the full camera file never goes into the reader directly. */
+async function qrPixels(img,max){const k=Math.min(1,max/Math.max(img.width,img.height)),w=Math.max(1,Math.round(img.width*k)),h=Math.max(1,Math.round(img.height*k));
+  const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(img,0,0,w,h);const d=x.getImageData(0,0,w,h);c.width=c.height=1;return d}
 async function qrRead(f){
-  try{if('BarcodeDetector' in window&&(await BarcodeDetector.getSupportedFormats()).includes('qr_code')){const img=await createImageBitmap(f);const r=await new BarcodeDetector({formats:['qr_code']}).detect(img);if(img.close)img.close();if(r[0]&&r[0].rawValue)return r[0].rawValue}}catch(e){}
-  let Z=null;try{Z=await loadZX()}catch(e){}
-  if(Z){const r=await Z.readBarcodes(f,{formats:['QRCode'],tryHarder:true,maxNumberOfSymbols:1});const hit=r.find(x=>x.isValid&&x.text);return hit?hit.text:''}
-  const det=await qrDetector(),img=await createImageBitmap(f);try{return await det(img)}finally{if(img.close)img.close()}}
+  let img=null;try{img=await createImageBitmap(f)}catch(e){img=await new Promise((ok,no)=>{const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{URL.revokeObjectURL(u);ok(im)};im.onerror=()=>{URL.revokeObjectURL(u);no(new Error('This photo format could not be opened'))};im.src=u})}
+  const errs=[];
+  try{
+    if('BarcodeDetector' in window){try{if((await BarcodeDetector.getSupportedFormats()).includes('qr_code')){const r=await new BarcodeDetector({formats:['qr_code']}).detect(img);if(r[0]&&r[0].rawValue)return r[0].rawValue}}catch(e){}}
+    let Z=null;try{Z=await loadZX()}catch(e){errs.push('reader not loaded')}
+    if(Z){for(const max of [1600,2800]){try{const r=await Z.readBarcodes(await qrPixels(img,max),{formats:['QRCode'],tryHarder:true,maxNumberOfSymbols:1});const hit=r.find(x=>x.isValid&&x.text);if(hit)return hit.text}catch(e){errs.push('reader '+max+': '+(e&&e.message||e))}
+      if(Math.max(img.width,img.height)<=1600)break}}
+    try{const det=await qrDetector();const v=await det(img);if(v)return v}catch(e){errs.push('fallback: '+(e&&e.message||e))}
+  }finally{if(img&&img.close)img.close()}
+  if(errs.length)throw new Error(errs.join('; '));return ''}
 async function qrCheck(f){
   S.qrChecking=f;render();
-  let val='';try{val=String(await qrRead(f)||'').trim().slice(0,20000)}catch(e){}
+  let val='';S.qrErr='';try{val=String(await qrRead(f)||'').trim().slice(0,20000)}catch(e){S.qrErr=String(e&&e.message||e).slice(0,200)}
   if(S.qrChecking===f)S.qrChecking=null;
   if(!val||S.file!==f||S.busy){render();return}
+  qrApply(val,f)}
+/* what a QR code holds: a Recipe Flow share code opens its recipe, a link goes into the Link tab, anything else into the Text tab */
+function qrApply(val,f){
+  val=String(val||'').trim().slice(0,20000);if(!val)return;
   const url=/^https?:\/\/\S+$/i.test(val)?val:/^(www\.)?[a-z0-9-]+(\.[a-z0-9-]+)+(\/\S*)?$/i.test(val)?'https://'+val:'';
   const own=url.match(/^https:\/\/[^#]*\/recipe-flow\/app\/(?:index\.html)?#(l-[^\s]+)$/)||(url.startsWith(location.origin+location.pathname)&&url.match(/#(l-[^\s]+)$/));
-  if(own){URL.revokeObjectURL(S.fileUrl);S.file=null;S.fileUrl='';play('save');location.hash=own[1];return}
-  S.qrFile=f;URL.revokeObjectURL(S.fileUrl);S.file=null;S.fileUrl='';
+  if(S.fileUrl&&(own||f))URL.revokeObjectURL(S.fileUrl);
+  if(own){if(f){S.file=null;S.fileUrl=''}play('save');location.hash=own[1];return}
+  S.qrFile=f||null;if(f){S.file=null;S.fileUrl=''}
   if(url){S.qrWas='link';S.qrOld=S.url;S.mode='link';S.url=url}else{S.qrWas='text';S.qrOld=S.text;S.mode='text';S.text=val;S.how='scratch'}
-  S.qrHit=url?'Your photo has a QR code, so its link is filled in.':'Your photo has a QR code, so its text is filled in.';
-  play('save');render()}
+  S.qrHit=f?(url?'Your photo has a QR code, so its link is filled in.':'Your photo has a QR code, so its text is filled in.'):(url?'The link from the QR code is filled in.':'The text from the QR code is filled in.');
+  S.err='';play('save');if(location.hash!=='#new')location.hash='new';render();
+  setTimeout(()=>{const g=$('#go');if(g&&!g.disabled)g.focus()},60)}
+
+/* ---------- live camera: QR codes are recognised while the camera points at them; the shutter takes a recipe photo ---------- */
+const LC={stream:null,raf:0,busy:false,found:false,cv:null};
+const lcHint=(m,ok)=>{const h=$('#lch');if(h){h.textContent=m;h.classList.toggle('ok',!!ok)}};
+const liveOk=()=>!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)&&matchMedia('(pointer:coarse)').matches&&typeof window.claude==='undefined';
+function lcStop(){cancelAnimationFrame(LC.raf);LC.raf=0;if(LC.stream){LC.stream.getTracks().forEach(t=>t.stop());LC.stream=null}const v=$('#lcvid');if(v)v.srcObject=null;const b=$('#lcbox');if(b)b.classList.remove('on')}
+function lcBox(pts){const v=$('#lcvid'),b=$('#lcbox');if(!v||!b||!pts||!pts.length)return;
+  const vw=v.videoWidth,vh=v.videoHeight,W=v.clientWidth,H=v.clientHeight,k=Math.max(W/vw,H/vh),ox=(W-vw*k)/2,oy=(H-vh*k)/2;
+  const xs=pts.map(p=>p.x*k+ox),ys=pts.map(p=>p.y*k+oy),x0=Math.min(...xs),y0=Math.min(...ys);
+  Object.assign(b.style,{left:x0-8+'px',top:y0-8+'px',width:Math.max(...xs)-x0+16+'px',height:Math.max(...ys)-y0+16+'px'});b.classList.add('on')}
+async function lcDetect(v){
+  if('BarcodeDetector' in window){try{if(!LC.bd&&(await BarcodeDetector.getSupportedFormats()).includes('qr_code'))LC.bd=new BarcodeDetector({formats:['qr_code']});
+    if(LC.bd){const r=await LC.bd.detect(v);return r[0]&&r[0].rawValue?{text:r[0].rawValue,pts:r[0].cornerPoints}:null}}catch(e){}}
+  const Z=await loadZX(),k=Math.min(1,1280/Math.max(v.videoWidth,v.videoHeight)),w=Math.round(v.videoWidth*k),h=Math.round(v.videoHeight*k);
+  const c=LC.cv||(LC.cv=document.createElement('canvas'));c.width=w;c.height=h;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(v,0,0,w,h);
+  const r=await Z.readBarcodes(x.getImageData(0,0,w,h),{formats:['QRCode'],tryHarder:true,maxNumberOfSymbols:1});const hit=r.find(q=>q.isValid&&q.text);if(!hit)return null;
+  const P=hit.position;return{text:hit.text,pts:[P.topLeft,P.topRight,P.bottomRight,P.bottomLeft].map(p=>({x:p.x/k,y:p.y/k}))}}
+async function liveOpen(){
+  const d=$('#lcd');LC.found=false;if(!d.open)d.showModal();
+  const lv=$('#lcv');if(lv.querySelector('.lcmsg'))lv.querySelector('.lcmsg').remove();lcHint('Point at a QR code, or take a photo of a recipe');
+  if(!('BarcodeDetector' in window))loadZX().catch(()=>{});
+  try{LC.stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}}})}
+  catch(e){lv.insertAdjacentHTML('beforeend',`<div class="lcmsg"><p>${e&&e.name==='NotAllowedError'?'Camera access is blocked for this page. You can allow it in your browser settings, or use the normal camera app.':"The camera couldn't be started here. Use the normal camera app instead."}</p><button class="pill lime" data-lcnative="1">Open the camera app</button></div>`);return}
+  if(!d.open){lcStop();return}
+  const tr=LC.stream.getVideoTracks()[0];try{const cap=tr.getCapabilities&&tr.getCapabilities();if(cap&&cap.focusMode&&cap.focusMode.includes('continuous'))await tr.applyConstraints({advanced:[{focusMode:'continuous'}]})}catch(e){}
+  const v=$('#lcvid');v.srcObject=LC.stream;try{await v.play()}catch(e){}
+  let last=0;const tick=async ts=>{if(!LC.stream||LC.found)return;LC.raf=requestAnimationFrame(tick);if(LC.busy||ts-last<220||v.readyState<2)return;last=ts;LC.busy=true;
+    try{const r=await lcDetect(v);if(r&&LC.stream&&!LC.found){LC.found=true;lcBox(r.pts);lcHint('QR code found',true);play('save');
+      setTimeout(()=>{if($('#lcd').open)$('#lcd').close();qrApply(r.text,null)},650)}else if(!r)$('#lcbox').classList.remove('on')}catch(e){}finally{LC.busy=false}};
+  LC.raf=requestAnimationFrame(tick)}
+function lcShot(){const v=$('#lcvid');if(!LC.stream||!v.videoWidth)return;const c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;c.getContext('2d').drawImage(v,0,0);
+  play('tick');c.toBlob(b=>{if(!b)return;const f=new File([b],'photo.jpg',{type:'image/jpeg'});$('#lcd').close();
+    if(S.fileUrl)URL.revokeObjectURL(S.fileUrl);S.mode='photo';S.file=f;S.fileUrl=URL.createObjectURL(f);S.err='';S.qrHit='';S.qrErr='';render()},'image/jpeg',.92)}
+$('#lcd').addEventListener('close',lcStop);
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&$('#lcd').open)$('#lcd').close()});
+/* on phones the camera tile opens the live camera; desktops keep the file picker */
+document.addEventListener('click',e=>{const d=e.target.closest&&e.target.closest('#drop');if(d&&d.getAttribute('for')==='cam'&&liveOk()){e.preventDefault();play('open');liveOpen()}},true);
 
 /* ---------- sharing a recipe by QR code or link ----------
    Saved recipes are private (each account reads only its own), so a link to a recipe id would not open for anyone else.
@@ -1391,7 +1460,7 @@ function sharePng(){
   x.fillText(t,w/2,w+th*.38);x.font=`500 ${Math.round(th*.22)}px Inter, system-ui, sans-serif`;x.fillStyle='#56605A';x.fillText('Scan to open in Recipe Flow',w/2,w+th*.75);
   c.toBlob(b=>{if(!b)return;const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=(SH.title||'recipe').replace(/[^\w\- ]+/g,'').trim().slice(0,60)+' QR.png';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000);play('save')},'image/png')}
 
-const BUILD='20270101150000';
+const BUILD='20270101151500';
 /* live version: reload once when a newer build is online (GitHub Pages lets browsers cache pages for 10 minutes) */
 if(typeof window.claude==='undefined'&&BUILD!=='dev'){fetch(location.pathname,{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/BUILD\x3d'(\w+)'/);
   if(m&&m[1]!==BUILD){let seen='';try{seen=sessionStorage.getItem('rf-build')}catch(e){}if(seen!==m[1]){try{sessionStorage.setItem('rf-build',m[1])}catch(e){}location.reload()}}}).catch(()=>{})}
