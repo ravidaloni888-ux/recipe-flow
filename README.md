@@ -19,9 +19,9 @@ Recipe Flow turns a recipe into a time-saving cooking plan. Instead of working t
 - Step list with check-off and progress, plus a swimlane flow chart ("your hands" vs. "runs by itself")
 - Ingredients with estimated cost per serving, equipment with icons, calories per serving
 - Recipe collection with search and sorting, total time saved
-- Share a recipe: the QR button on the dish illustration shows a QR code (also as a link or a PNG to print). It opens the recipe for anyone, without an account: recipe ideas get a short link, your own recipes carry the whole recipe in the link itself, because saved recipes are private
+- Share a recipe: the QR button on the dish picture shows a QR code (also as a link or a PNG to print). It opens the recipe for anyone, without an account: recipe ideas get a short link, your own recipes carry the whole recipe in the link itself, because saved recipes are private
 - Cooking assistant chat that knows the recipe and your current step
-- Drawn dish illustrations, basil and tomato theme
+- Photos of the recipe ideas (`app/media/dishes/<recipe id>.jpg`, listed in `PHOTOS` in `app/index.html`), made with the image model Z-Image-Turbo (Apache 2.0). Every other recipe gets a drawn dish illustration. Basil and tomato theme
 
 ## Live version
 

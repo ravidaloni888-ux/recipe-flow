@@ -828,7 +828,7 @@ function dishSVG(r){const k=r.id+'|'+dishType(r);if(SVGS.has(k))return SVGS.get(
   const svg=`<svg viewBox="0 0 200 200" aria-hidden="true">${g}</svg>`;SVGS.set(k,svg);return svg}
 const IREV='<svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="#16241C" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2.5h12l5 8V27a2.5 2.5 0 0 1-2.5 2.5h-17A2.5 2.5 0 0 1 5 27V10.5z" fill="#F25C2E"/><path d="M10 2.5h12l5 8H5z" fill="#fff"/><path d="M11.5 24.5h6a4 4 0 0 0 0-8h-5.5M15 13.3l-3.4 3.2 3.4 3.2" stroke="#fff" stroke-width="3"/></svg>';
 /* photos of the recipe ideas: media/dishes/<idea id>.jpg. Everything else, and a photo that does not load, keeps its drawing */
-const PHOTOS=new Set([]);
+const PHOTOS=new Set(['orzo','stew']);
 const dishPhoto=r=>{const k=[r.libId,r.id].find(x=>PHOTOS.has(x));return k?`<img class="ph" src="media/dishes/${k}.jpg" alt="" decoding="async">`:''};
 document.addEventListener('error',e=>{if(e.target.matches&&e.target.matches('img.ph'))e.target.remove()},true);
 const thumb=r=>`<span class="thumb" style="background:${DBG[dishType(r)]}" aria-hidden="true">${dishSVG(r)}${dishPhoto(r)}${r.reverse?`<i class="rvi">${IREV}</i>`:''}</span>`;
@@ -1473,7 +1473,7 @@ function sharePng(){
   x.fillText(t,w/2,w+th*.38);x.font=`500 ${Math.round(th*.22)}px Inter, system-ui, sans-serif`;x.fillStyle='#56605A';x.fillText('Scan to open in Recipe Flow',w/2,w+th*.75);
   c.toBlob(b=>{if(!b)return;const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=(SH.title||'recipe').replace(/[^\w\- ]+/g,'').trim().slice(0,60)+' QR.png';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000);play('save')},'image/png')}
 
-const BUILD='20270101151400';
+const BUILD='20270102065824';
 /* live version: reload once when a newer build is online (GitHub Pages lets browsers cache pages for 10 minutes) */
 if(typeof window.claude==='undefined'&&BUILD!=='dev'){fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/BUILD\x3d'(\w+)'/);
   if(m&&m[1]!==BUILD){let seen='';try{seen=sessionStorage.getItem('rf-build')}catch(e){}if(seen!==m[1]){try{sessionStorage.setItem('rf-build',m[1])}catch(e){}location.replace(location.pathname+'?v='+m[1]+location.hash)}}}).catch(()=>{})}
